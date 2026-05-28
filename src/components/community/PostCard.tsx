@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageCircle, Bookmark, Share2, Pin, Sparkles, MoreHorizontal, Smile } from "lucide-react";
+import { MessageCircle, Bookmark, Share2, Pin, Sparkles, MoreHorizontal, Smile, Trash2, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import {
@@ -11,11 +12,13 @@ import {
   useProfileById,
   useReactionSummary,
   useMyReactions,
+  useDeletePost,
   REACTION_TYPES,
   type ReactionId,
 } from "@/lib/services/community";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ReportMenu } from "./ReportMenu";
+import { useAuth } from "@/hooks/useAuth";
 
 interface Props {
   post: any;
