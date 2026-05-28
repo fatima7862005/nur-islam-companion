@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Sparkles, Shield, Heart, Settings2, Users } from "lucide-react";
+import { Sparkles, Shield, Heart, Users } from "lucide-react";
 import { PricingCards } from "@/components/premium/PricingCards";
 import { ComparisonTable } from "@/components/premium/ComparisonTable";
 import { FaqSection } from "@/components/premium/FaqSection";
