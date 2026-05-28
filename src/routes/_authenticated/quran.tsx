@@ -185,19 +185,59 @@ function QuranPage() {
           </p>
         </motion.div>
 
-        {/* Search + language */}
+        {/* View tabs + language */}
+        <div className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <div className="inline-flex items-center gap-1 rounded-full border border-border bg-background/60 p-1 text-xs">
+            <button
+              onClick={() => { setView("browse"); setReadingSurah(null); }}
+              className={`rounded-full px-4 py-2 ${view === "browse" ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              Browse 114
+            </button>
+            <button
+              onClick={() => setView("read")}
+              disabled={!readingSurah}
+              className={`rounded-full px-4 py-2 disabled:opacity-40 ${view === "read" ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              Read & listen
+            </button>
+            <button
+              onClick={() => setView("reflect")}
+              className={`rounded-full px-4 py-2 ${view === "reflect" ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              Reflect
+            </button>
+          </div>
+          <LanguageToggle size="sm" />
+        </div>
+
+        {view === "browse" && (
+          <div className="mt-10">
+            <SurahBrowser onSelect={(n) => { setReadingSurah(n); setView("read"); }} />
+          </div>
+        )}
+
+        {view === "read" && readingSurah && (
+          <div className="mt-8">
+            <SurahReader surahNumber={readingSurah} onBack={() => setView("browse")} />
+          </div>
+        )}
+
+        {view === "reflect" && (
+        <>
+        {/* Search (curated reflections) */}
         <div className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <div className="glass flex w-full max-w-md items-center gap-2 rounded-full px-4 py-2.5">
             <Search className="h-4 w-4 text-muted-foreground" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search a Surah by name or number…"
+              placeholder="Search a curated Surah…"
               className="w-full bg-transparent text-sm placeholder:text-muted-foreground/70 focus:outline-none"
             />
           </div>
-          <LanguageToggle size="sm" />
         </div>
+
 
         {/* Surah chips */}
         <div className="mt-8 flex flex-wrap justify-center gap-2">
