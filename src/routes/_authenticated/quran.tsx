@@ -6,6 +6,7 @@ import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { SurahBrowser } from "@/components/quran/SurahBrowser";
 import { SurahReader } from "@/components/quran/SurahReader";
 import { SurahReflect } from "@/components/quran/SurahReflect";
+import { useUpdateUserMemory, useLogEvent } from "@/hooks/useUserMemory";
 
 export const Route = createFileRoute("/_authenticated/quran")({
   head: () => ({
@@ -20,6 +21,15 @@ export const Route = createFileRoute("/_authenticated/quran")({
 function QuranPage() {
   const [view, setView] = useState<"browse" | "read" | "reflect">("browse");
   const [readingSurah, setReadingSurah] = useState<number | null>(null);
+  const updateMemory = useUpdateUserMemory();
+  const logEvt = useLogEvent();
+
+  function openSurah(n: number) {
+    setReadingSurah(n);
+    setView("read");
+    updateMemory.mutate({ last_surah_id: n, last_ayah: 1 });
+    void logEvt("quran_open", { surah: n });
+  }
 
   return (
     <div className="relative min-h-screen">
@@ -72,7 +82,7 @@ function QuranPage() {
 
         {view === "browse" && (
           <div className="mt-10">
-            <SurahBrowser onSelect={(n) => { setReadingSurah(n); setView("read"); }} />
+            <SurahBrowser onSelect={openSurah} />
           </div>
         )}
 

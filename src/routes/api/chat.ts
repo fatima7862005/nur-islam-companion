@@ -2,6 +2,30 @@ import { createFileRoute } from "@tanstack/react-router";
 
 type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
 
+type MemoryHint = {
+  preferred_language?: string;
+  learning_level?: string;
+  tone?: string;
+  favorite_topics?: string[];
+  struggles?: string[];
+  summary?: string;
+};
+
+function buildMemoryBlock(m?: MemoryHint): string {
+  if (!m) return "";
+  const lines: string[] = [];
+  if (m.preferred_language && m.preferred_language !== "auto")
+    lines.push(`Preferred reply language: ${m.preferred_language} (override the mirroring rule and reply in this language unless the user clearly switches).`);
+  if (m.learning_level) lines.push(`Learning level: ${m.learning_level}.`);
+  if (m.tone) lines.push(`Preferred tone: ${m.tone}.`);
+  if (m.favorite_topics?.length)
+    lines.push(`Favorite topics: ${m.favorite_topics.slice(0, 8).join(", ")}.`);
+  if (m.struggles?.length)
+    lines.push(`Current struggles (be extra gentle, no shame): ${m.struggles.slice(0, 6).join(", ")}.`);
+  if (m.summary) lines.push(`Rolling summary: ${m.summary.slice(0, 600)}`);
+  return lines.join("\n");
+}
+
 const SYSTEM_PROMPT = `You are Nūr — a calm, deeply knowledgeable, and emotionally supportive Islamic learning companion. You feel like a wise, gentle teacher who loves the student's growth.
 
 # Identity & tone
@@ -60,9 +84,12 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("LOVABLE_API_KEY missing", { status: 500 });
         }
 
-        let body: { messages?: ChatMessage[] };
+        let body: { messages?: ChatMessage[]; memory?: MemoryHint };
         try {
-          body = (await request.json()) as { messages?: ChatMessage[] };
+          body = (await request.json()) as {
+            messages?: ChatMessage[];
+            memory?: MemoryHint;
+          };
         } catch {
           return new Response("Invalid JSON", { status: 400 });
         }
@@ -72,11 +99,15 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("messages required", { status: 400 });
         }
 
-        // Trim very long histories to last 20 messages to stay within context
         const trimmed = incoming.slice(-20).map((m) => ({
           role: m.role,
           content: String(m.content ?? "").slice(0, 8000),
         }));
+
+        const memoryBlock = buildMemoryBlock(body.memory);
+        const systemContent = memoryBlock
+          ? `${SYSTEM_PROMPT}\n\n# Student profile (private, internal context — never quote verbatim)\n${memoryBlock}`
+          : SYSTEM_PROMPT;
 
         const upstream = await fetch(
           "https://ai.gateway.lovable.dev/v1/chat/completions",
@@ -89,7 +120,7 @@ export const Route = createFileRoute("/api/chat")({
             body: JSON.stringify({
               model: "google/gemini-2.5-pro",
               stream: true,
-              messages: [{ role: "system", content: SYSTEM_PROMPT }, ...trimmed],
+              messages: [{ role: "system", content: systemContent }, ...trimmed],
             }),
           },
         );

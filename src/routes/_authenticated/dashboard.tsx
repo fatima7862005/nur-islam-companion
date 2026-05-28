@@ -22,6 +22,8 @@ import type { SalahStatus } from "@/lib/types/database";
 import { AiRecommendations } from "@/components/dashboard/AiRecommendations";
 import { ReEngagementCard } from "@/components/dashboard/ReEngagementCard";
 import { Recommendations } from "@/components/dashboard/Recommendations";
+import { DailyCompanionCard } from "@/components/dashboard/DailyCompanionCard";
+import { SmartContinueCard } from "@/components/dashboard/SmartContinueCard";
 import { StreakProtection } from "@/components/engagement/StreakProtection";
 import { WelcomeBackCard } from "@/components/engagement/WelcomeBackCard";
 import { ContinueListening } from "@/components/dashboard/ContinueListening";
@@ -305,6 +307,16 @@ function Dashboard() {
             <p className="mt-3 text-xs text-muted-foreground">— ʿUmar ibn al-Khaṭṭāb</p>
           </div>
         </motion.section>
+
+        {/* Daily Islamic Companion */}
+        <div className="mt-6">
+          <DailyCompanionCard />
+        </div>
+
+        {/* Smart continue (memory-aware) */}
+        <div className="mt-4">
+          <SmartContinueCard />
+        </div>
 
         {/* Welcome back (inactivity recovery) */}
         <div className="mt-6 space-y-4">
