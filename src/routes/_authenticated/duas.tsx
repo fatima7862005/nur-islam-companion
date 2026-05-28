@@ -3,14 +3,18 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Sunrise, Sunset, Moon, Compass, HeartPulse, Sparkles, Bookmark, BookmarkCheck,
+  Play, Pause, Shield, Sun, Utensils,
   type LucideIcon,
 } from "lucide-react";
-import { DUAS, DUA_CATEGORIES, type DuaCategory } from "@/lib/data/duas";
+import { DUAS, DUA_CATEGORIES, pickDuaTranslation, pickDuaExplanation, type DuaCategory } from "@/lib/data/duas";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useAudio } from "@/lib/audio/player";
+import { useLanguage } from "@/lib/i18n/language";
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 
 export const Route = createFileRoute("/_authenticated/duas")({
   head: () => ({ meta: [{ title: "Duʿās — Nūr" }] }),
