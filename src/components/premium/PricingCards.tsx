@@ -1,17 +1,10 @@
-import { useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Sparkles, Users, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  PLAN_PRICING,
-  type BillingCycle,
-  type PlanId,
-  useCurrentPlan,
-} from "@/lib/services/premium";
-import { CheckoutModal } from "./CheckoutModal";
+import { useCurrentPlan, useUpdatePlan } from "@/lib/services/premium";
 
 interface PlanConfig {
-  id: PlanId;
+  id: "free" | "premium" | "family";
   name: string;
   description: string;
   features: string[];
@@ -68,67 +61,16 @@ const PLANS: PlanConfig[] = [
   },
 ];
 
-function priceFor(plan: PlanId, cycle: BillingCycle) {
-  if (plan === "free") return { display: "Free", sub: "forever" };
-  const p = PLAN_PRICING[plan];
-  if (cycle === "yearly") {
-    const monthly = p.yearly / 12;
-    return { display: `$${monthly.toFixed(2)}`, sub: "per month, billed yearly" };
-  }
-  return { display: `$${p.monthly.toFixed(2)}`, sub: "per month" };
-}
-
-function savingsPct(plan: PlanId) {
-  if (plan === "free") return 0;
-  const p = PLAN_PRICING[plan];
-  return Math.round((1 - p.yearly / (p.monthly * 12)) * 100);
-}
-
 export function PricingCards() {
-  const [cycle, setCycle] = useState<BillingCycle>("monthly");
-  const [checkout, setCheckout] = useState<{
-    plan: Exclude<PlanId, "free">;
-    cycle: BillingCycle;
-  } | null>(null);
   const { plan: current } = useCurrentPlan();
+  const updatePlan = useUpdatePlan();
 
   return (
     <div className="space-y-8">
-      {/* Billing toggle */}
-      <div className="flex justify-center">
-        <div className="glass inline-flex items-center gap-1 rounded-full p-1">
-          {(["monthly", "yearly"] as BillingCycle[]).map((c) => (
-            <button
-              key={c}
-              onClick={() => setCycle(c)}
-              className={`relative rounded-full px-5 py-2 text-xs font-medium uppercase tracking-wider transition ${
-                cycle === c ? "text-primary-foreground" : "text-muted-foreground"
-              }`}
-            >
-              {cycle === c && (
-                <motion.span
-                  layoutId="cycle-pill"
-                  className="absolute inset-0 -z-10 rounded-full bg-gradient-primary shadow-glow"
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                />
-              )}
-              {c}
-              {c === "yearly" && (
-                <span className="ml-2 rounded-full bg-gold/30 px-1.5 py-0.5 text-[9px] font-semibold text-gold-foreground">
-                  Save ~33%
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-3">
         {PLANS.map((plan, idx) => {
           const isCurrent = current === plan.id;
-          const { display, sub } = priceFor(plan.id, cycle);
           const Icon = plan.icon;
-          const save = cycle === "yearly" ? savingsPct(plan.id) : 0;
 
           return (
             <motion.div
@@ -152,15 +94,8 @@ export function PricingCards() {
               <h3 className="mt-4 font-display text-2xl">{plan.name}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{plan.description}</p>
               <div className="mt-5">
-                <div className="flex items-baseline gap-2">
-                  <span className="font-display text-4xl">{display}</span>
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">{sub}</p>
-                {save > 0 && (
-                  <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-gold">
-                    Save {save}% vs. monthly
-                  </p>
-                )}
+                <span className="font-display text-4xl">Free</span>
+                <p className="mt-1 text-xs text-muted-foreground">No cost — barakah-filled access</p>
               </div>
 
               <ul className="mt-5 flex-1 space-y-2.5">
@@ -176,30 +111,17 @@ export function PricingCards() {
                 disabled={isCurrent}
                 onClick={() => {
                   if (plan.id === "free" || isCurrent) return;
-                  setCheckout({ plan: plan.id as "premium" | "family", cycle });
+                  updatePlan.mutate({ plan: plan.id });
                 }}
                 className={`mt-6 w-full ${plan.highlighted ? "bg-gradient-primary shadow-glow" : ""}`}
                 variant={plan.highlighted ? "default" : "outline"}
               >
-                {isCurrent
-                  ? "Current plan"
-                  : plan.id === "free"
-                  ? "Always available"
-                  : "Choose plan"}
+                {isCurrent ? "Current plan" : "Activate"}
               </Button>
             </motion.div>
           );
         })}
       </div>
-
-      {checkout && (
-        <CheckoutModal
-          open
-          onClose={() => setCheckout(null)}
-          plan={checkout.plan}
-          cycle={checkout.cycle}
-        />
-      )}
     </div>
   );
 }
