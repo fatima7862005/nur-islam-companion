@@ -60,7 +60,26 @@ function ConversationPage() {
   const [renaming, setRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [voiceLang, setVoiceLang] = useState<SpeakLang>("auto");
+  const [autoplay, setAutoplay] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const lastAutoplayedRef = useRef<string | null>(null);
+
+  const speech = useSpeak({ defaultLang: "auto" });
+
+  // Auto-speak the latest assistant message when autoplay is on
+  useEffect(() => {
+    if (!autoplay || streaming !== null || !messages || messages.length === 0) return;
+    const last = messages[messages.length - 1];
+    if (last.role !== "assistant") return;
+    if (lastAutoplayedRef.current === last.id) return;
+    lastAutoplayedRef.current = last.id;
+    speech.speak(last.id, last.content);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages, autoplay, streaming]);
+
+  // Stop any speech when navigating away
+  useEffect(() => () => { speech.stop(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
