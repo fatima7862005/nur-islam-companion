@@ -262,8 +262,8 @@ function LessonPage() {
                     </Link>
                   </Button>
                 ) : <span />}
-                <Button size="lg" className="bg-gradient-primary shadow-glow" onClick={startQuiz}>
-                  {quiz.length > 0 ? "Begin quiz" : "Complete lesson"} <ArrowRight className="h-4 w-4" />
+                <Button size="lg" className="bg-gradient-primary shadow-glow" onClick={startQuiz} disabled={aiQuiz.loading}>
+                  {aiQuiz.loading ? "Crafting quiz…" : quiz.length > 0 ? "Begin quiz" : "Test me with AI"} <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
             </motion.section>
