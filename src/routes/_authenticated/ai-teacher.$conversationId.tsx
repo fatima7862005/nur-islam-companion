@@ -242,6 +242,21 @@ function ConversationPage() {
             </button>
           )}
         </div>
+        <LanguagePicker value={voiceLang} onChange={setVoiceLang} />
+        <button
+          title={autoplay ? "Autoplay on — assistant replies will be read aloud" : "Autoplay off"}
+          onClick={() => {
+            const next = !autoplay;
+            setAutoplay(next);
+            if (!next) speech.stop();
+            toast(next ? "Autoplay enabled" : "Autoplay disabled");
+          }}
+          className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition ${
+            autoplay ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground"
+          }`}
+        >
+          {autoplay ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+        </button>
         {conversation && (
           <>
             <button
