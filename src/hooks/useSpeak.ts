@@ -19,15 +19,25 @@ export function detectLang(text: string): Exclude<SpeakLang, "auto"> {
   return "en-US";
 }
 
-/** Pick the best installed voice for the requested BCP-47 tag. */
+/** Pick the highest-quality installed voice for the requested BCP-47 tag. */
 function pickVoice(lang: string): SpeechSynthesisVoice | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
   const voices = window.speechSynthesis.getVoices();
   if (voices.length === 0) return null;
-  const exact = voices.find((v) => v.lang === lang);
-  if (exact) return exact;
   const prefix = lang.split("-")[0];
-  return voices.find((v) => v.lang.startsWith(prefix)) ?? null;
+  const candidates = voices.filter((v) => v.lang === lang || v.lang.startsWith(prefix));
+  if (candidates.length === 0) return null;
+  // Prefer natural / neural / premium / online voices when available.
+  const score = (v: SpeechSynthesisVoice) => {
+    const n = `${v.name} ${v.voiceURI}`.toLowerCase();
+    let s = 0;
+    if (/natural|neural|premium|enhanced|wavenet|studio|online/.test(n)) s += 10;
+    if (/google|microsoft|apple/.test(n)) s += 4;
+    if (v.lang === lang) s += 3;
+    if (!v.localService) s += 1; // cloud voices usually richer
+    return s;
+  };
+  return [...candidates].sort((a, b) => score(b) - score(a))[0] ?? null;
 }
 
 interface UseSpeakOptions {
