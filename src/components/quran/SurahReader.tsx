@@ -1,19 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowLeft, Play, Pause, Volume2, Languages, Repeat, Loader2, Headphones,
-  ChevronDown, BookOpen,
+  ArrowLeft, Play, Pause, Languages, Repeat, Headphones,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  useSurahContent, fullSurahAudio, speakText, stopSpeaking,
+  useSurahContent, fullSurahAudio, stopSpeaking,
 } from "@/lib/services/quran-api";
 import { useAudio, type AudioTrack } from "@/lib/audio/player";
 import { getSurahMeta } from "@/lib/data/surahs-meta";
 import { useLanguage } from "@/lib/i18n/language";
 
 export type TranslationMode = "ar" | "ar-en" | "ar-hi" | "ar-hi-en";
+export type AudioLang = "ar" | "en" | "hi";
 
 interface Props {
   surahNumber: number;
@@ -26,37 +27,50 @@ export function SurahReader({ surahNumber, onBack }: Props) {
   const audio = useAudio();
   const { lang } = useLanguage();
   const [mode, setMode] = useState<TranslationMode>(lang === "hi" ? "ar-hi" : "ar-en");
+  const [audioLang, setAudioLang] = useState<AudioLang>("ar");
   const [repeatAyah, setRepeatAyah] = useState(false);
   const [autoScroll, setAutoScroll] = useState(true);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  // Track if current playback belongs to this surah
-  const trackId = (n: number, kind: "ar" | "en") =>
+  // Hindi TTS sequencer state (independent of HTMLAudio player)
+  const [hiAyah, setHiAyah] = useState<number | null>(null);
+  const [hiPlaying, setHiPlaying] = useState(false);
+  const hiQueueRef = useRef<{ n: number; text: string }[]>([]);
+  const hiIdxRef = useRef(0);
+  const hiRepeatRef = useRef(false);
+  useEffect(() => { hiRepeatRef.current = repeatAyah; }, [repeatAyah]);
+
+  const trackId = (n: number, kind: AudioLang) =>
     `quran:${kind}:${surahNumber}:${n}`;
 
-  const queueArabic = useMemo<AudioTrack[]>(() => {
-    if (!data) return [];
+  const queue = useMemo<AudioTrack[]>(() => {
+    if (!data || audioLang === "hi") return [];
     return data.ayahs.map((a) => ({
-      id: trackId(a.numberInSurah, "ar"),
+      id: trackId(a.numberInSurah, audioLang),
       title: `${meta?.name ?? "Surah"} ${surahNumber}:${a.numberInSurah}`,
       subtitle: meta?.meaning,
       arabic: a.arabic,
-      src: a.audioAr,
+      src: audioLang === "ar" ? a.audioAr : a.audioEn,
       type: "quran" as const,
       href: "/quran",
       translation: lang === "hi" ? a.hindi || a.english : a.english,
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, lang]);
+  }, [data, lang, audioLang]);
 
   // Active ayah from the audio player
   const activeAyah = useMemo(() => {
+    if (audioLang === "hi") {
+      return hiAyah ? { kind: "hi" as const, n: hiAyah } : null;
+    }
     if (!audio.track) return null;
-    const m = /quran:(ar|en):(\d+):(\d+)/.exec(audio.track.id);
+    const m = /^quran:(ar|en):(\d+):(\d+)$/.exec(audio.track.id);
     if (!m) return null;
     if (Number(m[2]) !== surahNumber) return null;
-    return { kind: m[1] as "ar" | "en", n: Number(m[3]) };
-  }, [audio.track, surahNumber]);
+    return { kind: m[1] as AudioLang, n: Number(m[3]) };
+  }, [audio.track, surahNumber, audioLang, hiAyah]);
+
+  const isActivePlaying = audioLang === "hi" ? hiPlaying : audio.playing;
 
   // Auto-scroll to active ayah
   useEffect(() => {
@@ -67,27 +81,89 @@ export function SurahReader({ surahNumber, onBack }: Props) {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [activeAyah, autoScroll]);
 
-  // Repeat current ayah by syncing loop on the global player
+  // Sync repeat for non-Hindi (HTMLAudio) playback
   useEffect(() => {
-    audio.setLoop(repeatAyah);
+    if (audioLang !== "hi") audio.setLoop(repeatAyah);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [repeatAyah]);
+  }, [repeatAyah, audioLang]);
 
-  // After an Arabic ayah ends, if mode includes translation, queue Hindi TTS / English audio.
-  // The simplest reliable approach: when the active arabic track changes, schedule
-  // a follow-up via a small effect that watches for the natural end.
-  // We approximate: when playback rate or track changes we cancel any in-flight TTS.
-  useEffect(() => stopSpeaking, []);
+  // Stop everything on unmount or audio-lang change
+  const stopHindi = useCallback(() => {
+    stopSpeaking();
+    hiQueueRef.current = [];
+    hiIdxRef.current = 0;
+    setHiPlaying(false);
+    setHiAyah(null);
+  }, []);
 
+  useEffect(() => () => { stopSpeaking(); }, []);
+  useEffect(() => {
+    // When switching audio language away from Hindi, stop TTS
+    if (audioLang !== "hi") stopHindi();
+    else audio.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [audioLang]);
+
+  // ----- Hindi TTS sequencer -----
+  const speakIndex = useCallback((i: number) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const item = hiQueueRef.current[i];
+    if (!item) { setHiPlaying(false); setHiAyah(null); return; }
+    hiIdxRef.current = i;
+    setHiAyah(item.n);
+    const u = new SpeechSynthesisUtterance(item.text);
+    u.lang = "hi-IN";
+    u.rate = Math.max(0.5, Math.min(2, audio.rate));
+    u.onend = () => {
+      if (hiRepeatRef.current) {
+        speakIndex(i);
+      } else {
+        speakIndex(i + 1);
+      }
+    };
+    u.onerror = () => speakIndex(i + 1);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+    setHiPlaying(true);
+  }, [audio.rate]);
+
+  const playHindiFrom = useCallback((startAyah: number) => {
+    if (!data) return;
+    const items = data.ayahs
+      .filter((a) => !!a.hindi)
+      .map((a) => ({ n: a.numberInSurah, text: a.hindi }));
+    if (items.length === 0) return;
+    hiQueueRef.current = items;
+    const startIdx = Math.max(0, items.findIndex((x) => x.n === startAyah));
+    speakIndex(startIdx);
+  }, [data, speakIndex]);
+
+  const toggleHindi = useCallback(() => {
+    if (typeof window === "undefined") return;
+    if (hiPlaying) {
+      window.speechSynthesis.pause();
+      setHiPlaying(false);
+    } else if (hiQueueRef.current.length > 0 && window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      setHiPlaying(true);
+    } else {
+      playHindiFrom(1);
+    }
+  }, [hiPlaying, playHindiFrom]);
+
+  // ----- Unified controls -----
   function playFromAyah(n: number) {
     if (!data) return;
+    if (audioLang === "hi") { playHindiFrom(n); return; }
     const startIdx = data.ayahs.findIndex((a) => a.numberInSurah === n);
     if (startIdx < 0) return;
-    audio.play(queueArabic, startIdx);
+    audio.play(queue, startIdx);
   }
 
   function playWholeSurah() {
     if (!meta) return;
+    if (audioLang === "hi") { playHindiFrom(1); return; }
+    if (audioLang === "en") { if (queue.length) audio.play(queue, 0); return; }
     audio.play({
       id: `quran:surah:${surahNumber}`,
       title: meta.name,
@@ -99,12 +175,23 @@ export function SurahReader({ surahNumber, onBack }: Props) {
     });
   }
 
-  function speakAyah(text: string, l: "hi-IN" | "en-US") {
-    const ok = speakText(text, l, audio.rate);
-    if (!ok) {
-      // graceful fallback: nothing to do
+  function onAyahPlayClick(n: number) {
+    if (audioLang === "hi") {
+      if (hiAyah === n && hiPlaying) toggleHindi();
+      else playHindiFrom(n);
+      return;
     }
+    const id = trackId(n, audioLang);
+    if (audio.track?.id === id) audio.toggle();
+    else playFromAyah(n);
   }
+
+  const wholeSurahActive =
+    audioLang === "ar"
+      ? audio.track?.id === `quran:surah:${surahNumber}` && audio.playing
+      : audioLang === "en"
+        ? !!activeAyah && audio.playing
+        : !!hiAyah && hiPlaying;
 
   if (!meta) {
     return (
@@ -116,15 +203,16 @@ export function SurahReader({ surahNumber, onBack }: Props) {
     <div className="relative">
       {/* Header */}
       <div className="sticky top-0 z-10 -mx-4 mb-6 border-b border-border/40 bg-background/80 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             onClick={onBack}
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" /> All surahs
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <ModeSelect mode={mode} setMode={setMode} />
+            <AudioLangSelect value={audioLang} setValue={setAudioLang} />
             <button
               onClick={() => setAutoScroll((v) => !v)}
               className={`hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs sm:inline-flex ${
@@ -163,10 +251,11 @@ export function SurahReader({ surahNumber, onBack }: Props) {
                 size="sm"
                 onClick={playWholeSurah}
                 className="rounded-full bg-gradient-primary shadow-glow"
+                disabled={!data && audioLang !== "ar"}
               >
-                {audio.track?.id === `quran:surah:${surahNumber}` && audio.playing
-                  ? <><Pause className="h-3.5 w-3.5" /> Pause Surah</>
-                  : <><Play className="h-3.5 w-3.5" /> Play full Surah</>}
+                {wholeSurahActive
+                  ? <><Pause className="h-3.5 w-3.5" /> Pause</>
+                  : <><Play className="h-3.5 w-3.5" /> {audioLang === "ar" ? "Play full Surah" : audioLang === "en" ? "Play in English" : "Play in हिन्दी"}</>}
               </Button>
               <Button
                 size="sm"
@@ -177,6 +266,11 @@ export function SurahReader({ surahNumber, onBack }: Props) {
               >
                 <Headphones className="h-3.5 w-3.5" /> Verse-by-verse
               </Button>
+              {audioLang === "hi" && (
+                <span className="text-[11px] text-muted-foreground">
+                  Hindi uses your device's text-to-speech voice.
+                </span>
+              )}
             </div>
           </div>
           <p className="font-serif text-4xl text-foreground/80 sm:text-5xl">{meta.arabic}</p>
@@ -200,9 +294,8 @@ export function SurahReader({ surahNumber, onBack }: Props) {
 
         <AnimatePresence>
           {data?.ayahs.map((a) => {
-            const arId = trackId(a.numberInSurah, "ar");
             const isActive = activeAyah?.n === a.numberInSurah;
-            const isPlaying = isActive && audio.playing;
+            const isPlaying = isActive && isActivePlaying;
             return (
               <motion.div
                 key={a.numberInSurah}
@@ -225,10 +318,7 @@ export function SurahReader({ surahNumber, onBack }: Props) {
                     <button
                       type="button"
                       aria-label={isPlaying ? "Pause ayah" : "Play ayah"}
-                      onClick={() => {
-                        if (audio.track?.id === arId) audio.toggle();
-                        else playFromAyah(a.numberInSurah);
-                      }}
+                      onClick={() => onAyahPlayClick(a.numberInSurah)}
                       className={`grid h-8 w-8 place-items-center rounded-full border transition-colors ${
                         isActive
                           ? "border-primary/50 bg-primary/15 text-primary"
@@ -238,6 +328,9 @@ export function SurahReader({ surahNumber, onBack }: Props) {
                       {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                     </button>
                   </div>
+                  <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    Listening in {audioLang === "ar" ? "Arabic" : audioLang === "en" ? "English" : "हिन्दी"}
+                  </span>
                 </div>
 
                 <p
@@ -249,33 +342,13 @@ export function SurahReader({ surahNumber, onBack }: Props) {
                 </p>
 
                 {(mode === "ar-en" || mode === "ar-hi-en") && a.english && (
-                  <div className="relative mt-3 flex items-start gap-2">
-                    <p className="flex-1 text-base italic text-muted-foreground">"{a.english}"</p>
-                    <button
-                      onClick={() => speakAyah(a.english, "en-US")}
-                      aria-label="Speak English"
-                      className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-border text-muted-foreground hover:text-foreground"
-                    >
-                      <Volume2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                  <p className="relative mt-3 text-base italic text-muted-foreground">"{a.english}"</p>
                 )}
 
                 {(mode === "ar-hi" || mode === "ar-hi-en") && (
-                  <div className="relative mt-3 flex items-start gap-2">
-                    <p className="flex-1 text-base text-foreground/80">
-                      {a.hindi || <span className="italic text-muted-foreground/70">Hindi translation unavailable</span>}
-                    </p>
-                    {a.hindi && (
-                      <button
-                        onClick={() => speakAyah(a.hindi, "hi-IN")}
-                        aria-label="हिंदी में सुनें"
-                        className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-border text-muted-foreground hover:text-foreground"
-                      >
-                        <Volume2 className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
+                  <p className="relative mt-3 text-base text-foreground/80">
+                    {a.hindi || <span className="italic text-muted-foreground/70">Hindi translation unavailable</span>}
+                  </p>
                 )}
               </motion.div>
             );
@@ -303,6 +376,30 @@ function ModeSelect({
           key={o.v}
           onClick={() => setMode(o.v)}
           className={`rounded-full px-2.5 py-1 ${mode === o.v ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function AudioLangSelect({
+  value, setValue,
+}: { value: AudioLang; setValue: (v: AudioLang) => void }) {
+  const opts: { v: AudioLang; label: string }[] = [
+    { v: "ar", label: "AR" },
+    { v: "en", label: "EN" },
+    { v: "hi", label: "हि" },
+  ];
+  return (
+    <div className="inline-flex items-center gap-1 rounded-full border border-border bg-background/60 px-1 py-1 text-xs" title="Listening language">
+      <Headphones className="ml-1 h-3.5 w-3.5 text-muted-foreground" />
+      {opts.map((o) => (
+        <button
+          key={o.v}
+          onClick={() => setValue(o.v)}
+          className={`rounded-full px-2.5 py-1 ${value === o.v ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground"}`}
         >
           {o.label}
         </button>
