@@ -127,9 +127,9 @@ function QuranPage() {
           </p>
         </motion.div>
 
-        {/* Search */}
-        <div className="mx-auto mt-8 max-w-md">
-          <div className="glass flex items-center gap-2 rounded-full px-4 py-2.5">
+        {/* Search + language */}
+        <div className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <div className="glass flex w-full max-w-md items-center gap-2 rounded-full px-4 py-2.5">
             <Search className="h-4 w-4 text-muted-foreground" />
             <input
               value={query}
@@ -138,6 +138,7 @@ function QuranPage() {
               className="w-full bg-transparent text-sm placeholder:text-muted-foreground/70 focus:outline-none"
             />
           </div>
+          <LanguageToggle size="sm" />
         </div>
 
         {/* Surah chips */}
@@ -158,7 +159,7 @@ function QuranPage() {
                 <Icon className="h-3.5 w-3.5 opacity-80" />
                 <span className="font-medium">{s.number}. {s.name}</span>
                 <span className={`text-xs ${active ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
-                  {s.meaning}
+                  {pickSurahMeaning(s, lang)}
                 </span>
               </button>
             );
@@ -180,20 +181,42 @@ function QuranPage() {
           >
             <div className="glass relative overflow-hidden rounded-3xl p-6 sm:p-8">
               <div className="absolute inset-0 bg-gradient-primary opacity-[0.06]" />
-              <div className="relative flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="text-xs uppercase tracking-wider text-primary">Surah {activeSurah.number}</p>
                   <h2 className="mt-1 font-display text-3xl sm:text-4xl">
                     {activeSurah.name}{" "}
-                    <span className="font-serif text-muted-foreground">· {activeSurah.meaning}</span>
+                    <span className="font-serif text-muted-foreground">· {pickSurahMeaning(activeSurah, lang)}</span>
                   </h2>
                   <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                     {activeSurah.description}
                   </p>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() => playSurah(activeSurah)}
+                      className="rounded-full bg-gradient-primary shadow-glow"
+                    >
+                      {isPlayingSurah ? (
+                        <>Pause Surah</>
+                      ) : (
+                        <><Play className="h-3.5 w-3.5" /> Play full Surah</>
+                      )}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => playAllVerses(activeSurah)}
+                      className="rounded-full"
+                    >
+                      <Headphones className="h-3.5 w-3.5" /> Verse-by-verse
+                    </Button>
+                  </div>
                 </div>
                 <p className="font-serif text-4xl text-foreground/80 sm:text-5xl">{activeSurah.arabic}</p>
               </div>
             </div>
+
 
             {/* Verses */}
             <div className="mt-6 grid gap-4">
