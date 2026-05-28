@@ -30,7 +30,7 @@ export function DailyCompanionCard() {
   const tod = timeOfDay();
   const Icon = tod.Icon;
   const pick = useMemo(() => dailyVerse(user?.id ?? "guest"), [user?.id]);
-  const name = profile?.display_name?.split(" ")[0] ?? "friend";
+  const name = (profile?.full_name ?? "")?.split(" ")[0] || "friend";
 
   return (
     <motion.div
