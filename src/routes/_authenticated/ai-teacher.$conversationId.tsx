@@ -4,9 +4,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import {
   ArrowLeft, Send, Sparkles, Bookmark, Copy, Check, Share2,
-  Mic, MicOff, Trash2, Loader2, Shield, Pencil, BookOpen,
+  Mic, MicOff, Trash2, Loader2, Shield, Pencil, BookOpen, Languages, Volume2, VolumeX,
 } from "lucide-react";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
+import { useSpeak, detectLang, type SpeakLang } from "@/hooks/useSpeak";
+import { SpeakControls } from "@/components/ai/SpeakControls";
 import { useAuth } from "@/hooks/useAuth";
 import {
   useMessages, useConversations, useToggleConversationBookmark,
