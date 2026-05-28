@@ -186,8 +186,7 @@ function LearnHome() {
                 {profile?.full_name ? `Welcome back, ${profile.full_name.split(" ")[0]}` : "Begin your learning journey"}
               </h1>
               <p className="mt-3 max-w-xl text-base text-muted-foreground">
-                Calm, guided lessons — read, listen, and grow at your own pace.
-                A patient AI companion learns with you.
+                {heroSubtitle}
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-3 text-xs">
@@ -214,6 +213,11 @@ function LearnHome() {
           <ContinueListeningCard />
         </section>
 
+        {/* Daily insight */}
+        <div className="mt-6">
+          <DailyInsight />
+        </div>
+
         {/* Featured / For you */}
         {pathsLoading ? (
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -224,7 +228,12 @@ function LearnHome() {
             <div className="flex items-end justify-between">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.22em] text-gold">For your journey</p>
-                <h2 className="mt-1 font-display text-2xl">Recommended for you</h2>
+                <h2 className="mt-1 font-display text-2xl">
+                  {isInactive ? "A gentle place to begin" : "Recommended for you"}
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {isInactive ? "Hand-picked starting points — no pressure, no rush." : "Shaped by what you love and where you've been."}
+                </p>
               </div>
               <Sparkles className="h-5 w-5 text-gold" />
             </div>
@@ -249,38 +258,51 @@ function LearnHome() {
           <EmptyState />
         )}
 
-        {/* By category */}
-        {categories.length > 0 && !pathsLoading && (
+        {/* Audio discovery */}
+        {!pathsLoading && (lessons?.length ?? 0) > 0 && (
+          <AudioDiscoveryRow lessons={lessons ?? []} pathsById={pathsById} />
+        )}
+
+        {/* AI + Quran hubs */}
+        <section className="mt-10 grid gap-4 lg:grid-cols-2">
+          <AICompanionCard />
+          <QuranHubCard />
+        </section>
+
+        {/* Grouped journeys by theme */}
+        {groupedCategories.length > 0 && !pathsLoading && (
           <section className="mt-12">
-            <h2 className="font-display text-2xl">All paths by theme</h2>
-            <div className="mt-4 space-y-10">
-              {categories.map((cat) => {
-                const items = (paths ?? []).filter((p) => (p.category || "Other") === cat);
-                if (items.length === 0) return null;
-                return (
-                  <div key={cat}>
-                    <div className="mb-3 flex items-center gap-2">
-                      <span className="text-[10px] uppercase tracking-[0.22em] text-gold">{cat}</span>
-                      <span className="h-px flex-1 bg-border/60" />
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.22em] text-gold">All journeys</p>
+              <h2 className="mt-1 font-display text-2xl">Choose your path</h2>
+            </div>
+            <div className="mt-6 space-y-12">
+              {groupedCategories.map((g) => (
+                <div key={g.label}>
+                  <div className="mb-4 flex items-end justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-xl">{g.label}</h3>
+                      <p className="text-xs text-muted-foreground">{g.tagline}</p>
                     </div>
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                      {items.map((p, i) => {
-                        const ls = lessonsByPath.get(p.id) ?? [];
-                        const done = ls.filter((l) => completedIds.has(l.id)).length;
-                        return (
-                          <PathCard
-                            key={p.id}
-                            path={p}
-                            totalLessons={ls.length}
-                            completedLessons={done}
-                            index={i}
-                          />
-                        );
-                      })}
-                    </div>
+                    <span className="text-xs text-muted-foreground">{g.items.length} {g.items.length === 1 ? "path" : "paths"}</span>
                   </div>
-                );
-              })}
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {g.items.map((p, i) => {
+                      const ls = lessonsByPath.get(p.id) ?? [];
+                      const done = ls.filter((l) => completedIds.has(l.id)).length;
+                      return (
+                        <PathCard
+                          key={p.id}
+                          path={p}
+                          totalLessons={ls.length}
+                          completedLessons={done}
+                          index={i}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           </section>
         )}
