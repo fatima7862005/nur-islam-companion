@@ -47,21 +47,14 @@ function PremiumPage() {
       <header className="text-center">
         <p className="text-xs uppercase tracking-[0.25em] text-gold">Nūr Premium</p>
         <h1 className="mt-3 font-display text-4xl sm:text-5xl">
-          Pricing that honors your time
+          Deepen your path
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground">
-          Simple, honest, barakah-filled. Cancel anytime — Nūr stays useful even on the
-          free plan.
+          Premium and Family plans are free for now — a gift to the community.
         </p>
         {isMember && (
           <div className="mt-5 inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-xs">
             You're a member <PremiumBadge plan={plan} />
-            <Link
-              to="/premium/manage"
-              className="ml-2 text-primary hover:underline"
-            >
-              Manage →
-            </Link>
           </div>
         )}
       </header>
@@ -102,23 +95,6 @@ function PremiumPage() {
       </section>
 
       <section className="mt-16 grid gap-4 sm:grid-cols-2">
-        <Link
-          to="/premium/manage"
-          className="glass group flex items-center gap-4 rounded-3xl p-5 transition hover:bg-muted/30"
-        >
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-primary text-primary-foreground">
-            <Settings2 className="h-4 w-4" />
-          </div>
-          <div className="flex-1">
-            <p className="font-medium">Manage subscription</p>
-            <p className="text-xs text-muted-foreground">
-              Billing, invoices, plan changes.
-            </p>
-          </div>
-          <span className="text-primary opacity-0 transition group-hover:opacity-100">
-            →
-          </span>
-        </Link>
         <Link
           to="/premium/family"
           className="glass group flex items-center gap-4 rounded-3xl p-5 transition hover:bg-muted/30"
