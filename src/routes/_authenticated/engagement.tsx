@@ -67,7 +67,7 @@ function EngagementPage() {
       </div>
 
       <div className="mt-6 text-xs text-muted-foreground">
-        <Link to="/settings/emails" className="hover:text-foreground">← Email previews</Link>
+        <Link to="/email-previews" className="hover:text-foreground">← Email previews</Link>
       </div>
     </div>
   );

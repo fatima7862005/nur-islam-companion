@@ -78,7 +78,7 @@ function EmailsPage() {
 
       <div className="mt-6">
         <Button asChild variant="ghost" size="sm">
-          <Link to="/settings/engagement">View engagement insights →</Link>
+          <Link to="/engagement">View engagement insights →</Link>
         </Button>
       </div>
     </div>
