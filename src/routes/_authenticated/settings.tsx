@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useNotificationPrefs, useUpdateNotificationPrefs } from "@/lib/services/community";
@@ -40,6 +40,10 @@ function SettingsPage() {
       <header>
         <p className="text-xs uppercase tracking-[0.2em] text-gold">Settings</p>
         <h1 className="font-display text-3xl">Preferences</h1>
+        <div className="mt-3 flex flex-wrap gap-2 text-xs">
+          <Link to="/email-previews" className="rounded-full border border-border px-3 py-1 hover:bg-accent">Email previews →</Link>
+          <Link to="/engagement" className="rounded-full border border-border px-3 py-1 hover:bg-accent">Engagement insights →</Link>
+        </div>
       </header>
 
       <section className="mt-8">

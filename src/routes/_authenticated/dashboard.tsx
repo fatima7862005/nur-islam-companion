@@ -22,6 +22,8 @@ import type { SalahStatus } from "@/lib/types/database";
 import { AiRecommendations } from "@/components/dashboard/AiRecommendations";
 import { ReEngagementCard } from "@/components/dashboard/ReEngagementCard";
 import { Recommendations } from "@/components/dashboard/Recommendations";
+import { StreakProtection } from "@/components/engagement/StreakProtection";
+import { WelcomeBackCard } from "@/components/engagement/WelcomeBackCard";
 import { DailyMissions, type Mission } from "@/components/gamification/DailyMissions";
 import { LevelUpModal } from "@/components/gamification/LevelUpModal";
 import { levelForXp } from "@/lib/gamification/levels";
@@ -302,6 +304,12 @@ function Dashboard() {
             <p className="mt-3 text-xs text-muted-foreground">— ʿUmar ibn al-Khaṭṭāb</p>
           </div>
         </motion.section>
+
+        {/* Welcome back (inactivity recovery) */}
+        <div className="mt-6 space-y-4">
+          <WelcomeBackCard />
+          <StreakProtection />
+        </div>
 
         {/* Re-engagement nudge */}
         <motion.div {...fade} transition={{ ...fade.transition, delay: 0.11 }} className="mt-6">
