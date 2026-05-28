@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Loader2, Languages, BookOpenText, Heart, MessageCircle, Lightbulb } from "lucide-react";
+import { Sparkles, Loader2, Languages, BookOpenText, Heart, MessageCircle, Lightbulb, Play, Pause, Square } from "lucide-react";
 
 type Mode = "explain" | "summarize" | "hindi" | "reflect" | "practical" | "ask";
 
@@ -28,6 +28,69 @@ export function LessonAIMentor({
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
+  const [speakStatus, setSpeakStatus] = useState<"idle" | "playing" | "paused">("idle");
+  const utterRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  const stopSpeak = () => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakStatus("idle");
+  };
+
+  useEffect(() => {
+    return () => stopSpeak();
+  }, []);
+
+  // Stop audio whenever response changes
+  useEffect(() => {
+    stopSpeak();
+  }, [text]);
+
+  const handleListen = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window) || !text) return;
+    const synth = window.speechSynthesis;
+    if (speakStatus === "playing") {
+      synth.pause();
+      setSpeakStatus("paused");
+      return;
+    }
+    if (speakStatus === "paused") {
+      synth.resume();
+      setSpeakStatus("playing");
+      return;
+    }
+    synth.cancel();
+    const isHindi = mode === "hindi";
+    // Chunk by sentence to keep utterances short and reliable
+    const chunks = text
+      .split(/(?<=[.!?。！？])\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    let i = 0;
+    const speakNext = () => {
+      if (i >= chunks.length) {
+        setSpeakStatus("idle");
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(chunks[i]);
+      u.lang = isHindi ? "hi-IN" : "en-US";
+      u.rate = 1;
+      u.pitch = 1;
+      const voices = synth.getVoices();
+      const v = voices.find((v) => v.lang?.toLowerCase().startsWith(isHindi ? "hi" : "en"));
+      if (v) u.voice = v;
+      u.onend = () => {
+        i += 1;
+        speakNext();
+      };
+      u.onerror = () => setSpeakStatus("idle");
+      utterRef.current = u;
+      synth.speak(u);
+    };
+    setSpeakStatus("playing");
+    speakNext();
+  };
 
   const run = async (m: Mode, q?: string) => {
     setMode(m);
@@ -118,7 +181,28 @@ export function LessonAIMentor({
             ) : err ? (
               <div className="text-sm text-destructive">{err}</div>
             ) : (
-              <div className="text-[15px] leading-relaxed text-foreground/90 whitespace-pre-wrap">{text}</div>
+              <div className="space-y-3">
+                <div className="text-[15px] leading-relaxed text-foreground/90 whitespace-pre-wrap">{text}</div>
+                <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/40">
+                  <Button type="button" size="sm" variant={speakStatus === "playing" ? "secondary" : "outline"} onClick={handleListen}>
+                    {speakStatus === "playing" ? (
+                      <><Pause className="h-3.5 w-3.5" /> Pause</>
+                    ) : speakStatus === "paused" ? (
+                      <><Play className="h-3.5 w-3.5" /> Resume</>
+                    ) : (
+                      <><Play className="h-3.5 w-3.5" /> Listen</>
+                    )}
+                  </Button>
+                  {speakStatus !== "idle" && (
+                    <Button type="button" size="sm" variant="ghost" onClick={stopSpeak}>
+                      <Square className="h-3.5 w-3.5" /> Stop
+                    </Button>
+                  )}
+                  <span className="text-xs text-muted-foreground">
+                    {mode === "hindi" ? "Hindi voice (device-dependent)" : "Device voice"}
+                  </span>
+                </div>
+              </div>
             )}
           </div>
         )}
