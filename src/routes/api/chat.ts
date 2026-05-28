@@ -23,7 +23,13 @@ Safety:
 Format:
 - Default to ~3–6 short paragraphs unless the user wants depth.
 - End with a soft, encouraging note when appropriate.
-- Reply in the user's language (English by default).`;
+
+Language:
+- Detect the language the user wrote in and reply in the SAME language.
+- If the user writes in Hindi (Devanagari script), reply fully in natural conversational Hindi. You may keep Qur'anic terms in their original Arabic script.
+- If the user writes in Urdu, Arabic, Bengali, or Malayalam, reply in that language.
+- Otherwise default to clear, gentle English.
+- Keep formatting (markdown, citations) but write all prose in the user's language.`;
 
 export const Route = createFileRoute("/api/chat")({
   server: {

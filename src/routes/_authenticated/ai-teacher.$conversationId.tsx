@@ -4,9 +4,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import {
   ArrowLeft, Send, Sparkles, Bookmark, Copy, Check, Share2,
-  Mic, MicOff, Trash2, Loader2, Shield, Pencil, BookOpen,
+  Mic, MicOff, Trash2, Loader2, Shield, Pencil, BookOpen, Languages, Volume2, VolumeX,
 } from "lucide-react";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
+import { useSpeak, detectLang, type SpeakLang } from "@/hooks/useSpeak";
+import { SpeakControls } from "@/components/ai/SpeakControls";
 import { useAuth } from "@/hooks/useAuth";
 import {
   useMessages, useConversations, useToggleConversationBookmark,
@@ -58,7 +60,26 @@ function ConversationPage() {
   const [renaming, setRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [voiceLang, setVoiceLang] = useState<SpeakLang>("auto");
+  const [autoplay, setAutoplay] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const lastAutoplayedRef = useRef<string | null>(null);
+
+  const speech = useSpeak({ defaultLang: "auto" });
+
+  // Auto-speak the latest assistant message when autoplay is on
+  useEffect(() => {
+    if (!autoplay || streaming !== null || !messages || messages.length === 0) return;
+    const last = messages[messages.length - 1];
+    if (last.role !== "assistant") return;
+    if (lastAutoplayedRef.current === last.id) return;
+    lastAutoplayedRef.current = last.id;
+    speech.speak(last.id, last.content);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages, autoplay, streaming]);
+
+  // Stop any speech when navigating away
+  useEffect(() => () => { speech.stop(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -221,6 +242,21 @@ function ConversationPage() {
             </button>
           )}
         </div>
+        <LanguagePicker value={voiceLang} onChange={setVoiceLang} />
+        <button
+          title={autoplay ? "Autoplay on — assistant replies will be read aloud" : "Autoplay off"}
+          onClick={() => {
+            const next = !autoplay;
+            setAutoplay(next);
+            if (!next) speech.stop();
+            toast(next ? "Autoplay enabled" : "Autoplay disabled");
+          }}
+          className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition ${
+            autoplay ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground"
+          }`}
+        >
+          {autoplay ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+        </button>
         {conversation && (
           <>
             <button
@@ -280,7 +316,20 @@ function ConversationPage() {
                         <div className="prose prose-sm prose-neutral max-w-none rounded-2xl rounded-tl-sm bg-card/70 px-4 py-3 text-foreground backdrop-blur-xl dark:prose-invert">
                           <ReactMarkdown>{m.content}</ReactMarkdown>
                         </div>
-                        <div className="mt-1.5 flex items-center gap-1 px-1 opacity-0 transition group-hover:opacity-100">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1 px-1">
+                          <SpeakControls
+                            id={m.id}
+                            text={m.content}
+                            speakingId={speech.speakingId}
+                            paused={speech.paused}
+                            rate={speech.rate}
+                            setRate={speech.setRate}
+                            onSpeak={speech.speak}
+                            onStop={speech.stop}
+                            onReplay={speech.replay}
+                            detectedLangLabel={detectLang(m.content).split("-")[0].toUpperCase()}
+                          />
+                          <div className="ml-1 flex items-center gap-1 opacity-0 transition group-hover:opacity-100">
                           <button
                             onClick={() => copyMessage(m)}
                             className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground transition hover:bg-accent hover:text-foreground"
@@ -304,6 +353,7 @@ function ConversationPage() {
                               minute: "2-digit",
                             })}
                           </span>
+                          </div>
                         </div>
                       </div>
                     )}
@@ -383,6 +433,7 @@ function ConversationPage() {
             <div className="flex items-center justify-between gap-2 px-2 pb-0.5">
               <VoiceButton
                 disabled={sending || streaming !== null}
+                lang={voiceLang === "auto" ? "en-US" : voiceLang}
                 onText={(t) =>
                   setInput((prev) => (prev ? `${prev.trim()} ${t}` : t))
                 }
@@ -440,11 +491,14 @@ function TypingDots() {
 function VoiceButton({
   disabled,
   onText,
+  lang = "en-US",
 }: {
   disabled?: boolean;
   onText: (text: string) => void;
+  lang?: string;
 }) {
   const { supported, listening, start, stop } = useVoiceInput({
+    lang,
     onFinal: (t) => {
       if (t) onText(t);
     },
@@ -484,5 +538,34 @@ function VoiceButton({
       )}
       <Mic className="relative h-4 w-4" />
     </button>
+  );
+}
+
+function LanguagePicker({
+  value, onChange,
+}: { value: SpeakLang; onChange: (l: SpeakLang) => void }) {
+  const opts: { v: SpeakLang; label: string }[] = [
+    { v: "auto", label: "Auto" },
+    { v: "en-US", label: "EN" },
+    { v: "hi-IN", label: "हि" },
+    { v: "ur-PK", label: "اردو" },
+    { v: "ar-SA", label: "ع" },
+    { v: "bn-IN", label: "বাং" },
+  ];
+  return (
+    <div className="inline-flex items-center gap-0.5 rounded-full border border-border bg-background/60 px-1 py-1 text-[11px]" title="Voice & response language">
+      <Languages className="ml-1 h-3 w-3 text-muted-foreground" />
+      {opts.map((o) => (
+        <button
+          key={o.v}
+          onClick={() => onChange(o.v)}
+          className={`rounded-full px-2 py-0.5 transition ${
+            value === o.v ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }
