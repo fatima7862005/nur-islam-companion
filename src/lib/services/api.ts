@@ -264,12 +264,41 @@ export function useCompleteLesson() {
         { onConflict: "user_id,lesson_id" },
       );
       if (error) throw error;
-      // bump xp
-      const { data: prof } = await supabase.from("profiles").select("xp_points,current_level").eq("id", user!.id).maybeSingle();
+
+      // Streak + XP
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("xp_points,current_level,streak_count,longest_streak,last_active_date")
+        .eq("id", user!.id)
+        .maybeSingle();
+
+      const today = new Date().toISOString().slice(0, 10);
+      const last = prof?.last_active_date ?? null;
+      let streak = prof?.streak_count ?? 0;
+      let streakIncremented = false;
+      if (last !== today) {
+        const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+        streak = last === yesterday ? streak + 1 : 1;
+        streakIncremented = true;
+      }
+      const longest = Math.max(prof?.longest_streak ?? 0, streak);
+
       const newXp = (prof?.xp_points ?? 0) + xp;
       const newLevel = Math.max(1, Math.floor(newXp / 500) + 1);
-      await supabase.from("profiles").update({ xp_points: newXp, current_level: newLevel }).eq("id", user!.id);
-      return { xp: newXp, level: newLevel };
+      const levelUp = newLevel > (prof?.current_level ?? 1);
+
+      await supabase
+        .from("profiles")
+        .update({
+          xp_points: newXp,
+          current_level: newLevel,
+          streak_count: streak,
+          longest_streak: longest,
+          last_active_date: today,
+        })
+        .eq("id", user!.id);
+
+      return { xp: newXp, level: newLevel, streak, levelUp, streakIncremented };
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["profile"] });

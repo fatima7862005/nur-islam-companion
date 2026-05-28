@@ -7,9 +7,12 @@ import { Search, BookOpen, Clock, Star, TrendingUp, Sparkles, Filter, ArrowRight
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
-import { useLearningPaths, useLessonProgress, useBookmarks } from "@/lib/services/api";
+import { useLearningPaths, useLessonProgress, useBookmarks, useProfile } from "@/lib/services/api";
 import { useContinueLearning } from "@/hooks/useContinueLearning";
+import { useRecommendedPaths } from "@/hooks/useRecommendedPaths";
 import { seedLearnIfEmpty } from "@/lib/learn.functions";
+import { LearningStatsCard } from "@/components/learn/LearningStats";
+import { BadgeRail } from "@/components/learn/BadgeRail";
 import type { LearningPath } from "@/lib/types/database";
 
 export const Route = createFileRoute("/_authenticated/learn")({
@@ -33,7 +36,9 @@ function LearnPage() {
   const { data: paths, isLoading, refetch } = useLearningPaths();
   const { data: progress } = useLessonProgress();
   const { data: bookmarks } = useBookmarks();
+  const { data: profile } = useProfile();
   const { pointer } = useContinueLearning();
+  const recommended = useRecommendedPaths(6);
   const seed = useServerFn(seedLearnIfEmpty);
   const qc = useQueryClient();
   const [query, setQuery] = useState("");
@@ -105,16 +110,22 @@ function LearnPage() {
         list = list.filter((p) => startedPathIds.size > 0);
         break;
       case "recommended":
-        // suggest beginner + unstarted categories first
-        list = [...list].sort((a, b) => {
-          const ai = a.difficulty_level === "beginner" ? 0 : 1;
-          const bi = b.difficulty_level === "beginner" ? 0 : 1;
-          return ai - bi;
-        }).slice(0, 6);
+        list = recommended.length
+          ? recommended.filter((p) =>
+              category === "all" ? true : p.category === category,
+            )
+          : [...list]
+              .sort((a, b) => {
+                const ai = a.difficulty_level === "beginner" ? 0 : 1;
+                const bi = b.difficulty_level === "beginner" ? 0 : 1;
+                return ai - bi;
+              })
+              .slice(0, 6);
         break;
     }
     return list;
-  }, [paths, query, tab, category, savedPathIds, startedPathIds]);
+  }, [paths, query, tab, category, savedPathIds, startedPathIds, recommended]);
+
 
   const continueLearning = pointer
     ? paths?.find((p) => p.id === pointer.pathId)
@@ -235,8 +246,22 @@ function LearnPage() {
           </motion.section>
         )}
 
+        {/* Stats + Milestones — only on All tab */}
+        {tab === "all" && (profile?.xp_points ?? 0) >= 0 && (
+          <section className="mt-8 grid gap-4 lg:grid-cols-2">
+            <LearningStatsCard />
+            <BadgeRail
+              lessonsCompleted={completedLessonIds.size}
+              pathsCompleted={0}
+              streak={profile?.streak_count ?? 0}
+              xp={profile?.xp_points ?? 0}
+            />
+          </section>
+        )}
+
         {/* Grid */}
         <section className="mt-10">
+
           <div className="flex items-end justify-between">
             <h2 className="font-display text-2xl">
               {TABS.find((t) => t.id === tab)?.label}
