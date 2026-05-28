@@ -18,16 +18,19 @@ import {
 import { useAudio, type AudioTrack } from "@/lib/audio/player";
 import { useLanguage } from "@/lib/i18n/language";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
+import { SurahBrowser } from "@/components/quran/SurahBrowser";
+import { SurahReader } from "@/components/quran/SurahReader";
 
 export const Route = createFileRoute("/_authenticated/quran")({
   head: () => ({
     meta: [
       { title: "Qur'an — Nūr" },
-      { name: "description", content: "Reflect on selected verses with calm, scholar-aware AI explanations." },
+      { name: "description", content: "Read and listen to all 114 surahs of the Holy Qur'an with English and Hindi translations." },
     ],
   }),
   component: QuranPage,
 });
+
 
 const CATEGORY_META: Record<QuranSurah["category"], { label: string; icon: typeof BookOpen }> = {
   opening: { label: "Opening", icon: Sparkles },
