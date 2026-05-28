@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Pause, Play, SkipBack, SkipForward, Repeat, Loader2, ArrowLeft, Gauge } from "lucide-react";
 import { useAudio, formatTime, PLAYBACK_RATES } from "@/lib/audio/player";
+import { ListeningModes } from "@/components/audio/ListeningModes";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/listen")({
