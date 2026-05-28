@@ -491,11 +491,14 @@ function TypingDots() {
 function VoiceButton({
   disabled,
   onText,
+  lang = "en-US",
 }: {
   disabled?: boolean;
   onText: (text: string) => void;
+  lang?: string;
 }) {
   const { supported, listening, start, stop } = useVoiceInput({
+    lang,
     onFinal: (t) => {
       if (t) onText(t);
     },
