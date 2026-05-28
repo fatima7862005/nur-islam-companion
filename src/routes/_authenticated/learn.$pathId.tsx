@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { ArrowLeft, BookOpen, Check, Clock, Compass, Lock, Play, Star, Trophy } from "lucide-react";
 import { useEffect } from "react";
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/_authenticated/learn/$pathId")({
 
 function CoursePage() {
   const { pathId } = Route.useParams();
+  const matchRoute = useMatchRoute();
   const { data: path, isLoading, isFetched, refetch } = useLearningPath(pathId);
   const { data: lessons } = useLessons(pathId);
   const { data: progress } = useLessonProgress();
@@ -46,6 +47,10 @@ function CoursePage() {
   const percent = lessonsList.length ? Math.round((completedInPath / lessonsList.length) * 100) : 0;
   const totalXp = lessonsList.reduce((s, l) => s + (l.xp_reward ?? 0), 0);
   const nextLesson = lessonsList.find((l) => !completed.has(l.id)) ?? lessonsList[0];
+
+  if (matchRoute({ to: "/learn/$pathId/$lessonId", fuzzy: true })) {
+    return <Outlet />;
+  }
 
   if (isLoading) {
     return (
