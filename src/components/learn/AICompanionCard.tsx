@@ -38,7 +38,6 @@ export function AICompanionCard() {
             <Link
               key={label}
               to="/ai-teacher"
-              search={{ q: label }}
               className="group flex items-center gap-3 rounded-2xl border border-border/60 bg-background/40 px-3 py-2.5 text-sm transition hover:-translate-y-0.5 hover:border-gold/40 hover:bg-accent/40"
             >
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent/60 text-foreground/80 group-hover:text-gold">

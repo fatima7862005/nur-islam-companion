@@ -31,8 +31,7 @@ export function QuranHubCard() {
 
         <div className="grid gap-2 sm:grid-cols-3">
           <Link
-            to="/quran/$surahId"
-            params={{ surahId: String(lastSurah) }}
+            to="/quran"
             className="group flex items-center gap-3 rounded-2xl border border-border/60 bg-background/40 px-3 py-3 text-sm transition hover:-translate-y-0.5 hover:border-gold/40 hover:bg-accent/40"
           >
             <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent/60 text-gold">
