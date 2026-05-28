@@ -149,6 +149,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     void el.play().catch(() => {
       setState((s) => ({ ...s, loading: false, playing: false, error: "Tap play to start audio." }));
     });
+    pushRecent(t);
   }, [state.rate]);
 
   const pause = useCallback(() => audioRef.current?.pause(), []);
