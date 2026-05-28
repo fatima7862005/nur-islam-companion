@@ -273,6 +273,26 @@ export function PostCard({ post, saved }: Props) {
           onClose={() => setReportOpen(false)}
         />
       )}
+
+      {confirmDelete && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-background/70 p-4 backdrop-blur-sm"
+          onClick={() => setConfirmDelete(false)}
+        >
+          <div className="glass w-full max-w-sm rounded-3xl p-6" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-display text-xl">Delete this post?</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              This reflection will be permanently removed. This cannot be undone.
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setConfirmDelete(false)} disabled={delM.isPending}>Cancel</Button>
+              <Button variant="destructive" onClick={onDelete} disabled={delM.isPending}>
+                {delM.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Delete"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
