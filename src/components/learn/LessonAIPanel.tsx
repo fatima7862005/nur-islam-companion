@@ -1,12 +1,12 @@
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Sparkles, Languages, Lightbulb, BookOpen, Send, Loader2, Volume2, Square } from "lucide-react";
+import { Sparkles, Languages, Lightbulb, BookOpen, Send, Loader2, Volume2, Square, ListChecks } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useSpeak } from "@/hooks/useSpeak";
 import type { AyahRef } from "./AyahCard";
 
-type Mode = "explain" | "hindi" | "example" | "ayah" | "ask";
+type Mode = "explain" | "hindi" | "example" | "ayah" | "ask" | "summarize";
 
 interface Props {
   lessonTitle: string;
@@ -24,6 +24,7 @@ interface PromptDef {
 
 const PROMPTS: PromptDef[] = [
   { mode: "explain", label: "Explain simply", icon: Sparkles },
+  { mode: "summarize", label: "Summarize lesson", icon: ListChecks },
   { mode: "hindi", label: "हिंदी में समझाएँ", icon: Languages },
   { mode: "example", label: "Real-life example", icon: Lightbulb },
   { mode: "ayah", label: "Explain this ayah", icon: BookOpen, requireAyah: true },

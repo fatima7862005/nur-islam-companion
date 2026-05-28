@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-type Mode = "explain" | "hindi" | "example" | "ayah" | "quiz" | "ask";
+type Mode = "explain" | "hindi" | "example" | "ayah" | "quiz" | "ask" | "summarize";
 
 interface Payload {
   mode: Mode;
@@ -46,6 +46,9 @@ function buildMessages(p: Payload): { role: "system" | "user"; content: string }
       break;
     case "quiz":
       user = `Generate 4 multiple-choice questions that test understanding of this lesson. Return ONLY valid JSON of the form: {"quiz":[{"q":"...","options":["..","..","..",".."],"answer":0}, ...]}. No prose, no markdown.`;
+      break;
+    case "summarize":
+      user = `Summarize this lesson in 4–6 crisp bullet points a beginner can remember. End with a single takeaway line in italics.`;
       break;
     case "ask":
       user = p.question?.trim() || "Ask the student a thoughtful follow-up question about this lesson.";
