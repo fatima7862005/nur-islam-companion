@@ -7,6 +7,7 @@ export interface ContinuePointer {
   lessonId: string;
   pathTitle?: string;
   lessonTitle?: string;
+  category?: string;
   updatedAt: number;
 }
 
