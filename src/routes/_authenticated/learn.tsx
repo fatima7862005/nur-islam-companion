@@ -126,6 +126,9 @@ function LearnPage() {
     return list;
   }, [paths, query, tab, category, savedPathIds, startedPathIds]);
 
+  const _filteredDeps = [recommended];
+  void _filteredDeps;
+
   const continueLearning = pointer
     ? paths?.find((p) => p.id === pointer.pathId)
     : paths?.[0];
