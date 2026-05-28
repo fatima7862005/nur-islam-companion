@@ -59,8 +59,8 @@ function SavedPage() {
                   {savedPaths.map((b) => (
                     <Link
                       key={b.id}
-                      to="/learn/$pathId"
-                      params={{ pathId: b.reference_id }}
+                      to="/learn/$sectionId"
+                      params={{ sectionId: b.reference_id }}
                       className="glass group flex items-center gap-3 rounded-2xl p-4 transition-all hover:-translate-y-0.5 hover:shadow-soft"
                     >
                       <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
