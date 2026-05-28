@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Link as RouterLink } from "@tanstack/react-router";
+import { useUserMemory, useSummarizeConversation, useLogEvent } from "@/hooks/useUserMemory";
 
 export const Route = createFileRoute("/_authenticated/ai-teacher/$conversationId")({
   validateSearch: (s: Record<string, unknown>) => ({
