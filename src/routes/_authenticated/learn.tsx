@@ -7,13 +7,13 @@ import { Search, BookOpen, Clock, Star, TrendingUp, Sparkles, Filter, ArrowRight
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
-import { useLearningPaths, useLessonProgress, useBookmarks, useProfile } from "@/lib/services/api";
+import { useLearningPaths, useLessonProgress, useBookmarks, useProfile, useAllLessons } from "@/lib/services/api";
 import { useContinueLearning } from "@/hooks/useContinueLearning";
 import { useRecommendedPaths } from "@/hooks/useRecommendedPaths";
 import { seedLearnIfEmpty } from "@/lib/learn.functions";
 import { LearningStatsCard } from "@/components/learn/LearningStats";
 import { BadgeRail } from "@/components/learn/BadgeRail";
-import type { LearningPath } from "@/lib/types/database";
+import type { LearningPath, Lesson } from "@/lib/types/database";
 
 export const Route = createFileRoute("/_authenticated/learn")({
   head: () => ({ meta: [{ title: "Learn — Nūr" }] }),
@@ -35,6 +35,7 @@ function LearnPage() {
   const matchRoute = useMatchRoute();
   const { data: paths, isLoading, refetch } = useLearningPaths();
   const { data: progress } = useLessonProgress();
+  const { data: allLessons } = useAllLessons();
   const { data: bookmarks } = useBookmarks();
   const { data: profile } = useProfile();
   const { pointer } = useContinueLearning();
@@ -78,14 +79,25 @@ function LearnPage() {
     [bookmarks],
   );
 
-  const startedPathIds = useMemo(() => {
-    // a path is "started" if any of its progress rows exists; we approximate via touched lessons
-    const ids = new Set<string>();
-    progress?.forEach((p) => {
-      if (p.lesson_id) ids.add(p.lesson_id); // lesson IDs, not path IDs; used as a proxy
+  // Aggregate per-path stats: lesson count, % complete, in-progress flag
+  const pathStats = useMemo(() => {
+    const map = new Map<string, { total: number; done: number; pct: number; started: boolean }>();
+    (allLessons ?? []).forEach((l) => {
+      const key = l.learning_path_id;
+      if (!key) return;
+      const cur = map.get(key) ?? { total: 0, done: 0, pct: 0, started: false };
+      cur.total += 1;
+      if (completedLessonIds.has(l.id)) {
+        cur.done += 1;
+        cur.started = true;
+      }
+      map.set(key, cur);
     });
-    return ids;
-  }, [progress]);
+    map.forEach((v) => {
+      v.pct = v.total ? Math.round((v.done / v.total) * 100) : 0;
+    });
+    return map;
+  }, [allLessons, completedLessonIds]);
 
   const filtered = useMemo(() => {
     let list = paths ?? [];
@@ -106,8 +118,10 @@ function LearnPage() {
         list = list.filter((p) => savedPathIds.has(p.id));
         break;
       case "continue":
-        // any path the user has touched but not fully completed
-        list = list.filter((p) => startedPathIds.size > 0);
+        list = list.filter((p) => {
+          const s = pathStats.get(p.id);
+          return s && s.started && s.pct < 100;
+        });
         break;
       case "recommended":
         list = recommended.length
@@ -124,7 +138,7 @@ function LearnPage() {
         break;
     }
     return list;
-  }, [paths, query, tab, category, savedPathIds, startedPathIds, recommended]);
+  }, [paths, query, tab, category, savedPathIds, pathStats, recommended]);
 
 
   const continueLearning = pointer
