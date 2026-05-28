@@ -232,6 +232,8 @@ function LearnHome() {
         </div>
       </section>
 
+      <HomeContentStrip />
+
       {/* TIMELINE */}
       <section className="max-w-6xl mx-auto px-5 sm:px-8 py-12">
 
