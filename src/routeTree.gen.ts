@@ -39,6 +39,8 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedCommunityIndexRouteImport } from './routes/_authenticated/community.index'
 import { Route as AuthenticatedUUserIdRouteImport } from './routes/_authenticated/u.$userId'
+import { Route as AuthenticatedPremiumManageRouteImport } from './routes/_authenticated/premium.manage'
+import { Route as AuthenticatedPremiumFamilyRouteImport } from './routes/_authenticated/premium.family'
 import { Route as AuthenticatedLearnPathIdRouteImport } from './routes/_authenticated/learn.$pathId'
 import { Route as AuthenticatedCommunityTrendingRouteImport } from './routes/_authenticated/community.trending'
 import { Route as AuthenticatedCommunitySavedRouteImport } from './routes/_authenticated/community.saved'
@@ -201,6 +203,18 @@ const AuthenticatedUUserIdRoute = AuthenticatedUUserIdRouteImport.update({
   path: '/u/$userId',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedPremiumManageRoute =
+  AuthenticatedPremiumManageRouteImport.update({
+    id: '/manage',
+    path: '/manage',
+    getParentRoute: () => AuthenticatedPremiumRoute,
+  } as any)
+const AuthenticatedPremiumFamilyRoute =
+  AuthenticatedPremiumFamilyRouteImport.update({
+    id: '/family',
+    path: '/family',
+    getParentRoute: () => AuthenticatedPremiumRoute,
+  } as any)
 const AuthenticatedLearnPathIdRoute =
   AuthenticatedLearnPathIdRouteImport.update({
     id: '/$pathId',
@@ -272,7 +286,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/prayer': typeof AuthenticatedPrayerRoute
-  '/premium': typeof AuthenticatedPremiumRoute
+  '/premium': typeof AuthenticatedPremiumRouteWithChildren
   '/profile': typeof AuthenticatedProfileRoute
   '/progress': typeof AuthenticatedProgressRoute
   '/quran': typeof AuthenticatedQuranRoute
@@ -285,6 +299,8 @@ export interface FileRoutesByFullPath {
   '/community/saved': typeof AuthenticatedCommunitySavedRoute
   '/community/trending': typeof AuthenticatedCommunityTrendingRoute
   '/learn/$pathId': typeof AuthenticatedLearnPathIdRouteWithChildren
+  '/premium/family': typeof AuthenticatedPremiumFamilyRoute
+  '/premium/manage': typeof AuthenticatedPremiumManageRoute
   '/u/$userId': typeof AuthenticatedUUserIdRoute
   '/community/': typeof AuthenticatedCommunityIndexRoute
   '/learn/$pathId/$lessonId': typeof AuthenticatedLearnPathIdLessonIdRoute
@@ -311,7 +327,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/prayer': typeof AuthenticatedPrayerRoute
-  '/premium': typeof AuthenticatedPremiumRoute
+  '/premium': typeof AuthenticatedPremiumRouteWithChildren
   '/profile': typeof AuthenticatedProfileRoute
   '/progress': typeof AuthenticatedProgressRoute
   '/quran': typeof AuthenticatedQuranRoute
@@ -324,6 +340,8 @@ export interface FileRoutesByTo {
   '/community/saved': typeof AuthenticatedCommunitySavedRoute
   '/community/trending': typeof AuthenticatedCommunityTrendingRoute
   '/learn/$pathId': typeof AuthenticatedLearnPathIdRouteWithChildren
+  '/premium/family': typeof AuthenticatedPremiumFamilyRoute
+  '/premium/manage': typeof AuthenticatedPremiumManageRoute
   '/u/$userId': typeof AuthenticatedUUserIdRoute
   '/community': typeof AuthenticatedCommunityIndexRoute
   '/learn/$pathId/$lessonId': typeof AuthenticatedLearnPathIdLessonIdRoute
@@ -352,7 +370,7 @@ export interface FileRoutesById {
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/prayer': typeof AuthenticatedPrayerRoute
-  '/_authenticated/premium': typeof AuthenticatedPremiumRoute
+  '/_authenticated/premium': typeof AuthenticatedPremiumRouteWithChildren
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/progress': typeof AuthenticatedProgressRoute
   '/_authenticated/quran': typeof AuthenticatedQuranRoute
@@ -365,6 +383,8 @@ export interface FileRoutesById {
   '/_authenticated/community/saved': typeof AuthenticatedCommunitySavedRoute
   '/_authenticated/community/trending': typeof AuthenticatedCommunityTrendingRoute
   '/_authenticated/learn/$pathId': typeof AuthenticatedLearnPathIdRouteWithChildren
+  '/_authenticated/premium/family': typeof AuthenticatedPremiumFamilyRoute
+  '/_authenticated/premium/manage': typeof AuthenticatedPremiumManageRoute
   '/_authenticated/u/$userId': typeof AuthenticatedUUserIdRoute
   '/_authenticated/community/': typeof AuthenticatedCommunityIndexRoute
   '/_authenticated/learn/$pathId/$lessonId': typeof AuthenticatedLearnPathIdLessonIdRoute
@@ -406,6 +426,8 @@ export interface FileRouteTypes {
     | '/community/saved'
     | '/community/trending'
     | '/learn/$pathId'
+    | '/premium/family'
+    | '/premium/manage'
     | '/u/$userId'
     | '/community/'
     | '/learn/$pathId/$lessonId'
@@ -445,6 +467,8 @@ export interface FileRouteTypes {
     | '/community/saved'
     | '/community/trending'
     | '/learn/$pathId'
+    | '/premium/family'
+    | '/premium/manage'
     | '/u/$userId'
     | '/community'
     | '/learn/$pathId/$lessonId'
@@ -485,6 +509,8 @@ export interface FileRouteTypes {
     | '/_authenticated/community/saved'
     | '/_authenticated/community/trending'
     | '/_authenticated/learn/$pathId'
+    | '/_authenticated/premium/family'
+    | '/_authenticated/premium/manage'
     | '/_authenticated/u/$userId'
     | '/_authenticated/community/'
     | '/_authenticated/learn/$pathId/$lessonId'
@@ -713,6 +739,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedUUserIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/premium/manage': {
+      id: '/_authenticated/premium/manage'
+      path: '/manage'
+      fullPath: '/premium/manage'
+      preLoaderRoute: typeof AuthenticatedPremiumManageRouteImport
+      parentRoute: typeof AuthenticatedPremiumRoute
+    }
+    '/_authenticated/premium/family': {
+      id: '/_authenticated/premium/family'
+      path: '/family'
+      fullPath: '/premium/family'
+      preLoaderRoute: typeof AuthenticatedPremiumFamilyRouteImport
+      parentRoute: typeof AuthenticatedPremiumRoute
+    }
     '/_authenticated/learn/$pathId': {
       id: '/_authenticated/learn/$pathId'
       path: '/$pathId'
@@ -824,6 +864,19 @@ const AuthenticatedLearnRouteChildren: AuthenticatedLearnRouteChildren = {
 const AuthenticatedLearnRouteWithChildren =
   AuthenticatedLearnRoute._addFileChildren(AuthenticatedLearnRouteChildren)
 
+interface AuthenticatedPremiumRouteChildren {
+  AuthenticatedPremiumFamilyRoute: typeof AuthenticatedPremiumFamilyRoute
+  AuthenticatedPremiumManageRoute: typeof AuthenticatedPremiumManageRoute
+}
+
+const AuthenticatedPremiumRouteChildren: AuthenticatedPremiumRouteChildren = {
+  AuthenticatedPremiumFamilyRoute: AuthenticatedPremiumFamilyRoute,
+  AuthenticatedPremiumManageRoute: AuthenticatedPremiumManageRoute,
+}
+
+const AuthenticatedPremiumRouteWithChildren =
+  AuthenticatedPremiumRoute._addFileChildren(AuthenticatedPremiumRouteChildren)
+
 interface AuthenticatedRouteChildren {
   AuthenticatedAchievementsRoute: typeof AuthenticatedAchievementsRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
@@ -840,7 +893,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPrayerRoute: typeof AuthenticatedPrayerRoute
-  AuthenticatedPremiumRoute: typeof AuthenticatedPremiumRoute
+  AuthenticatedPremiumRoute: typeof AuthenticatedPremiumRouteWithChildren
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedProgressRoute: typeof AuthenticatedProgressRoute
   AuthenticatedQuranRoute: typeof AuthenticatedQuranRoute
@@ -869,7 +922,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPrayerRoute: AuthenticatedPrayerRoute,
-  AuthenticatedPremiumRoute: AuthenticatedPremiumRoute,
+  AuthenticatedPremiumRoute: AuthenticatedPremiumRouteWithChildren,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedProgressRoute: AuthenticatedProgressRoute,
   AuthenticatedQuranRoute: AuthenticatedQuranRoute,
