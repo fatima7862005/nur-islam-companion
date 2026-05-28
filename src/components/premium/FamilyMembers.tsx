@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Plus, User, ShieldCheck, BookOpen, Trash2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { FAMILY_MAX_MEMBERS, useCurrentPlan } from "@/lib/services/premium";
+import { FAMILY_MAX_MEMBERS } from "@/lib/services/premium";
 
 interface Member {
   id: string;
@@ -20,13 +20,12 @@ const SEED: Member[] = [
  * `family_members` table — keep the shape stable.
  */
 export function FamilyMembers() {
-  const { plan } = useCurrentPlan();
   const [members, setMembers] = useState<Member[]>(SEED);
   const [name, setName] = useState("");
   const [role, setRole] = useState<"parent" | "child">("child");
 
   const remaining = FAMILY_MAX_MEMBERS - members.length;
-  const canAdd = plan === "family" && remaining > 0 && name.trim().length > 0;
+  const canAdd = remaining > 0 && name.trim().length > 0;
 
   const add = () => {
     if (!canAdd) return;
@@ -43,9 +42,7 @@ export function FamilyMembers() {
         <div>
           <h3 className="font-display text-xl">Household</h3>
           <p className="text-xs text-muted-foreground">
-            {plan === "family"
-              ? `${members.length} of ${FAMILY_MAX_MEMBERS} members`
-              : "Upgrade to Family to add household members."}
+            {members.length} of {FAMILY_MAX_MEMBERS} members
           </p>
         </div>
       </div>
@@ -92,7 +89,7 @@ export function FamilyMembers() {
         </AnimatePresence>
       </ul>
 
-      {plan === "family" && remaining > 0 && (
+      {remaining > 0 && (
         <div className="glass flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-end">
           <div className="flex-1">
             <label className="text-xs font-medium text-muted-foreground">Name</label>
@@ -120,19 +117,17 @@ export function FamilyMembers() {
         </div>
       )}
 
-      {plan === "family" && (
-        <div className="glass rounded-2xl p-4">
-          <p className="flex items-center gap-2 text-sm font-medium">
-            <BookOpen className="h-4 w-4 text-primary" /> Shared learning goal
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Complete one lesson together this week — a peaceful family habit.
-          </p>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-            <div className="h-full w-1/3 bg-gradient-gold" />
-          </div>
+      <div className="glass rounded-2xl p-4">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <BookOpen className="h-4 w-4 text-primary" /> Shared learning goal
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Complete one lesson together this week — a peaceful family habit.
+        </p>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+          <div className="h-full w-1/3 bg-gradient-gold" />
         </div>
-      )}
+      </div>
     </div>
   );
 }

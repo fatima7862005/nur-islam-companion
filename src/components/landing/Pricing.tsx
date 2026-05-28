@@ -13,21 +13,19 @@ const PLANS = [
   },
   {
     name: "Nūr Premium",
-    price: "$9",
-    period: "/mo",
+    price: "Free",
     sub: "For the dedicated heart",
     features: ["Everything in Seeker", "Unlimited AI Teacher", "Full Qur'an journeys", "Offline lessons", "Live circles", "Verified scholar Q&A"],
-    cta: "Begin trial",
+    cta: "Get Premium",
     variant: "hero" as const,
     featured: true,
   },
   {
     name: "Family",
-    price: "$19",
-    period: "/mo",
+    price: "Free",
     sub: "Up to 6 members",
     features: ["All Premium features", "Kids learning track", "Family prayer dashboard", "Shared progress"],
-    cta: "Choose Family",
+    cta: "Get Family",
     variant: "outline" as const,
   },
 ];
@@ -43,7 +41,7 @@ export function Pricing() {
             <span className="text-gradient-primary italic"> barakah-filled.</span>
           </h2>
           <p className="mt-6 text-muted-foreground">
-            10% of every subscription goes to teachers and students who can't afford one.
+            All plans are free for now — a gift to the community.
           </p>
         </div>
 
@@ -66,9 +64,6 @@ export function Pricing() {
               <p className={`mt-1 text-sm ${p.featured ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{p.sub}</p>
               <div className="mt-6 flex items-baseline gap-1">
                 <span className="font-display text-5xl">{p.price}</span>
-                {p.period && (
-                  <span className={p.featured ? "text-primary-foreground/70" : "text-muted-foreground"}>{p.period}</span>
-                )}
               </div>
               <Link to="/signup" className="mt-8 block">
                 <Button variant={p.variant} size="lg" className="w-full">

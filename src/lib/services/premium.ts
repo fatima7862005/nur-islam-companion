@@ -71,8 +71,7 @@ export function useCurrentPlan(): {
 
 
 export function useIsPremium(): boolean {
-  const { plan } = useCurrentPlan();
-  return plan === "premium" || plan === "family";
+  return true;
 }
 
 /** Count of AI questions asked today by the user — drives free-tier meter. */
