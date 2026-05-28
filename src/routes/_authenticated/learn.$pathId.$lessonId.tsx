@@ -134,9 +134,24 @@ function LessonPage() {
     await complete.mutateAsync({ lessonId, xp: lesson!.xp_reward ?? 10 });
     setStage("done");
   }
-  function startQuiz() {
-    if (quiz.length === 0) finishLesson();
-    else setStage("quiz");
+  async function startQuiz() {
+    if (quiz.length > 0) {
+      setQuizIdx(0);
+      setSelected(null);
+      setScore(0);
+      setStage("quiz");
+      return;
+    }
+    // Try AI-generated quiz
+    const generated = await aiQuiz.generate();
+    if (generated && generated.length > 0) {
+      setQuizIdx(0);
+      setSelected(null);
+      setScore(0);
+      setStage("quiz");
+    } else {
+      finishLesson();
+    }
   }
 
   const fontClass = fontSize === "sm" ? "text-base" : fontSize === "lg" ? "text-xl" : "text-lg";
