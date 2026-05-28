@@ -56,7 +56,7 @@ function SectionPage() {
         </header>
 
         <ol className="mt-10 space-y-3">
-          {section.lessons.map((lesson, idx) => {
+          {section.lessons.map((lesson: any, idx: number) => {
             const done = isCompleted(section.id, lesson.id);
             const bookmarked = isBookmarked(section.id, lesson.id);
             const prevDone = idx === 0 || isCompleted(section.id, section.lessons[idx - 1].id);

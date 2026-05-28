@@ -127,7 +127,7 @@ function LessonPage() {
 
         {/* Body paragraphs */}
         <div className="prose prose-invert max-w-none">
-          {lesson.body.map((p, i) => (
+          {lesson.body.map((p: string, i: number) => (
             <p key={i} className="text-foreground/90 leading-[1.85] text-[15.5px] sm:text-base mb-5">
               {p}
             </p>
@@ -141,7 +141,7 @@ function LessonPage() {
               <Sparkles className="h-4 w-4" /> Key lessons
             </div>
             <ul className="space-y-2.5">
-              {lesson.keyLessons.map((k, i) => (
+              {lesson.keyLessons.map((k: string, i: number) => (
                 <li key={i} className="flex gap-3 text-foreground/90">
                   <Check className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                   <span>{k}</span>
@@ -162,7 +162,7 @@ function LessonPage() {
                 <div>
                   <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">From the Qur'an</div>
                   <ul className="space-y-2">
-                    {lesson.quranRefs.map((q, i) => (
+                    {lesson.quranRefs.map((q: any, i: number) => (
                       <li key={i} className="text-sm text-foreground/90 border-l-2 border-primary/40 pl-3">
                         <span className="font-medium">{q.surah} ({q.ayah})</span>
                         {q.text && <div className="text-muted-foreground italic mt-0.5">"{q.text}"</div>}
@@ -175,7 +175,7 @@ function LessonPage() {
                 <div>
                   <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">From the Sunnah</div>
                   <ul className="space-y-2">
-                    {lesson.hadithRefs.map((h, i) => (
+                    {lesson.hadithRefs.map((h: any, i: number) => (
                       <li key={i} className="text-sm text-foreground/90 border-l-2 border-primary/40 pl-3">
                         <span className="font-medium">{h.collection} · {h.reference}</span>
                         {h.text && <div className="text-muted-foreground italic mt-0.5">"{h.text}"</div>}
