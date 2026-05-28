@@ -1,114 +1,73 @@
-# Learn Section — Full Wipe & Rebuild
+# Phase 3 — Surahs, Kalmas & Hadith Ecosystem
 
-## What gets deleted
+A large, multi-file build. Here's the plan before I start coding.
 
-All files that exist solely to power the current Learn experience:
+## Scope
 
-**Routes**
-- `src/routes/_authenticated/learn.tsx`
-- `src/routes/_authenticated/learn.$pathId.tsx`
-- `src/routes/_authenticated/learn.$pathId.$lessonId.tsx`
+Three new pillars added to the existing Learn section, reusing the current dark UI, XP system, AI mentor, bookmarks, and animation patterns. No rebuild of existing systems.
 
-**Learn-only components**
-- `src/components/learn/LessonAIPanel.tsx`
-- `src/components/learn/AyahCard.tsx`
-- `src/components/learn/BadgeRail.tsx`
-- `src/components/learn/LearningStats.tsx`
+## New Routes
 
-**Learn-only hooks / data**
-- `src/hooks/useContinueLearning.ts`
-- `src/hooks/useLessonQuiz.ts`
-- `src/hooks/useRecommendedPaths.ts`
-- Learn-specific exports inside `src/lib/services/api.ts` (paths/lessons/progress hooks) — rewritten
-- Learn-specific server fns inside `src/lib/learn.functions.ts` — rewritten
-
-## What stays (untouched)
-
-- Auth (`_authenticated.tsx`, login flows, Supabase auth)
-- Quran, Duas, Dhikr, Prayer, Calendar routes
-- AI Teacher (`ai-teacher.*`) — separate from in-lesson AI
-- Dashboard foundation
-- Gamification core (`src/components/gamification/*`, `levels.ts`, XP/streak)
-- Growth dashboard (`/growth`) and `src/lib/growth/habits.ts`
-- Global audio player (`src/lib/audio/player.tsx`), `MiniPlayer`, `ListeningModes`, `ContinueListeningCard`, `LessonAudioPlayer`
-- All `src/components/ui/*` primitives and brand/layout
-- Supabase auth, RLS, existing tables
-
-## New architecture
-
-### Routes (file-based)
 ```
-src/routes/_authenticated/
-  learn.tsx                          # Master Learn home (hub)
-  learn.path.$pathId.tsx             # Path / course detail
-  learn.lesson.$lessonId.tsx         # Immersive lesson player
+/learn/surahs                    → Surah list (smallest → biggest)
+/learn/surahs/$slug              → Single Surah immersive page
+/learn/kalmas                    → 6 Kalmas grid
+/learn/kalmas/$slug              → Single Kalma page
+/learn/hadith                    → Hadith hub (categories + daily hadith)
+/learn/hadith/$categoryId        → Category lesson list
+/learn/hadith/$categoryId/$id    → Single Hadith lesson
 ```
-Lesson route is decoupled from path (lesson knows its own path), simplifying routing and deep links.
 
-### New components (`src/components/learn/`)
-- `LearnHero.tsx` — greeting + continue card + daily intention
-- `ContinueLearningCard.tsx` — resume in one tap (Supabase-backed)
-- `PathCard.tsx` — premium glass card with progress ring
-- `PathGrid.tsx` — categorized, recommended, all
-- `CategoryRail.tsx` — horizontal scroll of themes
-- `LessonShell.tsx` — composable lesson layout (header, body, audio, AI, quiz, reflection, next)
-- `LessonAudioBar.tsx` — sticky audio with speed/repeat/seek (wraps global player)
-- `LessonAIMentor.tsx` — chat-style AI panel scoped to lesson
-- `LessonQuiz.tsx` — interactive quiz block
-- `LessonReflection.tsx` — journal prompt → saved to reflections
-- `LessonComplete.tsx` — celebratory completion screen w/ XP
-- `AyahBlock.tsx` — Arabic + translation + tap-to-recite
+Plus updates to `/learn` homepage to surface the new pillars + "Continue" cards.
 
-### New hooks (`src/hooks/learn/`)
-- `useLearnHome.ts` — aggregates paths + recommendations + continue pointer
-- `usePath.ts` / `useLesson.ts` — single fetchers
-- `useLessonProgress.ts` — completion, position, XP award
-- `useContinueLearning.ts` — Supabase-backed pointer (replaces localStorage)
-- `useLessonQuiz.ts` — fetch/generate via AI gateway
+## Data Layer (static, curated)
 
-### Server functions (`src/lib/learn/`)
-- `paths.functions.ts` — listPaths, getPath, listLessonsForPath, getRecommendations
-- `lessons.functions.ts` — getLesson, completeLesson, savePosition, saveReflection, saveBookmark
-- `quiz.functions.ts` — getOrGenerateQuiz (cached)
-- `seed.functions.ts` — seeds beginner content if empty
+New files under `src/lib/data/`:
 
-### Supabase — additive migrations only
-New tables (existing tables untouched):
-- `lesson_audio_tracks (id, lesson_id, lang, url, duration_seconds, reciter)`
-- `lesson_quizzes (lesson_id PK, questions jsonb, generated_at)`
-- `lesson_bookmarks (id, user_id, lesson_id, note text, position_seconds, created_at)`
-- `lesson_reflections (id, user_id, lesson_id, mood text, body text, created_at)`
-- `continue_learning (user_id PK, path_id, lesson_id, position_seconds, updated_at)`
+- **`surahs-learn.ts`** — Curated set of 10+ Surahs in order: Al-Asr, Al-Kawthar, Al-Ikhlas, Al-Falaq, An-Nas, Al-Fil, Quraysh, Al-Maʿun, Al-Kafirun, An-Nasr, then progressively longer (Al-Fatihah, Ash-Sharh). Each entry: name, arabic, transliteration, translation (en+hi), word-by-word, tafsir summary, reflection, benefits, context of revelation, memorization tips, difficulty, xpReward, estMinutes, audio URL (reuse `surahAudioUrl`).
+- **`kalmas.ts`** — 6 Kalmas: Tayyibah, Shahadah, Tamjeed, Tawheed, Astaghfar, Radde Kufr. Each: arabic, transliteration, translation, meaning breakdown (array), importance, reflection, pronunciation guide segments.
+- **`hadith.ts`** — Hadith categories + lessons. Categories: Introduction to Hadith, Major Collections, Daily Life, Character & Manners, Prayer, Knowledge, Mercy & Kindness, Family, Patience & Gratitude, End Times, Jannah & Akhirah. Each lesson: arabic, transliteration, translation, source, authenticity (Sahih/Hasan/Daif), simple + deep explanation, practical lessons, reflection, modern application.
 
-Each table:
-- `GRANT` block for `authenticated` + `service_role`
-- RLS enabled, policies scoped to `auth.uid()`
-- No `anon` grants
+## Components (new, under `src/components/learn/`)
 
-## Implementation order (single turn)
+- `SurahLessonView.tsx` — ayah-by-ayah cards with highlight tracking, repeat mode, memorization mode (hide translation toggle), tafsir & reflection panels.
+- `KalmaCard.tsx` — quote-card with arabic, transliteration, translation, expandable meaning.
+- `HadithCard.tsx` — premium quote layout with authenticity badge, ornament divider, expand for deep explanation + reflection.
+- `HadithSearchBar.tsx` — filter by category + authenticity + text search.
+- `DailyHadithCard.tsx` — for Learn homepage.
 
-1. Write Supabase migration (additive)
-2. Delete old Learn files (routes, components, hooks)
-3. Strip Learn exports from `src/lib/services/api.ts`; rewrite `src/lib/learn.functions.ts` into the new `src/lib/learn/*.functions.ts` split
-4. Create new components, hooks, routes
-5. Wire `MiniPlayer` / `ContinueListeningCard` (kept) into new Learn home
-6. Verify build passes; fix any imports outside Learn that referenced removed files (Dashboard's `SmartContinueCard`, `Recommendations`, etc. — patched, not deleted)
+## Reuse (no changes to internals)
 
-## Technical notes
+- `LessonAudioPlayer` — embed inside Surah/Kalma/Hadith pages for "listen" with EN/HI/Both toggle.
+- `LessonAIMentor` — embed inside each page; pass `lessonTitle`, `lessonDescription`, `lessonBody`.
+- `useLearnProgress` — record completion + XP per lesson with new section IDs (`surahs`, `kalmas`, `hadith`).
+- `<PremiumLock>` — wrap nothing (already free); just keep the design system consistent.
 
-- TanStack Start file-based routing; every `createFileRoute` string matches its filename
-- TanStack Query with `queryOptions` + `ensureQueryData` + `useSuspenseQuery`
-- Server fns use `requireSupabaseAuth`; bearer attacher already wired in `src/start.ts`
-- All mutations via `createServerFn` (no direct admin client in components)
-- Audio reuses global `useAudio()` API; no new player
-- AI uses existing `/api/learn-ai` route (kept — it's already chat-style)
-- i18n: English + Hindi via existing language context
-- Mobile-first: every component tested at 375px before desktop polish
+## Learn Homepage Updates
 
-## Out of scope (explicit)
-- No redesign of Quran, Duas, Dashboard, AI Teacher
-- No new AI provider
-- No payment/premium gating changes
-- No changes to gamification XP formulas
+Edit `src/routes/_authenticated/learn.tsx` to add three new pillar cards (Surahs, Kalmas, Hadith) plus "Continue Surah", "Daily Hadith", "Kalma Progress" widgets.
 
-Confirm and I'll execute the full rebuild in one pass.
+## Design
+
+- Dark glass cards with primary-glow gradients (already in `styles.css`).
+- Arabic font: use existing serif fallback or `font-arabic` if present, else `font-serif text-3xl leading-loose`.
+- Ornamental divider: SVG inline gold filigree between sections.
+- Framer Motion fade-in + stagger on lists.
+- Authenticity badges: green (Sahih), amber (Hasan), muted (Daif).
+
+## Technical Details
+
+- All new routes go under `src/routes/_authenticated/` with proper `createFileRoute` paths.
+- Use TanStack Router `Link` with typed params.
+- No backend changes — all content is static curated data.
+- XP rewards: Kalmas 30, short Surahs 40, longer Surahs 60-100, Hadith 25-50.
+- Daily Hadith picks deterministically by day-of-year index into the full hadith list.
+
+## Out of Scope
+
+- No full mushaf (uses curated list).
+- No real per-word audio (reuses existing surah audio CDN).
+- No backend persistence beyond existing `useLearnProgress` localStorage.
+- No new payment/premium gating (everything free per prior change).
+
+After approval I'll create files in parallel batches and verify the build.

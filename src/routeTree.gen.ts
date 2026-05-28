@@ -65,7 +65,13 @@ import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminChallengesRouteImport } from './routes/_authenticated/admin.challenges'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin.analytics'
 import { Route as AuthenticatedAdminAiRouteImport } from './routes/_authenticated/admin.ai'
+import { Route as AuthenticatedLearnSurahsIndexRouteImport } from './routes/_authenticated/learn.surahs.index'
+import { Route as AuthenticatedLearnKalmasIndexRouteImport } from './routes/_authenticated/learn.kalmas.index'
+import { Route as AuthenticatedLearnHadithIndexRouteImport } from './routes/_authenticated/learn.hadith.index'
+import { Route as AuthenticatedLearnSurahsSlugRouteImport } from './routes/_authenticated/learn.surahs.$slug'
+import { Route as AuthenticatedLearnKalmasSlugRouteImport } from './routes/_authenticated/learn.kalmas.$slug'
 import { Route as AuthenticatedLearnSectionIdLessonIdRouteImport } from './routes/_authenticated/learn.$sectionId.$lessonId'
+import { Route as AuthenticatedLearnHadithCategoryIdHadithIdRouteImport } from './routes/_authenticated/learn.hadith.$categoryId.$hadithId'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -368,11 +374,47 @@ const AuthenticatedAdminAiRoute = AuthenticatedAdminAiRouteImport.update({
   path: '/ai',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedLearnSurahsIndexRoute =
+  AuthenticatedLearnSurahsIndexRouteImport.update({
+    id: '/surahs/',
+    path: '/surahs/',
+    getParentRoute: () => AuthenticatedLearnRoute,
+  } as any)
+const AuthenticatedLearnKalmasIndexRoute =
+  AuthenticatedLearnKalmasIndexRouteImport.update({
+    id: '/kalmas/',
+    path: '/kalmas/',
+    getParentRoute: () => AuthenticatedLearnRoute,
+  } as any)
+const AuthenticatedLearnHadithIndexRoute =
+  AuthenticatedLearnHadithIndexRouteImport.update({
+    id: '/hadith/',
+    path: '/hadith/',
+    getParentRoute: () => AuthenticatedLearnRoute,
+  } as any)
+const AuthenticatedLearnSurahsSlugRoute =
+  AuthenticatedLearnSurahsSlugRouteImport.update({
+    id: '/surahs/$slug',
+    path: '/surahs/$slug',
+    getParentRoute: () => AuthenticatedLearnRoute,
+  } as any)
+const AuthenticatedLearnKalmasSlugRoute =
+  AuthenticatedLearnKalmasSlugRouteImport.update({
+    id: '/kalmas/$slug',
+    path: '/kalmas/$slug',
+    getParentRoute: () => AuthenticatedLearnRoute,
+  } as any)
 const AuthenticatedLearnSectionIdLessonIdRoute =
   AuthenticatedLearnSectionIdLessonIdRouteImport.update({
     id: '/$lessonId',
     path: '/$lessonId',
     getParentRoute: () => AuthenticatedLearnSectionIdRoute,
+  } as any)
+const AuthenticatedLearnHadithCategoryIdHadithIdRoute =
+  AuthenticatedLearnHadithCategoryIdHadithIdRouteImport.update({
+    id: '/hadith/$categoryId/$hadithId',
+    path: '/hadith/$categoryId/$hadithId',
+    getParentRoute: () => AuthenticatedLearnRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -432,6 +474,12 @@ export interface FileRoutesByFullPath {
   '/circles/': typeof AuthenticatedCirclesIndexRoute
   '/community/': typeof AuthenticatedCommunityIndexRoute
   '/learn/$sectionId/$lessonId': typeof AuthenticatedLearnSectionIdLessonIdRoute
+  '/learn/kalmas/$slug': typeof AuthenticatedLearnKalmasSlugRoute
+  '/learn/surahs/$slug': typeof AuthenticatedLearnSurahsSlugRoute
+  '/learn/hadith/': typeof AuthenticatedLearnHadithIndexRoute
+  '/learn/kalmas/': typeof AuthenticatedLearnKalmasIndexRoute
+  '/learn/surahs/': typeof AuthenticatedLearnSurahsIndexRoute
+  '/learn/hadith/$categoryId/$hadithId': typeof AuthenticatedLearnHadithCategoryIdHadithIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -489,6 +537,12 @@ export interface FileRoutesByTo {
   '/circles': typeof AuthenticatedCirclesIndexRoute
   '/community': typeof AuthenticatedCommunityIndexRoute
   '/learn/$sectionId/$lessonId': typeof AuthenticatedLearnSectionIdLessonIdRoute
+  '/learn/kalmas/$slug': typeof AuthenticatedLearnKalmasSlugRoute
+  '/learn/surahs/$slug': typeof AuthenticatedLearnSurahsSlugRoute
+  '/learn/hadith': typeof AuthenticatedLearnHadithIndexRoute
+  '/learn/kalmas': typeof AuthenticatedLearnKalmasIndexRoute
+  '/learn/surahs': typeof AuthenticatedLearnSurahsIndexRoute
+  '/learn/hadith/$categoryId/$hadithId': typeof AuthenticatedLearnHadithCategoryIdHadithIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -549,6 +603,12 @@ export interface FileRoutesById {
   '/_authenticated/circles/': typeof AuthenticatedCirclesIndexRoute
   '/_authenticated/community/': typeof AuthenticatedCommunityIndexRoute
   '/_authenticated/learn/$sectionId/$lessonId': typeof AuthenticatedLearnSectionIdLessonIdRoute
+  '/_authenticated/learn/kalmas/$slug': typeof AuthenticatedLearnKalmasSlugRoute
+  '/_authenticated/learn/surahs/$slug': typeof AuthenticatedLearnSurahsSlugRoute
+  '/_authenticated/learn/hadith/': typeof AuthenticatedLearnHadithIndexRoute
+  '/_authenticated/learn/kalmas/': typeof AuthenticatedLearnKalmasIndexRoute
+  '/_authenticated/learn/surahs/': typeof AuthenticatedLearnSurahsIndexRoute
+  '/_authenticated/learn/hadith/$categoryId/$hadithId': typeof AuthenticatedLearnHadithCategoryIdHadithIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -609,6 +669,12 @@ export interface FileRouteTypes {
     | '/circles/'
     | '/community/'
     | '/learn/$sectionId/$lessonId'
+    | '/learn/kalmas/$slug'
+    | '/learn/surahs/$slug'
+    | '/learn/hadith/'
+    | '/learn/kalmas/'
+    | '/learn/surahs/'
+    | '/learn/hadith/$categoryId/$hadithId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -666,6 +732,12 @@ export interface FileRouteTypes {
     | '/circles'
     | '/community'
     | '/learn/$sectionId/$lessonId'
+    | '/learn/kalmas/$slug'
+    | '/learn/surahs/$slug'
+    | '/learn/hadith'
+    | '/learn/kalmas'
+    | '/learn/surahs'
+    | '/learn/hadith/$categoryId/$hadithId'
   id:
     | '__root__'
     | '/'
@@ -725,6 +797,12 @@ export interface FileRouteTypes {
     | '/_authenticated/circles/'
     | '/_authenticated/community/'
     | '/_authenticated/learn/$sectionId/$lessonId'
+    | '/_authenticated/learn/kalmas/$slug'
+    | '/_authenticated/learn/surahs/$slug'
+    | '/_authenticated/learn/hadith/'
+    | '/_authenticated/learn/kalmas/'
+    | '/_authenticated/learn/surahs/'
+    | '/_authenticated/learn/hadith/$categoryId/$hadithId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1134,12 +1212,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAiRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/learn/surahs/': {
+      id: '/_authenticated/learn/surahs/'
+      path: '/surahs'
+      fullPath: '/learn/surahs/'
+      preLoaderRoute: typeof AuthenticatedLearnSurahsIndexRouteImport
+      parentRoute: typeof AuthenticatedLearnRoute
+    }
+    '/_authenticated/learn/kalmas/': {
+      id: '/_authenticated/learn/kalmas/'
+      path: '/kalmas'
+      fullPath: '/learn/kalmas/'
+      preLoaderRoute: typeof AuthenticatedLearnKalmasIndexRouteImport
+      parentRoute: typeof AuthenticatedLearnRoute
+    }
+    '/_authenticated/learn/hadith/': {
+      id: '/_authenticated/learn/hadith/'
+      path: '/hadith'
+      fullPath: '/learn/hadith/'
+      preLoaderRoute: typeof AuthenticatedLearnHadithIndexRouteImport
+      parentRoute: typeof AuthenticatedLearnRoute
+    }
+    '/_authenticated/learn/surahs/$slug': {
+      id: '/_authenticated/learn/surahs/$slug'
+      path: '/surahs/$slug'
+      fullPath: '/learn/surahs/$slug'
+      preLoaderRoute: typeof AuthenticatedLearnSurahsSlugRouteImport
+      parentRoute: typeof AuthenticatedLearnRoute
+    }
+    '/_authenticated/learn/kalmas/$slug': {
+      id: '/_authenticated/learn/kalmas/$slug'
+      path: '/kalmas/$slug'
+      fullPath: '/learn/kalmas/$slug'
+      preLoaderRoute: typeof AuthenticatedLearnKalmasSlugRouteImport
+      parentRoute: typeof AuthenticatedLearnRoute
+    }
     '/_authenticated/learn/$sectionId/$lessonId': {
       id: '/_authenticated/learn/$sectionId/$lessonId'
       path: '/$lessonId'
       fullPath: '/learn/$sectionId/$lessonId'
       preLoaderRoute: typeof AuthenticatedLearnSectionIdLessonIdRouteImport
       parentRoute: typeof AuthenticatedLearnSectionIdRoute
+    }
+    '/_authenticated/learn/hadith/$categoryId/$hadithId': {
+      id: '/_authenticated/learn/hadith/$categoryId/$hadithId'
+      path: '/hadith/$categoryId/$hadithId'
+      fullPath: '/learn/hadith/$categoryId/$hadithId'
+      preLoaderRoute: typeof AuthenticatedLearnHadithCategoryIdHadithIdRouteImport
+      parentRoute: typeof AuthenticatedLearnRoute
     }
   }
 }
@@ -1205,11 +1325,24 @@ const AuthenticatedLearnSectionIdRouteWithChildren =
 
 interface AuthenticatedLearnRouteChildren {
   AuthenticatedLearnSectionIdRoute: typeof AuthenticatedLearnSectionIdRouteWithChildren
+  AuthenticatedLearnKalmasSlugRoute: typeof AuthenticatedLearnKalmasSlugRoute
+  AuthenticatedLearnSurahsSlugRoute: typeof AuthenticatedLearnSurahsSlugRoute
+  AuthenticatedLearnHadithIndexRoute: typeof AuthenticatedLearnHadithIndexRoute
+  AuthenticatedLearnKalmasIndexRoute: typeof AuthenticatedLearnKalmasIndexRoute
+  AuthenticatedLearnSurahsIndexRoute: typeof AuthenticatedLearnSurahsIndexRoute
+  AuthenticatedLearnHadithCategoryIdHadithIdRoute: typeof AuthenticatedLearnHadithCategoryIdHadithIdRoute
 }
 
 const AuthenticatedLearnRouteChildren: AuthenticatedLearnRouteChildren = {
   AuthenticatedLearnSectionIdRoute:
     AuthenticatedLearnSectionIdRouteWithChildren,
+  AuthenticatedLearnKalmasSlugRoute: AuthenticatedLearnKalmasSlugRoute,
+  AuthenticatedLearnSurahsSlugRoute: AuthenticatedLearnSurahsSlugRoute,
+  AuthenticatedLearnHadithIndexRoute: AuthenticatedLearnHadithIndexRoute,
+  AuthenticatedLearnKalmasIndexRoute: AuthenticatedLearnKalmasIndexRoute,
+  AuthenticatedLearnSurahsIndexRoute: AuthenticatedLearnSurahsIndexRoute,
+  AuthenticatedLearnHadithCategoryIdHadithIdRoute:
+    AuthenticatedLearnHadithCategoryIdHadithIdRoute,
 }
 
 const AuthenticatedLearnRouteWithChildren =
@@ -1317,13 +1450,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

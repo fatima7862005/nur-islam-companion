@@ -208,8 +208,32 @@ function LearnHome() {
         </div>
       </section>
 
+      {/* NEW PILLARS */}
+      <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-10">
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[
+            { to: "/learn/surahs", title: "Surahs", desc: "Recite, reflect, memorize — shortest first.", arabic: "السور" },
+            { to: "/learn/kalmas", title: "Six Kalmas", desc: "The foundational declarations of faith.", arabic: "الكلمات" },
+            { to: "/learn/hadith", title: "Hadith", desc: "A guided journey into the Prophetic wisdom.", arabic: "الحديث" },
+          ].map((p) => (
+            <Link key={p.to} to={p.to} className="group">
+              <Card className="border-primary/30 bg-gradient-to-br from-card/80 to-primary/5 backdrop-blur transition-all group-hover:border-primary/50 group-hover:-translate-y-0.5 group-hover:shadow-[0_10px_40px_-15px_hsl(var(--primary)/0.35)] h-full">
+                <CardContent className="p-5 flex items-center gap-4">
+                  <div className="text-3xl font-serif text-primary/80" dir="rtl">{p.arabic}</div>
+                  <div>
+                    <div className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">{p.title}</div>
+                    <div className="text-sm text-muted-foreground">{p.desc}</div>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* TIMELINE */}
       <section className="max-w-6xl mx-auto px-5 sm:px-8 py-12">
+
         <div className="flex items-end justify-between mb-6">
           <div>
             <h2 className="text-xl sm:text-2xl font-semibold text-foreground">The Timeline</h2>
