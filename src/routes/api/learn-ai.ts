@@ -1,6 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-type Mode = "explain" | "hindi" | "example" | "ayah" | "quiz" | "ask" | "summarize";
+type Mode = "explain" | "hindi" | "example" | "ayah" | "quiz" | "ask" | "summarize" | "practical" | "reflect" | "support";
+
+interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
 
 interface Payload {
   mode: Mode;
@@ -9,6 +14,8 @@ interface Payload {
   lessonBody?: string;
   ayah?: { surah?: string | number; ayah?: number; arabic?: string; translation?: string };
   question?: string;
+  /** Prior turns in this lesson's conversation for context (most recent last). */
+  history?: ChatTurn[];
 }
 
 const BASE_SYSTEM = `You are Nūr — a calm, deeply knowledgeable Islamic learning companion guiding a student through a lesson. Be warm, accurate, never preachy.
