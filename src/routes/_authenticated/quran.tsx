@@ -15,8 +15,9 @@ import {
 import {
   useCreateConversation, insertMessage,
 } from "@/lib/services/ai-chat";
-import { useAudio } from "@/lib/audio/player";
-import { useLanguage, LANG_LABEL, type AppLanguage } from "@/lib/i18n/language";
+import { useAudio, type AudioTrack } from "@/lib/audio/player";
+import { useLanguage } from "@/lib/i18n/language";
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 
 export const Route = createFileRoute("/_authenticated/quran")({
   head: () => ({
