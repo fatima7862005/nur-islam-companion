@@ -168,7 +168,18 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     const onTime = () => {
       const d = el.duration || 0;
       const c = el.currentTime || 0;
-      setState((s) => ({ ...s, current: c, duration: d, progress: d ? c / d : 0 }));
+      setState((s) => {
+        // Persist progress every few seconds.
+        if (s.track && Math.floor(c) % 4 === 0) {
+          const snap: ResumeSnapshot = {
+            track: s.track, queue: s.queue, index: s.index,
+            position: c, rate: s.rate, savedAt: Date.now(),
+          };
+          writeResume(snap);
+          setLastSession(snap);
+        }
+        return { ...s, current: c, duration: d, progress: d ? c / d : 0 };
+      });
     };
     const onPlay = () => setState((s) => ({ ...s, playing: true, loading: false }));
     const onPause = () => setState((s) => ({ ...s, playing: false }));
