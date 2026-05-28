@@ -20,12 +20,23 @@ export function useUserMemory() {
   });
 }
 
+type UpdateInput = {
+  preferred_language?: string;
+  learning_level?: "beginner" | "intermediate" | "advanced";
+  tone?: "gentle" | "scholarly" | "concise";
+  last_surah_id?: number;
+  last_ayah?: number;
+  playback_speed?: number;
+  preferred_reciter?: string;
+  add_favorite_topic?: string;
+  add_struggle?: string;
+};
+
 export function useUpdateUserMemory() {
   const qc = useQueryClient();
   const fn = useServerFn(updateUserMemory);
   return useMutation({
-    mutationFn: (data: Parameters<typeof updateUserMemory>[0]["data"]) =>
-      fn({ data }),
+    mutationFn: (data: UpdateInput) => fn({ data }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["user_memory"] }),
   });
 }
