@@ -40,18 +40,34 @@ function renderRich(text: string) {
 }
 
 export function PostCard({ post, saved }: Props) {
+  const { user, hasRole } = useAuth();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [reactOpen, setReactOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const reactM = useToggleReaction();
   const saveM = useToggleSave();
   const addC = useAddComment();
+  const delM = useDeletePost();
   const { data: comments } = useComments(open ? post.id : undefined);
   const { data: author } = useProfileById(post.user_id);
   const { data: summary } = useReactionSummary([post.id]);
   const { data: mine } = useMyReactions([post.id]);
+
+  const canDelete = user?.id === post.user_id || hasRole?.("admin");
+
+  const onDelete = async () => {
+    try {
+      await delM.mutateAsync(post.id);
+      toast.success("Post removed");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Could not delete post");
+    } finally {
+      setConfirmDelete(false);
+    }
+  };
 
   const initial = (author?.full_name ?? author?.username ?? "F")[0]?.toUpperCase();
   const counts = summary?.[post.id] ?? {};
