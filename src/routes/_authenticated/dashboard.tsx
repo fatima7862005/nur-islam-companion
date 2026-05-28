@@ -205,12 +205,15 @@ function Dashboard() {
             </div>
             <div>
               <p className="text-xs uppercase tracking-[0.22em] text-gold">{greeting}</p>
-              <h1 className="font-display text-3xl sm:text-4xl">
+              <h1 className="flex items-center gap-2 font-display text-3xl sm:text-4xl">
                 {profile?.full_name ?? "Friend"}
+                <PlanBadge />
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">{motivation}</p>
             </div>
           </div>
+
+
 
           <div className="flex items-center gap-3">
             <Pill icon={Flame} label={`${profile?.streak_count ?? 0} day streak`} accent="gold" />
@@ -492,9 +495,16 @@ function Dashboard() {
 type DailyHabitJson = Parameters<ReturnType<typeof useUpsertHabit>["mutate"]>[0]["salah_completed"];
 
 // ---------- Sub-components ----------
+function PlanBadge() {
+  const { plan } = useCurrentPlan();
+  if (plan === "free") return null;
+  return <PremiumBadge plan={plan} />;
+}
+
 function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="flex items-end justify-between">
+
       <div>
         <h2 className="font-display text-2xl">{title}</h2>
         {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
