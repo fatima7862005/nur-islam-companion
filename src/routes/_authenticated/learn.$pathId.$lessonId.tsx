@@ -24,7 +24,11 @@ export const Route = createFileRoute("/_authenticated/learn/$pathId/$lessonId")(
 });
 
 type QuizQ = { q: string; options: string[]; answer: number };
-type LessonContent = { body?: string; quiz?: QuizQ[] };
+type LessonContent = {
+  body?: string;
+  quiz?: QuizQ[];
+  audioTranslations?: Partial<Record<Exclude<SpeakLang, "auto">, string>>;
+};
 
 function LessonPage() {
   const { pathId, lessonId } = Route.useParams();
