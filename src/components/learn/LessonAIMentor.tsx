@@ -1,38 +1,35 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Loader2, Languages, BookOpenText, Heart, MessageCircle } from "lucide-react";
+import { Sparkles, Loader2, Languages, BookOpenText, Heart, MessageCircle, Lightbulb } from "lucide-react";
 
-type Mode = "simpler" | "summarize" | "hindi" | "reflect" | "ask";
-
-const PROMPTS: Record<Mode, (title: string, intro: string) => string> = {
-  simpler: (t, i) =>
-    `Explain the Islamic lesson "${t}" in very simple language a 10-year-old could understand. Stay faithful to authentic Sunni Islamic tradition. Intro context: ${i}`,
-  summarize: (t, i) =>
-    `Summarize the Islamic lesson "${t}" in 3 short bullet points. Use a calm, reverent tone. Context: ${i}`,
-  hindi: (t, i) =>
-    `Translate and explain the Islamic lesson "${t}" in simple conversational Hindi (Devanagari script). Keep Quranic terms in Arabic with transliteration. Context: ${i}`,
-  reflect: (t, i) =>
-    `Give the reader one gentle, heart-centered reflection question based on the Islamic lesson "${t}" that helps them apply it to their life today. One paragraph. Context: ${i}`,
-  ask: (t, i) =>
-    `A learner is studying the Islamic lesson "${t}". Briefly invite them to ask any question about this lesson. Then list 3 example questions a beginner might ask. Context: ${i}`,
-};
+type Mode = "explain" | "summarize" | "hindi" | "reflect" | "practical" | "ask";
 
 const LABELS: Record<Mode, { icon: any; label: string }> = {
-  simpler: { icon: Sparkles, label: "Explain simpler" },
+  explain: { icon: Sparkles, label: "Explain simpler" },
   summarize: { icon: BookOpenText, label: "Summarize" },
   hindi: { icon: Languages, label: "In Hindi" },
   reflect: { icon: Heart, label: "Reflect" },
+  practical: { icon: Lightbulb, label: "Apply this week" },
   ask: { icon: MessageCircle, label: "Ask AI" },
 };
 
-export function LessonAIMentor({ title, intro }: { title: string; intro: string }) {
+export function LessonAIMentor({
+  lessonTitle,
+  lessonDescription,
+  lessonBody,
+}: {
+  lessonTitle: string;
+  lessonDescription: string;
+  lessonBody: string;
+}) {
   const [mode, setMode] = useState<Mode | null>(null);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [question, setQuestion] = useState("");
 
-  const run = async (m: Mode) => {
+  const run = async (m: Mode, q?: string) => {
     setMode(m);
     setLoading(true);
     setText("");
@@ -41,11 +38,26 @@ export function LessonAIMentor({ title, intro }: { title: string; intro: string 
       const res = await fetch("/api/learn-ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: PROMPTS[m](title, intro) }),
+        body: JSON.stringify({
+          mode: m,
+          lessonTitle,
+          lessonDescription,
+          lessonBody,
+          question: q,
+        }),
       });
-      if (!res.ok) throw new Error(`AI mentor unavailable (${res.status})`);
-      const data = await res.json().catch(() => ({}));
-      setText(data.text || data.message || data.content || "(No response)");
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(
+          res.status === 402
+            ? "AI credits exhausted. Please try later."
+            : res.status === 429
+              ? "Too many requests. Take a breath and try again in a moment."
+              : txt || `AI mentor unavailable (${res.status})`,
+        );
+      }
+      const data = await res.json();
+      setText(data.text || "(No response)");
     } catch (e: any) {
       setErr(e?.message || "Something went wrong.");
     } finally {
@@ -61,6 +73,7 @@ export function LessonAIMentor({ title, intro }: { title: string; intro: string 
         </div>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(LABELS) as Mode[]).map((m) => {
+            if (m === "ask") return null;
             const Icon = LABELS[m].icon;
             const active = mode === m;
             return (
@@ -77,6 +90,25 @@ export function LessonAIMentor({ title, intro }: { title: string; intro: string 
             );
           })}
         </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (question.trim()) run("ask", question.trim());
+          }}
+          className="flex gap-2"
+        >
+          <input
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Ask anything about this lesson…"
+            className="flex-1 h-10 rounded-md border border-border/70 bg-background/60 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+          <Button type="submit" size="sm" variant="hero" disabled={loading || !question.trim()}>
+            <MessageCircle className="h-3.5 w-3.5" /> Ask
+          </Button>
+        </form>
+
         {(loading || text || err) && (
           <div className="rounded-lg border border-border/60 bg-background/60 p-4 min-h-[80px] animate-fade-in">
             {loading ? (
