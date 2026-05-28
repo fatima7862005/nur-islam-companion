@@ -54,12 +54,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     // Then check existing session
-    supabase.auth.getSession().then(({ data: { session: s } }) => {
-      setSession(s);
-      setUser(s?.user ?? null);
-      if (s?.user) loadProfileAndRoles(s.user.id);
-      setLoading(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(async ({ data: { session: s } }) => {
+        setSession(s);
+        setUser(s?.user ?? null);
+        if (s?.user) await loadProfileAndRoles(s.user.id);
+      })
+      .catch((error) => {
+        console.error(error);
+        setSession(null);
+        setUser(null);
+        setProfile(null);
+        setRoles([]);
+      })
+      .finally(() => setLoading(false));
 
     return () => sub.subscription.unsubscribe();
   }, []);
