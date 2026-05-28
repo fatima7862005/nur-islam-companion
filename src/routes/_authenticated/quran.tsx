@@ -224,7 +224,8 @@ function QuranPage() {
         )}
 
         {view === "reflect" && (
-        <>
+        <div>
+
         {/* Search (curated reflections) */}
         <div className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <div className="glass flex w-full max-w-md items-center gap-2 rounded-full px-4 py-2.5">
