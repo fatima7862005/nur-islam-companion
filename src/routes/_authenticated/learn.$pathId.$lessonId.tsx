@@ -130,8 +130,10 @@ function LessonPage() {
     if (quizIdx + 1 < quiz.length) setQuizIdx(quizIdx + 1);
     else finishLesson();
   }
+  const [reward, setReward] = useState<{ xp: number; level: number; streak: number; levelUp?: boolean; streakIncremented?: boolean } | null>(null);
   async function finishLesson() {
-    await complete.mutateAsync({ lessonId, xp: lesson!.xp_reward ?? 10 });
+    const r = await complete.mutateAsync({ lessonId, xp: lesson!.xp_reward ?? 10 });
+    setReward(r);
     setStage("done");
   }
   async function startQuiz() {
