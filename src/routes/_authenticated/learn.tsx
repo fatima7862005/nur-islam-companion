@@ -250,7 +250,10 @@ function LearnPage() {
                     <p className="mt-1 font-display text-2xl">{continueLearning.title}</p>
                     <p className="mt-1 text-sm text-muted-foreground">{continueLearning.description}</p>
                     <div className="mt-3">
-                      <Progress value={Math.min(100, completedLessonIds.size * 10)} className="h-1.5" />
+                      <Progress value={pathStats.get(continueLearning.id)?.pct ?? 0} className="h-1.5" />
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {(pathStats.get(continueLearning.id)?.done ?? 0)} of {(pathStats.get(continueLearning.id)?.total ?? 0)} lessons · {pathStats.get(continueLearning.id)?.pct ?? 0}%
+                      </p>
                     </div>
                   </div>
                   <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
@@ -295,7 +298,7 @@ function LearnPage() {
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((p, i) => (
-                <PathCard key={p.id} path={p} index={i} saved={savedPathIds.has(p.id)} />
+                <PathCard key={p.id} path={p} index={i} saved={savedPathIds.has(p.id)} stats={pathStats.get(p.id)} />
               ))}
             </div>
           )}
@@ -305,7 +308,17 @@ function LearnPage() {
   );
 }
 
-function PathCard({ path, index, saved }: { path: LearningPath; index: number; saved?: boolean }) {
+function PathCard({
+  path, index, saved, stats,
+}: {
+  path: LearningPath;
+  index: number;
+  saved?: boolean;
+  stats?: { total: number; done: number; pct: number; started: boolean };
+}) {
+  const total = stats?.total ?? 0;
+  const pct = stats?.pct ?? 0;
+  const done = stats?.done ?? 0;
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -334,10 +347,16 @@ function PathCard({ path, index, saved }: { path: LearningPath; index: number; s
           <p className="mt-1 font-display text-xl">{path.title}</p>
           <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{path.description}</p>
           <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1"><BookOpen className="h-3.5 w-3.5" />{total} lessons</span>
             <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{path.estimated_duration ?? 30}m</span>
-            <span className="flex items-center gap-1"><Star className="h-3.5 w-3.5 text-gold" />XP</span>
-            <span className="flex items-center gap-1"><TrendingUp className="h-3.5 w-3.5" />0%</span>
+            <span className="flex items-center gap-1"><TrendingUp className="h-3.5 w-3.5" />{pct}%</span>
           </div>
+          {stats?.started && (
+            <div className="mt-3">
+              <Progress value={pct} className="h-1" />
+              <p className="mt-1 text-[11px] text-muted-foreground">{done} of {total} complete</p>
+            </div>
+          )}
         </div>
       </Link>
     </motion.div>
