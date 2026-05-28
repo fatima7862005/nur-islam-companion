@@ -21,7 +21,7 @@ export const PLAN_PRICING: Record<Exclude<PlanId, "free">, PlanPricing> = {
 /** Reactive subscription wrapper. */
 export function useCurrentPlan(): {
   plan: PlanId;
-  status: "active" | "cancelled" | "past_due" | "trialing";
+  status: "active" | "canceled" | "past_due" | "trialing";
   renewalDate: string | null;
   loading: boolean;
 } {
@@ -41,7 +41,7 @@ export function useCurrentPlan(): {
   });
   return {
     plan: ((data?.plan_type as PlanId) ?? "free"),
-    status: ((data?.status as "active" | "cancelled" | "past_due" | "trialing") ?? "active"),
+    status: ((data?.status as "active" | "canceled" | "past_due" | "trialing") ?? "active"),
     renewalDate: data?.renewal_date ?? null,
     loading: isLoading,
   };
@@ -95,7 +95,7 @@ export function useUpdatePlan() {
           {
             user_id: user!.id,
             plan_type: input.plan,
-            status: input.plan === "free" ? "cancelled" : "active",
+            status: input.plan === "free" ? "canceled" : "active",
             renewal_date: renewal,
           },
           { onConflict: "user_id" },
