@@ -14,6 +14,9 @@ import {
 } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { levelForXp } from "@/lib/gamification/levels";
+import { AudioPlayerProvider } from "@/lib/audio/player";
+import { LanguageProvider } from "@/lib/i18n/language";
+import { MiniPlayer } from "@/components/audio/MiniPlayer";
 
 export const Route = createFileRoute("/_authenticated")({
   component: AuthenticatedLayout,
