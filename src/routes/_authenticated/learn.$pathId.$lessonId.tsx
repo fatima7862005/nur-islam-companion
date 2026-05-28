@@ -16,6 +16,9 @@ import {
 import { useContinueLearning } from "@/hooks/useContinueLearning";
 import { useEffect } from "react";
 import { LessonAudioPlayer } from "@/components/audio/LessonAudioPlayer";
+import { AyahCard, type AyahRef } from "@/components/learn/AyahCard";
+import { LessonAIPanel } from "@/components/learn/LessonAIPanel";
+import { useLessonQuiz, type QuizQ } from "@/hooks/useLessonQuiz";
 import type { SpeakLang } from "@/hooks/useSpeak";
 
 export const Route = createFileRoute("/_authenticated/learn/$pathId/$lessonId")({
@@ -23,10 +26,10 @@ export const Route = createFileRoute("/_authenticated/learn/$pathId/$lessonId")(
   component: LessonPage,
 });
 
-type QuizQ = { q: string; options: string[]; answer: number };
 type LessonContent = {
   body?: string;
   quiz?: QuizQ[];
+  ayah?: AyahRef;
   audioTranslations?: Partial<Record<Exclude<SpeakLang, "auto">, string>>;
 };
 
@@ -62,7 +65,13 @@ function LessonPage() {
   const [fontSize, setFontSize] = useState<"sm" | "base" | "lg">("base");
 
   const content = (lesson?.content ?? {}) as LessonContent;
-  const quiz = content.quiz ?? [];
+  const aiQuiz = useLessonQuiz({
+    lessonId,
+    lessonTitle: lesson?.title ?? "",
+    lessonDescription: lesson?.description ?? undefined,
+    lessonBody: content.body,
+  });
+  const quiz: QuizQ[] = content.quiz?.length ? content.quiz : (aiQuiz.quiz ?? []);
   const currentQ = quiz[quizIdx];
 
   const orderedLessons = lessons ?? [];
@@ -125,9 +134,24 @@ function LessonPage() {
     await complete.mutateAsync({ lessonId, xp: lesson!.xp_reward ?? 10 });
     setStage("done");
   }
-  function startQuiz() {
-    if (quiz.length === 0) finishLesson();
-    else setStage("quiz");
+  async function startQuiz() {
+    if (quiz.length > 0) {
+      setQuizIdx(0);
+      setSelected(null);
+      setScore(0);
+      setStage("quiz");
+      return;
+    }
+    // Try AI-generated quiz
+    const generated = await aiQuiz.generate();
+    if (generated && generated.length > 0) {
+      setQuizIdx(0);
+      setSelected(null);
+      setScore(0);
+      setStage("quiz");
+    } else {
+      finishLesson();
+    }
   }
 
   const fontClass = fontSize === "sm" ? "text-base" : fontSize === "lg" ? "text-xl" : "text-lg";
@@ -185,6 +209,15 @@ function LessonPage() {
                 {content.body ?? "This lesson is being prepared with care."}
               </article>
 
+              {content.ayah && <AyahCard ayah={content.ayah} />}
+
+              <LessonAIPanel
+                lessonTitle={lesson.title}
+                lessonDescription={lesson.description ?? undefined}
+                lessonBody={content.body}
+                ayah={content.ayah}
+              />
+
               {/* Key takeaways */}
               <div className="glass mt-8 rounded-3xl p-6">
                 <p className="text-xs uppercase tracking-wider text-gold">Key takeaway</p>
@@ -229,8 +262,8 @@ function LessonPage() {
                     </Link>
                   </Button>
                 ) : <span />}
-                <Button size="lg" className="bg-gradient-primary shadow-glow" onClick={startQuiz}>
-                  {quiz.length > 0 ? "Begin quiz" : "Complete lesson"} <ArrowRight className="h-4 w-4" />
+                <Button size="lg" className="bg-gradient-primary shadow-glow" onClick={startQuiz} disabled={aiQuiz.loading}>
+                  {aiQuiz.loading ? "Crafting quiz…" : quiz.length > 0 ? "Begin quiz" : "Test me with AI"} <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
             </motion.section>
