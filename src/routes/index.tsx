@@ -1,29 +1,37 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { SiteLayout } from "@/components/layout/SiteLayout";
+import { Hero } from "@/components/landing/Hero";
+import { Mission } from "@/components/landing/Mission";
+import { Journey } from "@/components/landing/Journey";
+import { Features } from "@/components/landing/Features";
+import { Testimonials } from "@/components/landing/Testimonials";
+import { Pricing } from "@/components/landing/Pricing";
+import { FAQ } from "@/components/landing/FAQ";
+import { CTA } from "@/components/landing/CTA";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "Nūr — Learn Islam beautifully, step by step" },
+      { name: "description", content: "A peaceful, modern Islamic learning companion. Lessons, prayer, AI teacher, and community — designed for the heart." },
+      { property: "og:title", content: "Nūr — Learn Islam beautifully, step by step" },
+      { property: "og:description", content: "A peaceful, modern Islamic learning companion." },
     ],
   }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <SiteLayout>
+      <Hero />
+      <Mission />
+      <Journey />
+      <Features />
+      <Testimonials />
+      <Pricing />
+      <FAQ />
+      <CTA />
+    </SiteLayout>
   );
 }
