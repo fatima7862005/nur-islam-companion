@@ -60,9 +60,12 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("LOVABLE_API_KEY missing", { status: 500 });
         }
 
-        let body: { messages?: ChatMessage[] };
+        let body: { messages?: ChatMessage[]; memory?: MemoryHint };
         try {
-          body = (await request.json()) as { messages?: ChatMessage[] };
+          body = (await request.json()) as {
+            messages?: ChatMessage[];
+            memory?: MemoryHint;
+          };
         } catch {
           return new Response("Invalid JSON", { status: 400 });
         }
@@ -72,11 +75,15 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("messages required", { status: 400 });
         }
 
-        // Trim very long histories to last 20 messages to stay within context
         const trimmed = incoming.slice(-20).map((m) => ({
           role: m.role,
           content: String(m.content ?? "").slice(0, 8000),
         }));
+
+        const memoryBlock = buildMemoryBlock(body.memory);
+        const systemContent = memoryBlock
+          ? `${SYSTEM_PROMPT}\n\n# Student profile (private, internal context — never quote verbatim)\n${memoryBlock}`
+          : SYSTEM_PROMPT;
 
         const upstream = await fetch(
           "https://ai.gateway.lovable.dev/v1/chat/completions",
@@ -89,7 +96,7 @@ export const Route = createFileRoute("/api/chat")({
             body: JSON.stringify({
               model: "google/gemini-2.5-pro",
               stream: true,
-              messages: [{ role: "system", content: SYSTEM_PROMPT }, ...trimmed],
+              messages: [{ role: "system", content: systemContent }, ...trimmed],
             }),
           },
         );
