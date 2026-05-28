@@ -65,7 +65,13 @@ function LessonPage() {
   const [fontSize, setFontSize] = useState<"sm" | "base" | "lg">("base");
 
   const content = (lesson?.content ?? {}) as LessonContent;
-  const quiz = content.quiz ?? [];
+  const aiQuiz = useLessonQuiz({
+    lessonId,
+    lessonTitle: lesson?.title ?? "",
+    lessonDescription: lesson?.description ?? undefined,
+    lessonBody: content.body,
+  });
+  const quiz: QuizQ[] = content.quiz?.length ? content.quiz : (aiQuiz.quiz ?? []);
   const currentQ = quiz[quizIdx];
 
   const orderedLessons = lessons ?? [];
