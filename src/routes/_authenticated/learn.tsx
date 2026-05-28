@@ -110,12 +110,17 @@ function LearnPage() {
         list = list.filter((p) => startedPathIds.size > 0);
         break;
       case "recommended":
-        // suggest beginner + unstarted categories first
-        list = [...list].sort((a, b) => {
-          const ai = a.difficulty_level === "beginner" ? 0 : 1;
-          const bi = b.difficulty_level === "beginner" ? 0 : 1;
-          return ai - bi;
-        }).slice(0, 6);
+        list = recommended.length
+          ? recommended.filter((p) =>
+              category === "all" ? true : p.category === category,
+            )
+          : [...list]
+              .sort((a, b) => {
+                const ai = a.difficulty_level === "beginner" ? 0 : 1;
+                const bi = b.difficulty_level === "beginner" ? 0 : 1;
+                return ai - bi;
+              })
+              .slice(0, 6);
         break;
     }
     return list;
