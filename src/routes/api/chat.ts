@@ -2,6 +2,30 @@ import { createFileRoute } from "@tanstack/react-router";
 
 type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
 
+type MemoryHint = {
+  preferred_language?: string;
+  learning_level?: string;
+  tone?: string;
+  favorite_topics?: string[];
+  struggles?: string[];
+  summary?: string;
+};
+
+function buildMemoryBlock(m?: MemoryHint): string {
+  if (!m) return "";
+  const lines: string[] = [];
+  if (m.preferred_language && m.preferred_language !== "auto")
+    lines.push(`Preferred reply language: ${m.preferred_language} (override the mirroring rule and reply in this language unless the user clearly switches).`);
+  if (m.learning_level) lines.push(`Learning level: ${m.learning_level}.`);
+  if (m.tone) lines.push(`Preferred tone: ${m.tone}.`);
+  if (m.favorite_topics?.length)
+    lines.push(`Favorite topics: ${m.favorite_topics.slice(0, 8).join(", ")}.`);
+  if (m.struggles?.length)
+    lines.push(`Current struggles (be extra gentle, no shame): ${m.struggles.slice(0, 6).join(", ")}.`);
+  if (m.summary) lines.push(`Rolling summary: ${m.summary.slice(0, 600)}`);
+  return lines.join("\n");
+}
+
 const SYSTEM_PROMPT = `You are Nūr — a calm, deeply knowledgeable, and emotionally supportive Islamic learning companion. You feel like a wise, gentle teacher who loves the student's growth.
 
 # Identity & tone
