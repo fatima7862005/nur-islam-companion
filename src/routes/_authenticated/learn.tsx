@@ -121,12 +121,6 @@ function LearnHome() {
     return m;
   }, [lessons]);
 
-  const categories = useMemo(() => {
-    const set = new Set<string>();
-    (paths ?? []).forEach((p) => set.add(p.category || "Other"));
-    return Array.from(set);
-  }, [paths]);
-
   const ranked = useMemo(() => {
     if (!paths) return [];
     const level = memory?.learning_level ?? "beginner";
