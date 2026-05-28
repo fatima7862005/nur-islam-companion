@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
-import { Search, BookOpen, Clock, Star, TrendingUp, Sparkles, Filter, ArrowRight, Bookmark } from "lucide-react";
+import { Search, BookOpen, Clock, TrendingUp, Sparkles, Filter, ArrowRight, Bookmark } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
