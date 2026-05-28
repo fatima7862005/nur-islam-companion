@@ -16,6 +16,9 @@ import {
 import { useContinueLearning } from "@/hooks/useContinueLearning";
 import { useEffect } from "react";
 import { LessonAudioPlayer } from "@/components/audio/LessonAudioPlayer";
+import { AyahCard, type AyahRef } from "@/components/learn/AyahCard";
+import { LessonAIPanel } from "@/components/learn/LessonAIPanel";
+import { useLessonQuiz, type QuizQ } from "@/hooks/useLessonQuiz";
 import type { SpeakLang } from "@/hooks/useSpeak";
 
 export const Route = createFileRoute("/_authenticated/learn/$pathId/$lessonId")({
@@ -23,10 +26,10 @@ export const Route = createFileRoute("/_authenticated/learn/$pathId/$lessonId")(
   component: LessonPage,
 });
 
-type QuizQ = { q: string; options: string[]; answer: number };
 type LessonContent = {
   body?: string;
   quiz?: QuizQ[];
+  ayah?: AyahRef;
   audioTranslations?: Partial<Record<Exclude<SpeakLang, "auto">, string>>;
 };
 
