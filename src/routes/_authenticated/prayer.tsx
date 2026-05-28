@@ -15,6 +15,7 @@ import { hijriDateLabel } from "@/lib/utils/hijri";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { QiblaCompass } from "@/components/companion/QiblaCompass";
+import { PrayerWeekLog } from "@/components/companion/PrayerWeekLog";
 import type { SalahStatus } from "@/lib/types/database";
 
 export const Route = createFileRoute("/_authenticated/prayer")({
@@ -172,6 +173,10 @@ function PrayerPage() {
               Streak: {profile?.streak_count ?? 0} day{profile?.streak_count === 1 ? "" : "s"} — keep the light burning.
             </div>
           </div>
+        </section>
+
+        <section className="mt-6">
+          <PrayerWeekLog />
         </section>
       </div>
     </div>

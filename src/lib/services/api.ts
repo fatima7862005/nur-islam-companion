@@ -109,6 +109,27 @@ export function useUpsertHabit() {
   });
 }
 
+export function useWeekHabits(days = 7) {
+  const { user } = useAuth();
+  const today = new Date();
+  const start = new Date(today);
+  start.setDate(start.getDate() - (days - 1));
+  const startIso = start.toISOString().slice(0, 10);
+  return useQuery({
+    queryKey: ["daily_habits_week", user?.id, startIso, days],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("daily_habits").select("*")
+        .eq("user_id", user!.id)
+        .gte("habit_date", startIso)
+        .order("habit_date", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as DailyHabit[];
+    },
+  });
+}
+
 // ---------------- AI Questions ----------------
 export function useAiHistory() {
   const { user } = useAuth();

@@ -2,8 +2,9 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  BookOpen, Sparkles, Heart, Compass, ArrowRight, Search, Quote,
+  BookOpen, Sparkles, Heart, Compass, ArrowRight, Search, Quote, Bookmark,
 } from "lucide-react";
+import { useBookmarks, useToggleBookmark } from "@/lib/services/api";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -36,10 +37,17 @@ function QuranPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const createConv = useCreateConversation();
+  const { data: bookmarks } = useBookmarks();
+  const toggleBookmark = useToggleBookmark();
 
   const [query, setQuery] = useState("");
   const [activeSlug, setActiveSlug] = useState<string>(SURAHS[0].slug);
   const [pending, setPending] = useState<string | null>(null);
+
+  const savedSet = useMemo(
+    () => new Set((bookmarks ?? []).filter((b) => b.bookmark_type === "verse").map((b) => b.reference_id)),
+    [bookmarks],
+  );
 
   const filteredSurahs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -198,12 +206,47 @@ function QuranPage() {
                       <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-gradient-gold px-2 text-xs font-semibold text-gold-foreground shadow-gold">
                         {v.ayah}
                       </span>
-                      {v.theme && (
-                        <span className="rounded-full bg-accent/60 px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-foreground/70">
-                          {v.theme}
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {v.theme && (
+                          <span className="rounded-full bg-accent/60 px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-foreground/70">
+                            {v.theme}
+                          </span>
+                        )}
+                        {(() => {
+                          const refId = `${activeSurah.slug}:${v.ayah}`;
+                          const saved = savedSet.has(refId);
+                          return (
+                            <button
+                              type="button"
+                              aria-label={saved ? "Remove bookmark" : "Save verse"}
+                              onClick={() => {
+                                toggleBookmark.mutate(
+                                  {
+                                    bookmark_type: "verse",
+                                    reference_id: refId,
+                                    title: `${activeSurah.name} ${activeSurah.number}:${v.ayah}`,
+                                  },
+                                  {
+                                    onSuccess: (r) =>
+                                      toast.success(r.removed ? "Removed from saved" : "Saved to your library"),
+                                    onError: (e) =>
+                                      toast.error(e instanceof Error ? e.message : "Could not save"),
+                                  },
+                                );
+                              }}
+                              className={`grid h-8 w-8 place-items-center rounded-full border transition-colors ${
+                                saved
+                                  ? "border-primary/40 bg-primary/10 text-primary"
+                                  : "border-border bg-background/60 text-muted-foreground hover:text-foreground"
+                              }`}
+                            >
+                              <Bookmark className={`h-3.5 w-3.5 ${saved ? "fill-current" : ""}`} />
+                            </button>
+                          );
+                        })()}
+                      </div>
                     </div>
+
 
                     <p
                       dir="rtl"
