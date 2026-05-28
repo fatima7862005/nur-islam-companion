@@ -23,12 +23,14 @@ export const Route = createFileRoute("/_authenticated/duas")({
 
 const ICONS: Record<string, LucideIcon> = {
   sunrise: Sunrise, sunset: Sunset, moon: Moon, compass: Compass,
-  "heart-pulse": HeartPulse, sparkles: Sparkles,
+  "heart-pulse": HeartPulse, sparkles: Sparkles, shield: Shield, sun: Sun, utensils: Utensils,
 };
 
 function DuasPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
+  const audio = useAudio();
+  const { lang } = useLanguage();
   const [active, setActive] = useState<DuaCategory>("morning");
 
   const { data: bookmarks } = useQuery({
