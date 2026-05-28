@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { JOURNEY, getLesson, type Difficulty } from "@/lib/data/learn-journey";
 import { useLearnProgress } from "@/hooks/useLearnProgress";
+import { HomeContentStrip } from "@/components/learn/HomeContentStrip";
 
 export const Route = createFileRoute("/_authenticated/learn")({
   head: () => ({
