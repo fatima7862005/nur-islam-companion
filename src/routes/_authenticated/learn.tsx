@@ -154,12 +154,21 @@ function LearnPage() {
     <div className="relative min-h-screen">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-hero opacity-70" />
       <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10">
-        <motion.header initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-          <p className="text-xs uppercase tracking-[0.22em] text-gold">Library</p>
-          <h1 className="mt-2 font-display text-4xl sm:text-5xl">Knowledge, gently guided.</h1>
-          <p className="mt-3 max-w-2xl text-muted-foreground">
-            Curated paths in Qur'an, fiqh, seerah, and adhkār — each step calm, each lesson beautifully built.
-          </p>
+        <motion.header initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs uppercase tracking-[0.22em] text-gold">Library</p>
+            <h1 className="mt-2 font-display text-4xl sm:text-5xl">Knowledge, gently guided.</h1>
+            <p className="mt-3 max-w-2xl text-muted-foreground">
+              Curated paths in Qur'an, fiqh, seerah, and adhkār — each step calm, each lesson beautifully built.
+            </p>
+          </div>
+          <Link
+            to="/growth"
+            className="group inline-flex items-center gap-2 self-start rounded-full border border-primary/30 bg-primary/5 px-4 py-2 text-sm text-foreground transition hover:border-primary/60 hover:bg-primary/10"
+          >
+            <Sparkles className="h-4 w-4 text-primary" /> Spiritual growth
+            <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+          </Link>
         </motion.header>
 
         {/* Tabs */}
