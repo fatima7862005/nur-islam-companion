@@ -18,6 +18,14 @@ export const PLAN_PRICING: Record<Exclude<PlanId, "free">, PlanPricing> = {
   family: { monthly: 16.99, yearly: 135.99 },
 };
 
+/**
+ * Lifetime overrides — specific accounts granted a permanent plan,
+ * independent of any subscription record. Emails are matched case-insensitively.
+ */
+const LIFETIME_OVERRIDES: Record<string, Exclude<PlanId, "free">> = {
+  "farhaan112266@gmail.com": "family",
+};
+
 /** Reactive subscription wrapper. */
 export function useCurrentPlan(): {
   plan: PlanId;
@@ -39,6 +47,20 @@ export function useCurrentPlan(): {
       return data;
     },
   });
+
+  const overridePlan = user?.email
+    ? LIFETIME_OVERRIDES[user.email.toLowerCase()]
+    : undefined;
+
+  if (overridePlan) {
+    return {
+      plan: overridePlan,
+      status: "active",
+      renewalDate: null, // lifetime — never renews
+      loading: false,
+    };
+  }
+
   return {
     plan: ((data?.plan_type as PlanId) ?? "free"),
     status: ((data?.status as "active" | "canceled" | "past_due" | "trialing") ?? "active"),
@@ -46,6 +68,7 @@ export function useCurrentPlan(): {
     loading: isLoading,
   };
 }
+
 
 export function useIsPremium(): boolean {
   const { plan } = useCurrentPlan();
