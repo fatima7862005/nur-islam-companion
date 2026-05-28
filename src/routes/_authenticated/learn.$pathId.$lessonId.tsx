@@ -33,7 +33,7 @@ type LessonContent = {
 function LessonPage() {
   const { pathId, lessonId } = Route.useParams();
   const navigate = useNavigate();
-  const { data: lesson, isLoading } = useLesson(lessonId);
+  const { data: lesson, isLoading, isFetched } = useLesson(lessonId);
   const { data: path } = useLearningPath(pathId);
   const { data: lessons } = useLessons(pathId);
   const complete = useCompleteLesson();
