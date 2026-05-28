@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.bump_ai_conversation_updated_at() FROM PUBLIC, authenticated, anon;

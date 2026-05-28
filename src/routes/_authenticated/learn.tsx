@@ -1,0 +1,173 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { motion } from "framer-motion";
+import { useMemo, useState } from "react";
+import { Search, BookOpen, Clock, Star, TrendingUp, Sparkles, Filter, ArrowRight } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
+import { useLearningPaths, useLessonProgress } from "@/lib/services/api";
+import type { LearningPath } from "@/lib/types/database";
+
+export const Route = createFileRoute("/_authenticated/learn")({
+  head: () => ({ meta: [{ title: "Learn — Nūr" }] }),
+  component: LearnPage,
+});
+
+const LEVELS = ["all", "beginner", "intermediate", "advanced"] as const;
+
+function LearnPage() {
+  const { data: paths, isLoading } = useLearningPaths();
+  const { data: progress } = useLessonProgress();
+  const [query, setQuery] = useState("");
+  const [level, setLevel] = useState<(typeof LEVELS)[number]>("all");
+  const [category, setCategory] = useState<string>("all");
+
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    paths?.forEach((p) => p.category && set.add(p.category));
+    return ["all", ...Array.from(set)];
+  }, [paths]);
+
+  const filtered = useMemo(() => {
+    return (paths ?? []).filter((p) => {
+      if (level !== "all" && p.difficulty_level !== level) return false;
+      if (category !== "all" && p.category !== category) return false;
+      if (query && !p.title.toLowerCase().includes(query.toLowerCase())) return false;
+      return true;
+    });
+  }, [paths, query, level, category]);
+
+  const continueLearning = paths?.[0];
+
+  return (
+    <div className="relative min-h-screen">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-hero opacity-70" />
+      <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10">
+        <motion.header initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+          <p className="text-xs uppercase tracking-[0.22em] text-gold">Library</p>
+          <h1 className="mt-2 font-display text-4xl sm:text-5xl">Knowledge, gently guided.</h1>
+          <p className="mt-3 max-w-2xl text-muted-foreground">
+            Curated paths in Qur'an, fiqh, seerah, and adhkār — each step calm, each lesson beautifully built.
+          </p>
+        </motion.header>
+
+        {/* Search + filters */}
+        <div className="mt-8 glass rounded-3xl p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input value={query} onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search lessons, topics, courses…"
+                className="h-12 rounded-2xl border-0 bg-accent/40 pl-11" />
+            </div>
+            <div className="flex items-center gap-2 overflow-x-auto">
+              <Filter className="h-4 w-4 shrink-0 text-muted-foreground" />
+              {LEVELS.map((l) => (
+                <button key={l} onClick={() => setLevel(l)}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
+                    level === l ? "bg-gradient-primary text-primary-foreground shadow-glow" : "bg-accent/60 text-muted-foreground hover:text-foreground"
+                  }`}>{l}</button>
+              ))}
+            </div>
+          </div>
+          {categories.length > 1 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {categories.map((c) => (
+                <button key={c} onClick={() => setCategory(c)}
+                  className={`rounded-full px-3 py-1 text-xs transition-colors ${
+                    category === c ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground"
+                  }`}>{c === "all" ? "All categories" : c}</button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Continue learning */}
+        {continueLearning && (
+          <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}
+            className="mt-8">
+            <h2 className="font-display text-2xl">Continue where you left off</h2>
+            <Link to="/learn/$pathId" params={{ pathId: continueLearning.id }}
+              className="mt-4 glass group relative block overflow-hidden rounded-3xl p-6 transition-shadow hover:shadow-soft sm:p-8">
+              <div className="absolute inset-0 bg-gradient-primary opacity-[0.08]" />
+              <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
+                <div className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-gradient-primary shadow-glow">
+                  <BookOpen className="h-10 w-10 text-primary-foreground" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs uppercase tracking-wider text-primary">{continueLearning.category}</p>
+                  <p className="mt-1 font-display text-2xl">{continueLearning.title}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{continueLearning.description}</p>
+                  <div className="mt-3"><Progress value={35} className="h-1.5" /></div>
+                </div>
+                <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
+              </div>
+            </Link>
+          </motion.section>
+        )}
+
+        {/* Grid */}
+        <section className="mt-10">
+          <div className="flex items-end justify-between">
+            <h2 className="font-display text-2xl">All paths</h2>
+            <p className="text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "course" : "courses"}</p>
+          </div>
+          {isLoading ? (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-64 rounded-3xl" />)}
+            </div>
+          ) : filtered.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((p, i) => (
+                <PathCard key={p.id} path={p} index={i}
+                  completedCount={progress?.filter((x) => x.completed).length ?? 0} />
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function PathCard({ path, index }: { path: LearningPath; index: number; completedCount: number }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: 0.05 * index }}>
+      <Link to="/learn/$pathId" params={{ pathId: path.id }}
+        className="glass group relative block h-full overflow-hidden rounded-3xl p-5 transition-all hover:-translate-y-1 hover:shadow-soft">
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-primary opacity-10" />
+        <div className="relative">
+          <div className="flex items-start justify-between">
+            <span className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-primary shadow-glow">
+              <BookOpen className="h-7 w-7 text-primary-foreground" />
+            </span>
+            <span className="rounded-full bg-accent/60 px-2.5 py-1 text-[11px] font-medium capitalize text-muted-foreground">
+              {path.difficulty_level}
+            </span>
+          </div>
+          <p className="mt-4 text-[11px] uppercase tracking-wider text-gold">{path.category}</p>
+          <p className="mt-1 font-display text-xl">{path.title}</p>
+          <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{path.description}</p>
+          <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{path.estimated_duration ?? 30}m</span>
+            <span className="flex items-center gap-1"><Star className="h-3.5 w-3.5 text-gold" />XP</span>
+            <span className="flex items-center gap-1"><TrendingUp className="h-3.5 w-3.5" />0%</span>
+          </div>
+        </div>
+      </Link>
+    </motion.div>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="glass mt-6 grid place-items-center rounded-3xl p-12 text-center">
+      <Sparkles className="h-8 w-8 text-gold" />
+      <p className="mt-4 font-display text-xl">No courses match your filters</p>
+      <p className="mt-1 text-sm text-muted-foreground">Try a different level or category.</p>
+    </div>
+  );
+}

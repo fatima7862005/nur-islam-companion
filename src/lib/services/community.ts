@@ -1,0 +1,316 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+
+// =================== Posts ===================
+export type FeedFilter = "recent" | "trending" | "pinned" | "following";
+
+export function useFeed(filter: FeedFilter = "recent") {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["feed", filter, user?.id],
+    queryFn: async () => {
+      let q = (supabase.from as any)("community_posts")
+        .select("*")
+        .limit(50);
+      if (filter === "pinned") q = q.eq("pinned", true).order("created_at", { ascending: false });
+      else if (filter === "trending") q = q.order("reaction_count", { ascending: false }).order("created_at", { ascending: false });
+      else if (filter === "following" && user) {
+        const { data: f } = await (supabase.from as any)("follows").select("followee_id").eq("follower_id", user.id);
+        const ids = (f ?? []).map((r: any) => r.followee_id);
+        if (ids.length === 0) return [];
+        q = q.in("user_id", ids).order("created_at", { ascending: false });
+      } else q = q.order("pinned", { ascending: false }).order("created_at", { ascending: false });
+      const { data, error } = await q;
+      if (error) throw error;
+      return data as any[];
+    },
+  });
+}
+
+export function useCreatePost() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { content: string; kind?: string; tags?: string[] }) => {
+      const { error } = await (supabase.from as any)("community_posts").insert({
+        user_id: user!.id, content: input.content, kind: input.kind ?? "reflection", tags: input.tags ?? [],
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["feed"] }),
+  });
+}
+
+// =================== Reactions ===================
+export function useToggleReaction() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ postId, reaction = "heart" }: { postId: string; reaction?: string }) => {
+      const { data: existing } = await (supabase.from as any)("post_reactions")
+        .select("id").eq("post_id", postId).eq("user_id", user!.id).eq("reaction", reaction).maybeSingle();
+      if (existing) {
+        await (supabase.from as any)("post_reactions").delete().eq("id", existing.id);
+        return { removed: true };
+      }
+      await (supabase.from as any)("post_reactions").insert({ post_id: postId, user_id: user!.id, reaction });
+      return { removed: false };
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["feed"] }),
+  });
+}
+
+export function useMyReactions(postIds: string[]) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["my_reactions", user?.id, postIds.join(",")],
+    enabled: !!user && postIds.length > 0,
+    queryFn: async () => {
+      const { data } = await (supabase.from as any)("post_reactions")
+        .select("post_id,reaction").eq("user_id", user!.id).in("post_id", postIds);
+      return (data ?? []) as { post_id: string; reaction: string }[];
+    },
+  });
+}
+
+// =================== Saves ===================
+export function useToggleSave() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (postId: string) => {
+      const { data: existing } = await (supabase.from as any)("post_saves")
+        .select("id").eq("post_id", postId).eq("user_id", user!.id).maybeSingle();
+      if (existing) {
+        await (supabase.from as any)("post_saves").delete().eq("id", existing.id);
+        return { removed: true };
+      }
+      await (supabase.from as any)("post_saves").insert({ post_id: postId, user_id: user!.id });
+      return { removed: false };
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["my_saves"] }),
+  });
+}
+
+export function useMySaves() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["my_saves", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await (supabase.from as any)("post_saves").select("post_id").eq("user_id", user!.id);
+      return new Set((data ?? []).map((r: any) => r.post_id as string));
+    },
+  });
+}
+
+// =================== Comments ===================
+export function useComments(postId: string | undefined) {
+  return useQuery({
+    queryKey: ["comments", postId],
+    enabled: !!postId,
+    queryFn: async () => {
+      const { data, error } = await (supabase.from as any)("post_comments")
+        .select("*").eq("post_id", postId).order("created_at", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+  });
+}
+
+export function useAddComment() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ postId, content }: { postId: string; content: string }) => {
+      const { error } = await (supabase.from as any)("post_comments")
+        .insert({ post_id: postId, user_id: user!.id, content });
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      qc.invalidateQueries({ queryKey: ["comments", vars.postId] });
+      qc.invalidateQueries({ queryKey: ["feed"] });
+    },
+  });
+}
+
+// =================== Circles ===================
+export function useCircles() {
+  return useQuery({
+    queryKey: ["circles"],
+    queryFn: async () => {
+      const { data, error } = await (supabase.from as any)("study_circles")
+        .select("*").order("member_count", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+  });
+}
+
+export function useCircle(slug: string | undefined) {
+  return useQuery({
+    queryKey: ["circle", slug],
+    enabled: !!slug,
+    queryFn: async () => {
+      const { data, error } = await (supabase.from as any)("study_circles")
+        .select("*").eq("slug", slug).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useMyMemberships() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["my_memberships", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await (supabase.from as any)("circle_members")
+        .select("circle_id").eq("user_id", user!.id);
+      return new Set((data ?? []).map((r: any) => r.circle_id as string));
+    },
+  });
+}
+
+export function useToggleMembership() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (circleId: string) => {
+      const { data: existing } = await (supabase.from as any)("circle_members")
+        .select("id").eq("circle_id", circleId).eq("user_id", user!.id).maybeSingle();
+      if (existing) {
+        await (supabase.from as any)("circle_members").delete().eq("id", existing.id);
+        return { joined: false };
+      }
+      await (supabase.from as any)("circle_members").insert({ circle_id: circleId, user_id: user!.id });
+      return { joined: true };
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["my_memberships"] });
+      qc.invalidateQueries({ queryKey: ["circles"] });
+    },
+  });
+}
+
+// =================== Follows ===================
+export function useFollowers(userId: string | undefined) {
+  return useQuery({
+    queryKey: ["followers", userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { count } = await (supabase.from as any)("follows")
+        .select("id", { count: "exact", head: true }).eq("followee_id", userId);
+      return count ?? 0;
+    },
+  });
+}
+
+export function useIsFollowing(userId: string | undefined) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["is_following", user?.id, userId],
+    enabled: !!user && !!userId && user.id !== userId,
+    queryFn: async () => {
+      const { data } = await (supabase.from as any)("follows")
+        .select("id").eq("follower_id", user!.id).eq("followee_id", userId).maybeSingle();
+      return !!data;
+    },
+  });
+}
+
+export function useToggleFollow() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (followeeId: string) => {
+      const { data: existing } = await (supabase.from as any)("follows")
+        .select("id").eq("follower_id", user!.id).eq("followee_id", followeeId).maybeSingle();
+      if (existing) {
+        await (supabase.from as any)("follows").delete().eq("id", existing.id);
+        return { following: false };
+      }
+      await (supabase.from as any)("follows").insert({ follower_id: user!.id, followee_id: followeeId });
+      return { following: true };
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["is_following"] });
+      qc.invalidateQueries({ queryKey: ["followers"] });
+    },
+  });
+}
+
+// =================== Notifications ===================
+export function useNotifications() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["notifications", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await (supabase.from as any)("notifications")
+        .select("*").order("created_at", { ascending: false }).limit(50);
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+  });
+}
+
+export function useMarkRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await (supabase.from as any)("notifications").update({ read: true }).eq("id", id);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
+  });
+}
+
+export function useMarkAllRead() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      await (supabase.from as any)("notifications").update({ read: true }).eq("user_id", user!.id).eq("read", false);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
+  });
+}
+
+export function useNotificationPrefs() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["notif_prefs", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await (supabase.from as any)("notification_preferences")
+        .select("*").eq("user_id", user!.id).maybeSingle();
+      return data ?? { prayer: true, lesson: true, streak: true, community: true, ai: true };
+    },
+  });
+}
+
+export function useUpdateNotificationPrefs() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (patch: Record<string, any>) => {
+      await (supabase.from as any)("notification_preferences")
+        .upsert({ user_id: user!.id, ...patch }, { onConflict: "user_id" });
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["notif_prefs"] }),
+  });
+}
+
+// =================== Profile lookup ===================
+export function useProfileById(userId: string | undefined) {
+  return useQuery({
+    queryKey: ["profile_by_id", userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data } = await supabase.from("profiles").select("*").eq("id", userId!).maybeSingle();
+      return data;
+    },
+  });
+}
