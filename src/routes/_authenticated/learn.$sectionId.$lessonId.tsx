@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { getLesson, getNextLesson, getPrevLesson } from "@/lib/data/learn-journey";
 import { useLearnProgress } from "@/hooks/useLearnProgress";
 import { LessonAIMentor } from "@/components/learn/LessonAIMentor";
+import { LessonAudioPlayer } from "@/components/learn/LessonAudioPlayer";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/learn/$sectionId/$lessonId")({
@@ -133,8 +134,14 @@ function LessonPage() {
               <Bookmark className={`h-4 w-4 ${bookmarked ? "fill-primary text-primary" : ""}`} />
               {bookmarked ? "Bookmarked" : "Bookmark"}
             </Button>
-            <Button variant="ghost" size="lg" disabled>
-              <Headphones className="h-4 w-4" /> Listen (soon)
+            <Button
+              variant="ghost"
+              size="lg"
+              onClick={() => {
+                document.getElementById("lesson-audio")?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }}
+            >
+              <Headphones className="h-4 w-4" /> Listen
             </Button>
           </div>
         </motion.div>
@@ -163,6 +170,16 @@ function LessonPage() {
             </CardContent>
           </Card>
         )}
+
+        {/* Audio narration */}
+        <div id="lesson-audio">
+          <LessonAudioPlayer
+            title={lesson.title}
+            intro={lesson.intro}
+            body={lesson.body}
+            arabic={lesson.arabic}
+          />
+        </div>
 
         {/* Body */}
         <div className="prose prose-invert max-w-none">
