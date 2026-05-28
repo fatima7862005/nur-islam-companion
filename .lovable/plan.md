@@ -1,78 +1,60 @@
-# Nūr — Smart Personalization, AI Memory & Daily Companion
+# Learn Section Rebuild — Phased Plan
 
-This is a large initiative. To keep quality high and avoid regressions, I'll ship it in **3 focused phases**. Each phase is independently useful and reviewable. Approve this plan and I'll start with Phase 1 immediately; Phases 2–3 will follow as separate turns.
+The current Learn section has the skeleton (paths list, path detail, lesson viewer) but lessons don't open reliably, progression is incomplete, AI/audio are missing, and "Continue Learning" doesn't persist. Rebuilding **everything** in one pass would be ~30 files and is risky. I propose 4 focused phases — pick one to start.
 
----
+## Phase 1 — Stability & Lesson Engine (foundation)
 
-## Phase 1 — AI Memory + Personalized AI Teacher (Parts 1, 4 partial, 7 partial)
+Fix what's broken first so every later phase builds on a working core.
 
-**Goal:** The AI Teacher remembers the user across conversations and personalizes replies.
+- Audit + fix `learn.$pathId.tsx` and `learn.$pathId.$lessonId.tsx` routing, loaders, error/notFound boundaries
+- Rewrite `useLessonProgress` mutations so completion persists reliably (Supabase upsert + cache invalidation)
+- Lesson layout: header, body (markdown), Quran reference block, reflection prompt, quiz block, next/prev nav, completion CTA
+- "Continue Learning" persistence: write `last_path_id` / `last_lesson_id` / `last_position` to `user_memory` on every lesson open
+- Wire Continue card on Learn home + Dashboard to real data (not `paths?.[0]`)
+- Lesson locking: lock lesson N+1 until N is completed (configurable per path)
 
-**Database (new migration):**
-- `user_memory` — one row per user. Columns: `user_id (pk)`, `preferred_language`, `learning_level`, `tone` (gentle/scholarly), `favorite_topics text[]`, `struggles text[]`, `summary text` (rolling AI-written summary), `last_surah_id int`, `last_ayah int`, `playback_speed numeric`, `preferred_reciter text`, `updated_at`.
-- `user_events` — lightweight activity log: `user_id, kind (lesson_done|quran_listen|dhikr|salah|ai_chat|streak_break...), payload jsonb, created_at`. Used for recommendations + memory updates.
-- RLS: user can read/update own row; service role full access. Proper GRANTs.
+## Phase 2 — Audio Learning Architecture
 
-**Server functions (`src/lib/memory.functions.ts`):**
-- `getUserMemory` — fetch or lazily create row.
-- `updateUserMemory` — partial patch (preferences, language, tone).
-- `summarizeAndStoreConversation` — called after each AI reply: takes last N messages, asks Gemini for a 2-sentence rolling summary + extracts topics/struggles, merges into `user_memory.summary` and arrays (dedupe, cap size).
-- `logEvent` — insert into `user_events` (fire-and-forget from UI).
+- `LessonAudioPlayer` component: play/pause, seek, speed (0.5×–2×), repeat, A↔B replay
+- Mini player (sticky bottom) + fullscreen immersive player
+- Persist playback position per lesson in `user_events` / `user_memory`
+- Per-lesson audio tracks: Arabic recitation, English narration, Hindi narration (schema + UI selector)
+- Resume listening card on Learn home
 
-**AI Teacher integration (`src/routes/api/chat.ts` + `ai-teacher.$conversationId.tsx`):**
-- Before calling Gemini, load `user_memory` and prepend a compact "User profile" block to system prompt (language, level, tone, summary, recent struggles, favorite topics).
-- After streaming completes, async-call `summarizeAndStoreConversation`.
-- Auto-detect reply language and persist as `preferred_language` when stable across 3+ messages.
+## Phase 3 — AI-Assisted Learning + Quran Integration
 
-**Recommendations upgrade:**
-- `getAiRecommendations` already exists — extend it to read `user_memory` (level, goals, struggles, summary, recent topics from `user_events`) for richer prompts.
+- In-lesson AI panel with context-aware prompts: "Explain simply", "Explain in Hindi", "Quiz me", "Real-life example", "Explain this ayah"
+- Reuse existing `useSpeak` for voice responses
+- AyahCard component embedded in lessons: Arabic + translation + tap-to-recite
+- AI uses lesson + ayah context in the prompt (passed through existing chat fn)
+- Auto-generate quiz questions from lesson via Gemini Flash (cached per lesson)
 
----
+## Phase 4 — Gamification, Recommendations, Analytics, Saved
 
-## Phase 2 — Smart Adaptive Dashboard + Daily Companion (Parts 2, 3, 6, 8)
-
-**Goal:** Dashboard adapts to time-of-day, streak, last activity. New Daily Companion card.
-
-**New components:**
-- `DailyCompanionCard` — top of dashboard. Time-aware greeting (Fajr/morning/afternoon/Maghrib/night), one daily ayah (rotating by date+user hash from existing `src/lib/data/quran.ts`), one personalized duʿāʾ, one gentle reflection. Calm gradient, subtle motion.
-- `SmartContinueCard` — reads `user_memory.last_surah_id/last_ayah` → "Continue Surah X from ayah Y" deep-link into Quran reader. Falls back to "Begin with Al-Fātiḥah".
-- `HabitNudgeCard` — uses streak + last activity time:
-  - On-streak, close to milestone → celebrate.
-  - Streak broken in last 24h → warm recovery ("Every return is beloved — start fresh today").
-  - Inactive >3d → emotional re-engagement, never guilt.
-- Upgrade `AiRecommendations` ordering with `user_events` recency.
-
-**Dashboard route:** Reorder sections: DailyCompanion → SmartContinue → HabitNudge → AiRecommendations → existing widgets. Lazy-load below the fold.
-
-**Server fn:** `getDailySnapshot` — bundles greeting + ayah + duʿāʾ + nudge in one round-trip, cached per (user, day).
+- XP/streak rewards on lesson completion + celebration animation
+- Badges + milestones at path completion
+- Personalized recommendations using `user_memory` (level, struggles, last activity)
+- Saved lessons / bookmarks / reflections library page
+- Learning analytics card: hours, lessons completed, quiz accuracy, streak
 
 ---
 
-## Phase 3 — Listening Personalization + Contextual Learning Polish (Parts 5, 7, 9, 10)
+## Constraints (all phases)
 
-**Goal:** Quran/listen pages remember preferences; learn page adapts to level.
+- No app-wide redesign — keep current premium glass/gold direction
+- No new AI provider — Lovable AI Gateway, Gemini 2.5 Pro (chat) + Flash (quiz gen)
+- Audio stays browser-native (`useSpeak`) — no paid TTS
+- All new tables follow project RLS + GRANT conventions
+- Multilingual: English + Hindi only (per request), reusing existing i18n
 
-- Hook `useUserMemory()` — shared cache (TanStack Query) for memory across pages.
-- Quran reader: persist `last_surah_id/last_ayah`, `playback_speed` on change (debounced `updateUserMemory`).
-- Listen page: surface "Resume" + "Because you listened to …".
-- Learn page: filter/sort paths by `learning_level`; beginner-only intro card if level=beginner & no completions.
-- Empty states: rewrite 4 key empty states with personalized, calming copy.
-- Subtle polish: dashboard card stagger animation, gradient-edged "smart" badges on personalized cards.
+## Technical details
 
----
-
-## What I will NOT do
-- No app-wide redesign — existing routes/components stay.
-- No new auth, no notification system (uses existing in-app cards).
-- No new AI provider — continues using Lovable AI Gateway (Gemini 2.5 Pro for chat, Flash for memory summarization to stay fast/cheap).
-- No guilt-driven copy, no aggressive nudges.
-
-## Technical notes
-- All memory writes are best-effort (try/catch, never block UI).
-- `user_events` is append-only, capped via periodic trim (keep last 200 per user) in `logEvent`.
-- Memory summary capped at ~800 chars to keep prompt size bounded.
-- All new tables follow project RLS + GRANT conventions.
+- New tables (Phase 1): extend `user_memory` with `last_path_id`, `last_lesson_id`, `last_lesson_position_seconds`. New `lesson_completions` table if not present.
+- Phase 2 schema: `lesson_audio_tracks` (lesson_id, lang, url, duration)
+- Phase 3 schema: `lesson_quizzes` (lesson_id, questions jsonb, generated_at)
+- All `user_memory` writes are best-effort, never block UI
+- Lesson viewer becomes `<LessonShell>` + composable sections to keep file <300 lines
 
 ---
 
-**Ready to start with Phase 1?** Reply "go" (or "go phase 2 first" etc.) and I'll implement it. Each phase is ~5–10 file edits and one migration.
+**Which phase should I start with?** Phase 1 (stability + lesson engine) is the prerequisite for everything else and I recommend starting there. Reply "phase 1", "phase 2", etc., or "go" for Phase 1.
