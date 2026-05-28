@@ -36,7 +36,9 @@ function LearnPage() {
   const { data: paths, isLoading, refetch } = useLearningPaths();
   const { data: progress } = useLessonProgress();
   const { data: bookmarks } = useBookmarks();
+  const { data: profile } = useProfile();
   const { pointer } = useContinueLearning();
+  const recommended = useRecommendedPaths(6);
   const seed = useServerFn(seedLearnIfEmpty);
   const qc = useQueryClient();
   const [query, setQuery] = useState("");
