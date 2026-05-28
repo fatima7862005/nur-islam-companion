@@ -30,6 +30,7 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedListenRouteImport } from './routes/_authenticated/listen'
 import { Route as AuthenticatedLearnRouteImport } from './routes/_authenticated/learn'
 import { Route as AuthenticatedLeaderboardRouteImport } from './routes/_authenticated/leaderboard'
+import { Route as AuthenticatedGrowthRouteImport } from './routes/_authenticated/growth'
 import { Route as AuthenticatedEngagementRouteImport } from './routes/_authenticated/engagement'
 import { Route as AuthenticatedEmailPreviewsRouteImport } from './routes/_authenticated/email-previews'
 import { Route as AuthenticatedDuasRouteImport } from './routes/_authenticated/duas'
@@ -171,6 +172,11 @@ const AuthenticatedLeaderboardRoute =
     path: '/leaderboard',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedGrowthRoute = AuthenticatedGrowthRouteImport.update({
+  id: '/growth',
+  path: '/growth',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedEngagementRoute = AuthenticatedEngagementRouteImport.update({
   id: '/engagement',
   path: '/engagement',
@@ -381,6 +387,7 @@ export interface FileRoutesByFullPath {
   '/duas': typeof AuthenticatedDuasRoute
   '/email-previews': typeof AuthenticatedEmailPreviewsRoute
   '/engagement': typeof AuthenticatedEngagementRoute
+  '/growth': typeof AuthenticatedGrowthRoute
   '/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/learn': typeof AuthenticatedLearnRouteWithChildren
   '/listen': typeof AuthenticatedListenRoute
@@ -436,6 +443,7 @@ export interface FileRoutesByTo {
   '/duas': typeof AuthenticatedDuasRoute
   '/email-previews': typeof AuthenticatedEmailPreviewsRoute
   '/engagement': typeof AuthenticatedEngagementRoute
+  '/growth': typeof AuthenticatedGrowthRoute
   '/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/learn': typeof AuthenticatedLearnRouteWithChildren
   '/listen': typeof AuthenticatedListenRoute
@@ -494,6 +502,7 @@ export interface FileRoutesById {
   '/_authenticated/duas': typeof AuthenticatedDuasRoute
   '/_authenticated/email-previews': typeof AuthenticatedEmailPreviewsRoute
   '/_authenticated/engagement': typeof AuthenticatedEngagementRoute
+  '/_authenticated/growth': typeof AuthenticatedGrowthRoute
   '/_authenticated/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/_authenticated/learn': typeof AuthenticatedLearnRouteWithChildren
   '/_authenticated/listen': typeof AuthenticatedListenRoute
@@ -552,6 +561,7 @@ export interface FileRouteTypes {
     | '/duas'
     | '/email-previews'
     | '/engagement'
+    | '/growth'
     | '/leaderboard'
     | '/learn'
     | '/listen'
@@ -607,6 +617,7 @@ export interface FileRouteTypes {
     | '/duas'
     | '/email-previews'
     | '/engagement'
+    | '/growth'
     | '/leaderboard'
     | '/learn'
     | '/listen'
@@ -664,6 +675,7 @@ export interface FileRouteTypes {
     | '/_authenticated/duas'
     | '/_authenticated/email-previews'
     | '/_authenticated/engagement'
+    | '/_authenticated/growth'
     | '/_authenticated/leaderboard'
     | '/_authenticated/learn'
     | '/_authenticated/listen'
@@ -861,6 +873,13 @@ declare module '@tanstack/react-router' {
       path: '/leaderboard'
       fullPath: '/leaderboard'
       preLoaderRoute: typeof AuthenticatedLeaderboardRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/growth': {
+      id: '/_authenticated/growth'
+      path: '/growth'
+      fullPath: '/growth'
+      preLoaderRoute: typeof AuthenticatedGrowthRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/engagement': {
@@ -1211,6 +1230,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDuasRoute: typeof AuthenticatedDuasRoute
   AuthenticatedEmailPreviewsRoute: typeof AuthenticatedEmailPreviewsRoute
   AuthenticatedEngagementRoute: typeof AuthenticatedEngagementRoute
+  AuthenticatedGrowthRoute: typeof AuthenticatedGrowthRoute
   AuthenticatedLeaderboardRoute: typeof AuthenticatedLeaderboardRoute
   AuthenticatedLearnRoute: typeof AuthenticatedLearnRouteWithChildren
   AuthenticatedListenRoute: typeof AuthenticatedListenRoute
@@ -1244,6 +1264,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDuasRoute: AuthenticatedDuasRoute,
   AuthenticatedEmailPreviewsRoute: AuthenticatedEmailPreviewsRoute,
   AuthenticatedEngagementRoute: AuthenticatedEngagementRoute,
+  AuthenticatedGrowthRoute: AuthenticatedGrowthRoute,
   AuthenticatedLeaderboardRoute: AuthenticatedLeaderboardRoute,
   AuthenticatedLearnRoute: AuthenticatedLearnRouteWithChildren,
   AuthenticatedListenRoute: AuthenticatedListenRoute,
