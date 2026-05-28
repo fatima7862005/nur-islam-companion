@@ -2,8 +2,9 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  BookOpen, Sparkles, Heart, Compass, ArrowRight, Search, Quote,
+  BookOpen, Sparkles, Heart, Compass, ArrowRight, Search, Quote, Bookmark,
 } from "lucide-react";
+import { useBookmarks, useToggleBookmark } from "@/lib/services/api";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
