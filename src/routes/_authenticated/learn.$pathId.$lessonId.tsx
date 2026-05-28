@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, NotebookPen,
-  Sparkles, Star, Trophy, Volume2, X,
+  Sparkles, Star, Trophy, X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,6 +15,8 @@ import {
 } from "@/lib/services/api";
 import { useContinueLearning } from "@/hooks/useContinueLearning";
 import { useEffect } from "react";
+import { LessonAudioPlayer } from "@/components/audio/LessonAudioPlayer";
+import type { SpeakLang } from "@/hooks/useSpeak";
 
 export const Route = createFileRoute("/_authenticated/learn/$pathId/$lessonId")({
   head: () => ({ meta: [{ title: "Lesson — Nūr" }] }),
