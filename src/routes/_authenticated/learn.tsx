@@ -17,7 +17,18 @@ import { seedLearnIfEmpty } from "@/lib/learn.functions";
 import { PathCard } from "@/components/learn/PathCard";
 import { ContinueLearningCard } from "@/components/learn/ContinueLearningCard";
 import { ContinueListeningCard } from "@/components/audio/ContinueListeningCard";
+import { DailyInsight } from "@/components/learn/DailyInsight";
+import { AICompanionCard } from "@/components/learn/AICompanionCard";
+import { QuranHubCard } from "@/components/learn/QuranHubCard";
+import { AudioDiscoveryRow } from "@/components/learn/AudioDiscoveryRow";
 import type { LearningPath, Lesson } from "@/lib/types/database";
+
+const CATEGORY_GROUPS: { label: string; tagline: string; match: (c: string) => boolean }[] = [
+  { label: "Beginner journeys", tagline: "Start gently — every step counts.", match: (c) => /begin|foundation|basic|salah|wudu|habit/i.test(c) },
+  { label: "Growth & character", tagline: "Soften the heart, strengthen the soul.", match: (c) => /character|akhlaq|emotion|product|consist|gratitude|patience|growth/i.test(c) },
+  { label: "Qurʾān journeys", tagline: "Read, reflect, remember.", match: (c) => /qur|ayah|memori|tafs/i.test(c) },
+  { label: "Advanced studies", tagline: "Go deeper, with care.", match: (c) => /aqeed|tafsir|history|arabic|advanced/i.test(c) },
+];
 
 export const Route = createFileRoute("/_authenticated/learn")({
   head: () => ({
@@ -124,11 +135,35 @@ function LearnHome() {
   }, [paths, lessons, completedIds, memory]);
 
   const featured = ranked.slice(0, 3);
+  const pathsById = useMemo(() => new Map((paths ?? []).map((p) => [p.id, p])), [paths]);
 
   const totalLessons = lessons?.length ?? 0;
   const completedCount = completedIds.size;
   const streak = profile?.streak_count ?? 0;
   const xp = profile?.xp_points ?? 0;
+  const isInactive = streak === 0 && completedCount === 0;
+  const heroSubtitle = isInactive
+    ? "Take one small step today — your path begins with a single lesson."
+    : streak > 0
+      ? `Mā shāʾ Allāh — ${streak} day${streak > 1 ? "s" : ""} of light. Keep the gentle rhythm.`
+      : "Calm, guided lessons — read, listen, and grow at your own pace.";
+
+  const groupedCategories = useMemo(() => {
+    const used = new Set<string>();
+    const groups = CATEGORY_GROUPS.map((g) => {
+      const items = (paths ?? []).filter((p) => {
+        const c = `${p.category ?? ""} ${p.title ?? ""}`;
+        if (g.match(c)) { used.add(p.id); return true; }
+        return false;
+      });
+      return { ...g, items };
+    });
+    const leftovers = (paths ?? []).filter((p) => !used.has(p.id));
+    if (leftovers.length > 0) {
+      groups.push({ label: "More journeys", tagline: "Explore the wider library.", match: () => true, items: leftovers });
+    }
+    return groups.filter((g) => g.items.length > 0);
+  }, [paths]);
 
   return (
     <div className="relative min-h-screen pb-24">
