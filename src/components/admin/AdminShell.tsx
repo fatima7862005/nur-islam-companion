@@ -4,7 +4,7 @@ import {
   Bell, CreditCard, BarChart3, Server, ChevronLeft,
 } from "lucide-react";
 
-const ITEMS = [
+const ITEMS: ReadonlyArray<{ to: any; label: string; icon: any; exact?: boolean }> = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/admin/users", label: "Users", icon: Users },
   { to: "/admin/content", label: "Content", icon: BookOpen },
@@ -15,7 +15,7 @@ const ITEMS = [
   { to: "/admin/revenue", label: "Revenue", icon: CreditCard },
   { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { to: "/admin/infrastructure", label: "Infrastructure", icon: Server },
-] as const;
+];
 
 export function AdminSidebar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
