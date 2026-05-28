@@ -34,7 +34,7 @@ function KalmaPage() {
 
   const bodyText = [
     kalma.translation,
-    "Meaning: " + kalma.meaningBreakdown.map((m) => `${m.phrase} — ${m.meaning}`).join(" | "),
+    "Meaning: " + kalma.meaningBreakdown.map((m: { phrase: string; meaning: string }) => `${m.phrase} — ${m.meaning}`).join(" | "),
     "Importance: " + kalma.importance,
     "Reflection: " + kalma.reflection,
   ];
@@ -83,7 +83,7 @@ function KalmaPage() {
           <CardContent className="p-6 space-y-3">
             <h2 className="text-lg font-semibold text-primary">Meaning Breakdown</h2>
             <div className="space-y-3">
-              {kalma.meaningBreakdown.map((m, i) => (
+              {kalma.meaningBreakdown.map((m: { phrase: string; meaning: string }, i: number) => (
                 <div key={i} className="rounded-lg border border-border/60 bg-background/40 p-3">
                   <div className="font-serif text-primary/90">{m.phrase}</div>
                   <div className="text-sm text-foreground/85 mt-1">{m.meaning}</div>
@@ -104,7 +104,7 @@ function KalmaPage() {
           <CardContent className="p-6 space-y-3">
             <h2 className="text-lg font-semibold text-primary">Pronunciation Guide</h2>
             <ul className="space-y-2">
-              {kalma.pronunciationGuide.map((p, i) => (
+              {kalma.pronunciationGuide.map((p: string, i: number) => (
                 <li key={i} className="text-sm text-foreground/85 flex gap-2"><span className="text-primary">•</span><span>{p}</span></li>
               ))}
             </ul>

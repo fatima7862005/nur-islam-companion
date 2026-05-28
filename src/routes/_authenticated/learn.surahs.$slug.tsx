@@ -44,7 +44,7 @@ function SurahLessonPage() {
     surah.description,
     "Context: " + surah.context,
     "Tafsir: " + surah.tafsirSummary,
-    ...surah.ayahs.map((a) => `Ayah ${a.number}: ${a.translation}`),
+    ...surah.ayahs.map((a: typeof surah.ayahs[number]) => `Ayah ${a.number}: ${a.translation}`),
     "Reflection: " + surah.reflection,
   ];
 
@@ -112,7 +112,7 @@ function SurahLessonPage() {
 
         {/* Ayahs */}
         <div className="space-y-4">
-          {surah.ayahs.map((a) => (
+          {surah.ayahs.map((a: typeof surah.ayahs[number]) => (
             <motion.div
               key={a.number}
               initial={{ opacity: 0, y: 6 }}
@@ -175,7 +175,7 @@ function SurahLessonPage() {
           <CardContent className="p-6 space-y-3">
             <h2 className="text-lg font-semibold text-primary">Benefits</h2>
             <ul className="space-y-2">
-              {surah.benefits.map((b, i) => (
+              {surah.benefits.map((b: string, i: number) => (
                 <li key={i} className="flex gap-2 text-foreground/90"><span className="text-primary mt-1">✦</span><span>{b}</span></li>
               ))}
             </ul>
@@ -187,7 +187,7 @@ function SurahLessonPage() {
           <CardContent className="p-6 space-y-3">
             <h2 className="text-lg font-semibold text-primary">Memorization Tips</h2>
             <ul className="space-y-2">
-              {surah.memorizationTips.map((b, i) => (
+              {surah.memorizationTips.map((b: string, i: number) => (
                 <li key={i} className="flex gap-2 text-foreground/90"><span className="text-primary mt-1">•</span><span>{b}</span></li>
               ))}
             </ul>

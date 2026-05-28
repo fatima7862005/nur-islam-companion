@@ -108,7 +108,7 @@ function HadithLessonPage() {
           <CardContent className="p-6 space-y-3">
             <h2 className="text-lg font-semibold text-primary">Practical Lessons</h2>
             <ul className="space-y-2">
-              {hadith.practicalLessons.map((p, i) => (
+              {hadith.practicalLessons.map((p: string, i: number) => (
                 <li key={i} className="text-foreground/90 flex gap-2"><span className="text-primary mt-1">✦</span><span>{p}</span></li>
               ))}
             </ul>
