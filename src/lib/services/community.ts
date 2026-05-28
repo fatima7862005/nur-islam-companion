@@ -314,3 +314,147 @@ export function useProfileById(userId: string | undefined) {
     },
   });
 }
+
+// =================== Reactions (multi-type) ===================
+export const REACTION_TYPES = [
+  { id: "helpful", label: "Helpful", emoji: "🤲" },
+  { id: "inspiring", label: "Inspiring", emoji: "✨" },
+  { id: "beneficial", label: "Beneficial", emoji: "🌿" },
+  { id: "motivating", label: "Motivating", emoji: "💫" },
+] as const;
+export type ReactionId = (typeof REACTION_TYPES)[number]["id"];
+
+export function useReactionSummary(postIds: string[]) {
+  return useQuery({
+    queryKey: ["reaction_summary", postIds.join(",")],
+    enabled: postIds.length > 0,
+    queryFn: async () => {
+      const { data } = await (supabase.from as any)("post_reactions")
+        .select("post_id,reaction").in("post_id", postIds);
+      const map: Record<string, Record<string, number>> = {};
+      for (const r of (data ?? []) as { post_id: string; reaction: string }[]) {
+        map[r.post_id] ??= {};
+        map[r.post_id][r.reaction] = (map[r.post_id][r.reaction] ?? 0) + 1;
+      }
+      return map;
+    },
+  });
+}
+
+// =================== Trending topics ===================
+export function useTrendingTags() {
+  return useQuery({
+    queryKey: ["trending_tags"],
+    queryFn: async () => {
+      const since = new Date(Date.now() - 1000 * 60 * 60 * 24 * 14).toISOString();
+      const { data } = await (supabase.from as any)("community_posts")
+        .select("tags,reaction_count,reply_count,created_at")
+        .gte("created_at", since)
+        .limit(200);
+      const counts = new Map<string, { tag: string; posts: number; engagement: number }>();
+      for (const p of (data ?? []) as any[]) {
+        for (const t of p.tags ?? []) {
+          const key = t.toLowerCase();
+          const cur = counts.get(key) ?? { tag: t, posts: 0, engagement: 0 };
+          cur.posts += 1;
+          cur.engagement += (p.reaction_count ?? 0) + (p.reply_count ?? 0);
+          counts.set(key, cur);
+        }
+      }
+      return Array.from(counts.values()).sort((a, b) => b.engagement - a.engagement || b.posts - a.posts).slice(0, 12);
+    },
+  });
+}
+
+export function useFeedByTag(tag: string | undefined) {
+  return useQuery({
+    queryKey: ["feed_tag", tag],
+    enabled: !!tag,
+    queryFn: async () => {
+      const { data, error } = await (supabase.from as any)("community_posts")
+        .select("*").contains("tags", [tag]).order("created_at", { ascending: false }).limit(50);
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+  });
+}
+
+// =================== Saved posts (full content) ===================
+export function useSavedPosts() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["saved_posts", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data: saves } = await (supabase.from as any)("post_saves")
+        .select("post_id,created_at").eq("user_id", user!.id).order("created_at", { ascending: false });
+      const ids = (saves ?? []).map((s: any) => s.post_id);
+      if (ids.length === 0) return [] as any[];
+      const { data: posts } = await (supabase.from as any)("community_posts")
+        .select("*").in("id", ids);
+      const byId = new Map((posts ?? []).map((p: any) => [p.id, p]));
+      return ids.map((id: string) => byId.get(id)).filter(Boolean) as any[];
+    },
+  });
+}
+
+// =================== My activity ===================
+export function useMyActivity() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["my_activity", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const [posts, comments, reactions] = await Promise.all([
+        (supabase.from as any)("community_posts").select("*").eq("user_id", user!.id).order("created_at", { ascending: false }).limit(20),
+        (supabase.from as any)("post_comments").select("*").eq("user_id", user!.id).order("created_at", { ascending: false }).limit(20),
+        (supabase.from as any)("post_reactions").select("post_id,reaction,created_at").eq("user_id", user!.id).order("created_at", { ascending: false }).limit(20),
+      ]);
+      return {
+        posts: (posts.data ?? []) as any[],
+        comments: (comments.data ?? []) as any[],
+        reactions: (reactions.data ?? []) as any[],
+      };
+    },
+  });
+}
+
+// =================== Reports & blocks (placeholders) ===================
+// Persists locally — schema migration pending; UI is fully wired for when it ships.
+const REPORTS_KEY = "nur:reports";
+const BLOCKS_KEY = "nur:blocks";
+
+export function useReport() {
+  return useMutation({
+    mutationFn: async (input: { postId?: string; commentId?: string; reason: string; detail?: string }) => {
+      if (typeof window === "undefined") return;
+      const list = JSON.parse(localStorage.getItem(REPORTS_KEY) ?? "[]");
+      list.unshift({ ...input, at: Date.now() });
+      localStorage.setItem(REPORTS_KEY, JSON.stringify(list.slice(0, 50)));
+    },
+  });
+}
+
+export function useBlockedUsers() {
+  return useQuery({
+    queryKey: ["blocked_users"],
+    queryFn: async () => {
+      if (typeof window === "undefined") return [] as string[];
+      return JSON.parse(localStorage.getItem(BLOCKS_KEY) ?? "[]") as string[];
+    },
+  });
+}
+
+export function useToggleBlock() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (userId: string) => {
+      if (typeof window === "undefined") return;
+      const list: string[] = JSON.parse(localStorage.getItem(BLOCKS_KEY) ?? "[]");
+      const next = list.includes(userId) ? list.filter((x) => x !== userId) : [...list, userId];
+      localStorage.setItem(BLOCKS_KEY, JSON.stringify(next));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["blocked_users"] }),
+  });
+}
+
