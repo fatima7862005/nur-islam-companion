@@ -14,6 +14,9 @@ export interface UserMemory {
   last_ayah: number | null;
   playback_speed: number;
   preferred_reciter: string | null;
+  last_path_id: string | null;
+  last_lesson_id: string | null;
+  last_lesson_position_seconds: number;
   updated_at: string;
 }
 
@@ -28,6 +31,9 @@ const EMPTY: Omit<UserMemory, "user_id" | "updated_at"> = {
   last_ayah: null,
   playback_speed: 1.0,
   preferred_reciter: null,
+  last_path_id: null,
+  last_lesson_id: null,
+  last_lesson_position_seconds: 0,
 };
 
 export const getUserMemory = createServerFn({ method: "GET" })
@@ -53,6 +59,9 @@ const UpdateSchema = z.object({
   last_ayah: z.number().int().min(1).max(300).optional(),
   playback_speed: z.number().min(0.5).max(2).optional(),
   preferred_reciter: z.string().max(80).optional(),
+  last_path_id: z.string().uuid().optional(),
+  last_lesson_id: z.string().uuid().optional(),
+  last_lesson_position_seconds: z.number().min(0).max(36000).optional(),
   add_favorite_topic: z.string().max(60).optional(),
   add_struggle: z.string().max(60).optional(),
 });
