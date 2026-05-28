@@ -32,8 +32,10 @@ interface AudioState {
   error: string | null;
 }
 
+export type ListeningMode = "focus" | "commute" | "reflection" | "memorization";
+
 interface AudioApi extends AudioState {
-  play: (track: AudioTrack | AudioTrack[], startIndex?: number) => void;
+  play: (track: AudioTrack | AudioTrack[], startIndex?: number, startAt?: number) => void;
   pause: () => void;
   toggle: () => void;
   seekTo: (seconds: number) => void;
@@ -42,12 +44,50 @@ interface AudioApi extends AudioState {
   next: () => void;
   prev: () => void;
   stop: () => void;
+  mode: ListeningMode;
+  setMode: (m: ListeningMode) => void;
+  resumeLast: () => boolean;
+  lastSession: ResumeSnapshot | null;
 }
 
 const AudioContext = createContext<AudioApi | null>(null);
 
 const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
 export const PLAYBACK_RATES = RATES;
+
+const RESUME_KEY = "nur:audio-resume";
+const MODE_KEY = "nur:listening-mode";
+
+interface ResumeSnapshot {
+  track: AudioTrack;
+  queue: AudioTrack[];
+  index: number;
+  position: number;
+  rate: number;
+  savedAt: number;
+}
+
+function readResume(): ResumeSnapshot | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(RESUME_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw);
+    return v && v.track && typeof v.position === "number" ? (v as ResumeSnapshot) : null;
+  } catch { return null; }
+}
+
+function writeResume(snap: ResumeSnapshot | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (!snap) localStorage.removeItem(RESUME_KEY);
+    else localStorage.setItem(RESUME_KEY, JSON.stringify(snap));
+  } catch { /* ignore */ }
+}
+
+export function getLastAudioSession(): ResumeSnapshot | null {
+  return readResume();
+}
 
 
 const RECENT_KEY = "nur:recent-audio";
