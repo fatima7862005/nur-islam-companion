@@ -37,10 +37,17 @@ function QuranPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const createConv = useCreateConversation();
+  const { data: bookmarks } = useBookmarks();
+  const toggleBookmark = useToggleBookmark();
 
   const [query, setQuery] = useState("");
   const [activeSlug, setActiveSlug] = useState<string>(SURAHS[0].slug);
   const [pending, setPending] = useState<string | null>(null);
+
+  const savedSet = useMemo(
+    () => new Set((bookmarks ?? []).filter((b) => b.bookmark_type === "verse").map((b) => b.reference_id)),
+    [bookmarks],
+  );
 
   const filteredSurahs = useMemo(() => {
     const q = query.trim().toLowerCase();
