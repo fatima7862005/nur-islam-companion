@@ -8,7 +8,7 @@ import { useFeed, useMySaves, type FeedFilter } from "@/lib/services/community";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Users } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/community")({
+export const Route = createFileRoute("/_authenticated/community/")({
   head: () => ({ meta: [{ title: "Community — Nūr" }] }),
   component: CommunityPage,
 });
