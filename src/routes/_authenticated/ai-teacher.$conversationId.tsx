@@ -540,3 +540,32 @@ function VoiceButton({
     </button>
   );
 }
+
+function LanguagePicker({
+  value, onChange,
+}: { value: SpeakLang; onChange: (l: SpeakLang) => void }) {
+  const opts: { v: SpeakLang; label: string }[] = [
+    { v: "auto", label: "Auto" },
+    { v: "en-US", label: "EN" },
+    { v: "hi-IN", label: "हि" },
+    { v: "ur-PK", label: "اردو" },
+    { v: "ar-SA", label: "ع" },
+    { v: "bn-IN", label: "বাং" },
+  ];
+  return (
+    <div className="inline-flex items-center gap-0.5 rounded-full border border-border bg-background/60 px-1 py-1 text-[11px]" title="Voice & response language">
+      <Languages className="ml-1 h-3 w-3 text-muted-foreground" />
+      {opts.map((o) => (
+        <button
+          key={o.v}
+          onClick={() => onChange(o.v)}
+          className={`rounded-full px-2 py-0.5 transition ${
+            value === o.v ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
