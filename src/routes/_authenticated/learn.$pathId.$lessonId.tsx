@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, NotebookPen,
-  Sparkles, Star, Trophy, Volume2, X,
+  Sparkles, Star, Trophy, X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,6 +15,8 @@ import {
 } from "@/lib/services/api";
 import { useContinueLearning } from "@/hooks/useContinueLearning";
 import { useEffect } from "react";
+import { LessonAudioPlayer } from "@/components/audio/LessonAudioPlayer";
+import type { SpeakLang } from "@/hooks/useSpeak";
 
 export const Route = createFileRoute("/_authenticated/learn/$pathId/$lessonId")({
   head: () => ({ meta: [{ title: "Lesson — Nūr" }] }),
@@ -22,7 +24,11 @@ export const Route = createFileRoute("/_authenticated/learn/$pathId/$lessonId")(
 });
 
 type QuizQ = { q: string; options: string[]; answer: number };
-type LessonContent = { body?: string; quiz?: QuizQ[] };
+type LessonContent = {
+  body?: string;
+  quiz?: QuizQ[];
+  audioTranslations?: Partial<Record<Exclude<SpeakLang, "auto">, string>>;
+};
 
 function LessonPage() {
   const { pathId, lessonId } = Route.useParams();
@@ -138,13 +144,14 @@ function LessonPage() {
               <h1 className="mt-2 font-display text-4xl">{lesson.title}</h1>
               <p className="mt-2 text-muted-foreground">{lesson.description}</p>
 
-              {/* Media placeholder */}
-              <div className="glass relative mt-6 grid h-56 place-items-center overflow-hidden rounded-3xl">
-                <div className="absolute inset-0 bg-gradient-primary opacity-10" />
-                <button className="relative grid h-16 w-16 place-items-center rounded-full bg-gradient-primary shadow-glow">
-                  <Volume2 className="h-6 w-6 text-primary-foreground" />
-                </button>
-                <p className="absolute bottom-4 text-xs text-muted-foreground">Audio coming soon</p>
+              {/* Audio narration */}
+              <div className="mt-6">
+                <LessonAudioPlayer
+                  id={`lesson-audio-${lesson.id}`}
+                  title={lesson.title}
+                  text={`${lesson.title}. ${lesson.description ?? ""} ${content.body ?? ""}`.trim()}
+                  translations={content.audioTranslations}
+                />
               </div>
 
               <article className={`mt-8 ${fontClass} leading-relaxed text-foreground/90`}>
