@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import {
@@ -62,6 +62,7 @@ function getLevelPrompts(level?: string | null): string[] {
 function AiTeacherHome() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
+  const matchRoute = useMatchRoute();
   const { data: conversations } = useConversations();
   const createConv = useCreateConversation();
   const toggleBookmark = useToggleConversationBookmark();
@@ -76,6 +77,10 @@ function AiTeacherHome() {
 
   const recent = (conversations ?? []).slice(0, 6);
   const bookmarked = (conversations ?? []).filter((c) => c.bookmarked).slice(0, 4);
+
+  if (matchRoute({ to: "/ai-teacher/$conversationId", fuzzy: true })) {
+    return <Outlet />;
+  }
 
   async function startConversation(seedText: string) {
     if (!user) return;
