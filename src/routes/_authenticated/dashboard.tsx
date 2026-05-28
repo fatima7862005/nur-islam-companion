@@ -13,6 +13,10 @@ import {
 } from "@/lib/services/api";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
+import { PremiumDashboardWidgets } from "@/components/premium/PremiumDashboardWidgets";
+import { AiUsageMeter } from "@/components/premium/AiUsageMeter";
+import { PremiumBadge } from "@/components/premium/PremiumBadge";
+import { useCurrentPlan } from "@/lib/services/premium";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SalahStatus } from "@/lib/types/database";
 import { AiRecommendations } from "@/components/dashboard/AiRecommendations";
