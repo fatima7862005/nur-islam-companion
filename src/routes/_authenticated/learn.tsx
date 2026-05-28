@@ -1,11 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
 import { Search, BookOpen, Clock, Star, TrendingUp, Sparkles, Filter, ArrowRight, Bookmark } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { useLearningPaths, useLessonProgress, useBookmarks } from "@/lib/services/api";
+import { useContinueLearning } from "@/hooks/useContinueLearning";
+import { seedLearnIfEmpty } from "@/lib/learn.functions";
 import type { LearningPath } from "@/lib/types/database";
 
 export const Route = createFileRoute("/_authenticated/learn")({
@@ -25,12 +29,27 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 function LearnPage() {
-  const { data: paths, isLoading } = useLearningPaths();
+  const { data: paths, isLoading, refetch } = useLearningPaths();
   const { data: progress } = useLessonProgress();
   const { data: bookmarks } = useBookmarks();
+  const { pointer } = useContinueLearning();
+  const seed = useServerFn(seedLearnIfEmpty);
+  const qc = useQueryClient();
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<TabId>("all");
   const [category, setCategory] = useState<string>("all");
+
+  // One-shot seed when DB has no paths yet
+  useEffect(() => {
+    if (!isLoading && (paths?.length ?? 0) === 0) {
+      seed().then((r) => {
+        if (r?.seeded) {
+          qc.invalidateQueries({ queryKey: ["learning_paths"] });
+          refetch();
+        }
+      }).catch(() => undefined);
+    }
+  }, [isLoading, paths, seed, qc, refetch]);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -96,7 +115,9 @@ function LearnPage() {
     return list;
   }, [paths, query, tab, category, savedPathIds, startedPathIds]);
 
-  const continueLearning = paths?.[0];
+  const continueLearning = pointer
+    ? paths?.find((p) => p.id === pointer.pathId)
+    : paths?.[0];
 
   return (
     <div className="relative min-h-screen">
