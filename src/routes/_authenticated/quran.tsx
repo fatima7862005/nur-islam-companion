@@ -458,7 +458,8 @@ function QuranPage() {
             </div>
           </motion.section>
         </AnimatePresence>
-        </>
+        </div>
+
         )}
       </div>
     </div>
