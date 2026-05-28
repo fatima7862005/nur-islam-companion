@@ -37,7 +37,6 @@ import { Route as AuthenticatedEmailPreviewsRouteImport } from './routes/_authen
 import { Route as AuthenticatedDuasRouteImport } from './routes/_authenticated/duas'
 import { Route as AuthenticatedDhikrRouteImport } from './routes/_authenticated/dhikr'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedCirclesRouteImport } from './routes/_authenticated/circles'
 import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
 import { Route as AuthenticatedBookmarksRouteImport } from './routes/_authenticated/bookmarks'
@@ -45,6 +44,7 @@ import { Route as AuthenticatedAiTeacherRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedCommunityIndexRouteImport } from './routes/_authenticated/community.index'
+import { Route as AuthenticatedCirclesIndexRouteImport } from './routes/_authenticated/circles.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedUUserIdRouteImport } from './routes/_authenticated/u.$userId'
 import { Route as AuthenticatedPremiumManageRouteImport } from './routes/_authenticated/premium.manage'
@@ -209,11 +209,6 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedCirclesRoute = AuthenticatedCirclesRouteImport.update({
-  id: '/circles',
-  path: '/circles',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 const AuthenticatedChallengesRoute = AuthenticatedChallengesRouteImport.update({
   id: '/challenges',
   path: '/challenges',
@@ -249,6 +244,12 @@ const AuthenticatedCommunityIndexRoute =
   AuthenticatedCommunityIndexRouteImport.update({
     id: '/community/',
     path: '/community/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedCirclesIndexRoute =
+  AuthenticatedCirclesIndexRouteImport.update({
+    id: '/circles/',
+    path: '/circles/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
@@ -305,9 +306,9 @@ const AuthenticatedCommunityActivityRoute =
   } as any)
 const AuthenticatedCirclesSlugRoute =
   AuthenticatedCirclesSlugRouteImport.update({
-    id: '/$slug',
-    path: '/$slug',
-    getParentRoute: () => AuthenticatedCirclesRoute,
+    id: '/circles/$slug',
+    path: '/circles/$slug',
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedAiTeacherConversationIdRoute =
   AuthenticatedAiTeacherConversationIdRouteImport.update({
@@ -387,7 +388,6 @@ export interface FileRoutesByFullPath {
   '/bookmarks': typeof AuthenticatedBookmarksRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/challenges': typeof AuthenticatedChallengesRoute
-  '/circles': typeof AuthenticatedCirclesRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/dhikr': typeof AuthenticatedDhikrRoute
   '/duas': typeof AuthenticatedDuasRoute
@@ -429,6 +429,7 @@ export interface FileRoutesByFullPath {
   '/premium/manage': typeof AuthenticatedPremiumManageRoute
   '/u/$userId': typeof AuthenticatedUUserIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/circles/': typeof AuthenticatedCirclesIndexRoute
   '/community/': typeof AuthenticatedCommunityIndexRoute
   '/learn/$sectionId/$lessonId': typeof AuthenticatedLearnSectionIdLessonIdRoute
 }
@@ -444,7 +445,6 @@ export interface FileRoutesByTo {
   '/bookmarks': typeof AuthenticatedBookmarksRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/challenges': typeof AuthenticatedChallengesRoute
-  '/circles': typeof AuthenticatedCirclesRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/dhikr': typeof AuthenticatedDhikrRoute
   '/duas': typeof AuthenticatedDuasRoute
@@ -486,6 +486,7 @@ export interface FileRoutesByTo {
   '/premium/manage': typeof AuthenticatedPremiumManageRoute
   '/u/$userId': typeof AuthenticatedUUserIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/circles': typeof AuthenticatedCirclesIndexRoute
   '/community': typeof AuthenticatedCommunityIndexRoute
   '/learn/$sectionId/$lessonId': typeof AuthenticatedLearnSectionIdLessonIdRoute
 }
@@ -504,7 +505,6 @@ export interface FileRoutesById {
   '/_authenticated/bookmarks': typeof AuthenticatedBookmarksRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
   '/_authenticated/challenges': typeof AuthenticatedChallengesRoute
-  '/_authenticated/circles': typeof AuthenticatedCirclesRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/dhikr': typeof AuthenticatedDhikrRoute
   '/_authenticated/duas': typeof AuthenticatedDuasRoute
@@ -546,6 +546,7 @@ export interface FileRoutesById {
   '/_authenticated/premium/manage': typeof AuthenticatedPremiumManageRoute
   '/_authenticated/u/$userId': typeof AuthenticatedUUserIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/circles/': typeof AuthenticatedCirclesIndexRoute
   '/_authenticated/community/': typeof AuthenticatedCommunityIndexRoute
   '/_authenticated/learn/$sectionId/$lessonId': typeof AuthenticatedLearnSectionIdLessonIdRoute
 }
@@ -564,7 +565,6 @@ export interface FileRouteTypes {
     | '/bookmarks'
     | '/calendar'
     | '/challenges'
-    | '/circles'
     | '/dashboard'
     | '/dhikr'
     | '/duas'
@@ -606,6 +606,7 @@ export interface FileRouteTypes {
     | '/premium/manage'
     | '/u/$userId'
     | '/admin/'
+    | '/circles/'
     | '/community/'
     | '/learn/$sectionId/$lessonId'
   fileRoutesByTo: FileRoutesByTo
@@ -621,7 +622,6 @@ export interface FileRouteTypes {
     | '/bookmarks'
     | '/calendar'
     | '/challenges'
-    | '/circles'
     | '/dashboard'
     | '/dhikr'
     | '/duas'
@@ -663,6 +663,7 @@ export interface FileRouteTypes {
     | '/premium/manage'
     | '/u/$userId'
     | '/admin'
+    | '/circles'
     | '/community'
     | '/learn/$sectionId/$lessonId'
   id:
@@ -680,7 +681,6 @@ export interface FileRouteTypes {
     | '/_authenticated/bookmarks'
     | '/_authenticated/calendar'
     | '/_authenticated/challenges'
-    | '/_authenticated/circles'
     | '/_authenticated/dashboard'
     | '/_authenticated/dhikr'
     | '/_authenticated/duas'
@@ -722,6 +722,7 @@ export interface FileRouteTypes {
     | '/_authenticated/premium/manage'
     | '/_authenticated/u/$userId'
     | '/_authenticated/admin/'
+    | '/_authenticated/circles/'
     | '/_authenticated/community/'
     | '/_authenticated/learn/$sectionId/$lessonId'
   fileRoutesById: FileRoutesById
@@ -937,13 +938,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/circles': {
-      id: '/_authenticated/circles'
-      path: '/circles'
-      fullPath: '/circles'
-      preLoaderRoute: typeof AuthenticatedCirclesRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/challenges': {
       id: '/_authenticated/challenges'
       path: '/challenges'
@@ -991,6 +985,13 @@ declare module '@tanstack/react-router' {
       path: '/community'
       fullPath: '/community/'
       preLoaderRoute: typeof AuthenticatedCommunityIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/circles/': {
+      id: '/_authenticated/circles/'
+      path: '/circles'
+      fullPath: '/circles/'
+      preLoaderRoute: typeof AuthenticatedCirclesIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/admin/': {
@@ -1058,10 +1059,10 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/circles/$slug': {
       id: '/_authenticated/circles/$slug'
-      path: '/$slug'
+      path: '/circles/$slug'
       fullPath: '/circles/$slug'
       preLoaderRoute: typeof AuthenticatedCirclesSlugRouteImport
-      parentRoute: typeof AuthenticatedCirclesRoute
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/ai-teacher/$conversationId': {
       id: '/_authenticated/ai-teacher/$conversationId'
@@ -1187,17 +1188,6 @@ const AuthenticatedAiTeacherRouteWithChildren =
     AuthenticatedAiTeacherRouteChildren,
   )
 
-interface AuthenticatedCirclesRouteChildren {
-  AuthenticatedCirclesSlugRoute: typeof AuthenticatedCirclesSlugRoute
-}
-
-const AuthenticatedCirclesRouteChildren: AuthenticatedCirclesRouteChildren = {
-  AuthenticatedCirclesSlugRoute: AuthenticatedCirclesSlugRoute,
-}
-
-const AuthenticatedCirclesRouteWithChildren =
-  AuthenticatedCirclesRoute._addFileChildren(AuthenticatedCirclesRouteChildren)
-
 interface AuthenticatedLearnSectionIdRouteChildren {
   AuthenticatedLearnSectionIdLessonIdRoute: typeof AuthenticatedLearnSectionIdLessonIdRoute
 }
@@ -1245,7 +1235,6 @@ interface AuthenticatedRouteChildren {
   AuthenticatedBookmarksRoute: typeof AuthenticatedBookmarksRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
   AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRoute
-  AuthenticatedCirclesRoute: typeof AuthenticatedCirclesRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDhikrRoute: typeof AuthenticatedDhikrRoute
   AuthenticatedDuasRoute: typeof AuthenticatedDuasRoute
@@ -1264,11 +1253,13 @@ interface AuthenticatedRouteChildren {
   AuthenticatedQuranRoute: typeof AuthenticatedQuranRoute
   AuthenticatedSavedRoute: typeof AuthenticatedSavedRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedCirclesSlugRoute: typeof AuthenticatedCirclesSlugRoute
   AuthenticatedCommunityActivityRoute: typeof AuthenticatedCommunityActivityRoute
   AuthenticatedCommunityGuidelinesRoute: typeof AuthenticatedCommunityGuidelinesRoute
   AuthenticatedCommunitySavedRoute: typeof AuthenticatedCommunitySavedRoute
   AuthenticatedCommunityTrendingRoute: typeof AuthenticatedCommunityTrendingRoute
   AuthenticatedUUserIdRoute: typeof AuthenticatedUUserIdRoute
+  AuthenticatedCirclesIndexRoute: typeof AuthenticatedCirclesIndexRoute
   AuthenticatedCommunityIndexRoute: typeof AuthenticatedCommunityIndexRoute
 }
 
@@ -1279,7 +1270,6 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedBookmarksRoute: AuthenticatedBookmarksRoute,
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
   AuthenticatedChallengesRoute: AuthenticatedChallengesRoute,
-  AuthenticatedCirclesRoute: AuthenticatedCirclesRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDhikrRoute: AuthenticatedDhikrRoute,
   AuthenticatedDuasRoute: AuthenticatedDuasRoute,
@@ -1298,11 +1288,13 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedQuranRoute: AuthenticatedQuranRoute,
   AuthenticatedSavedRoute: AuthenticatedSavedRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedCirclesSlugRoute: AuthenticatedCirclesSlugRoute,
   AuthenticatedCommunityActivityRoute: AuthenticatedCommunityActivityRoute,
   AuthenticatedCommunityGuidelinesRoute: AuthenticatedCommunityGuidelinesRoute,
   AuthenticatedCommunitySavedRoute: AuthenticatedCommunitySavedRoute,
   AuthenticatedCommunityTrendingRoute: AuthenticatedCommunityTrendingRoute,
   AuthenticatedUUserIdRoute: AuthenticatedUUserIdRoute,
+  AuthenticatedCirclesIndexRoute: AuthenticatedCirclesIndexRoute,
   AuthenticatedCommunityIndexRoute: AuthenticatedCommunityIndexRoute,
 }
 
@@ -1325,3 +1317,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
