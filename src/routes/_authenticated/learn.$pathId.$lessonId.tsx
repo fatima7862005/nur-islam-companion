@@ -13,6 +13,8 @@ import {
   useLesson, useLessons, useLearningPath, useCompleteLesson,
   useToggleBookmark, useBookmarks, useNotes, useCreateNote,
 } from "@/lib/services/api";
+import { useContinueLearning } from "@/hooks/useContinueLearning";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/_authenticated/learn/$pathId/$lessonId")({
   head: () => ({ meta: [{ title: "Lesson — Nūr" }] }),

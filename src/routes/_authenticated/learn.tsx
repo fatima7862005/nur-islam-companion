@@ -186,27 +186,47 @@ function LearnPage() {
             className="mt-8"
           >
             <h2 className="font-display text-2xl">Continue where you left off</h2>
-            <Link
-              to="/learn/$pathId"
-              params={{ pathId: continueLearning.id }}
-              className="mt-4 glass group relative block overflow-hidden rounded-3xl p-6 transition-shadow hover:shadow-soft sm:p-8"
-            >
-              <div className="absolute inset-0 bg-gradient-primary opacity-[0.08]" />
-              <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
-                <div className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-gradient-primary shadow-glow">
-                  <BookOpen className="h-10 w-10 text-primary-foreground" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs uppercase tracking-wider text-primary">{continueLearning.category}</p>
-                  <p className="mt-1 font-display text-2xl">{continueLearning.title}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{continueLearning.description}</p>
-                  <div className="mt-3">
-                    <Progress value={Math.min(100, completedLessonIds.size * 10)} className="h-1.5" />
+            {pointer && pointer.pathId === continueLearning.id ? (
+              <Link
+                to="/learn/$pathId/$lessonId"
+                params={{ pathId: pointer.pathId, lessonId: pointer.lessonId }}
+                className="mt-4 glass group relative block overflow-hidden rounded-3xl p-6 transition-shadow hover:shadow-soft sm:p-8"
+              >
+                <div className="absolute inset-0 bg-gradient-primary opacity-[0.08]" />
+                <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
+                  <div className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-gradient-primary shadow-glow">
+                    <BookOpen className="h-10 w-10 text-primary-foreground" />
                   </div>
+                  <div className="flex-1">
+                    <p className="text-xs uppercase tracking-wider text-primary">{continueLearning.title}</p>
+                    <p className="mt-1 font-display text-2xl">{pointer.lessonTitle ?? "Resume lesson"}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Pick up right where you left off.</p>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
                 </div>
-                <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
-              </div>
-            </Link>
+              </Link>
+            ) : (
+              <Link
+                to="/learn/$pathId"
+                params={{ pathId: continueLearning.id }}
+                className="mt-4 glass group relative block overflow-hidden rounded-3xl p-6 transition-shadow hover:shadow-soft sm:p-8"
+              >
+                <div className="absolute inset-0 bg-gradient-primary opacity-[0.08]" />
+                <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
+                  <div className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-gradient-primary shadow-glow">
+                    <BookOpen className="h-10 w-10 text-primary-foreground" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="mt-1 font-display text-2xl">{continueLearning.title}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{continueLearning.description}</p>
+                    <div className="mt-3">
+                      <Progress value={Math.min(100, completedLessonIds.size * 10)} className="h-1.5" />
+                    </div>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
+                </div>
+              </Link>
+            )}
           </motion.section>
         )}
 
