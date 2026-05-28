@@ -4,8 +4,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { RotateCcw, Sparkles, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { DHIKR_PRESETS } from "@/lib/data/duas";
+import { DHIKR_PRESETS, DHIKR_CATEGORIES, pickDhikrTranslation, type DhikrCategory } from "@/lib/data/duas";
 import { useTodayHabit, useUpsertHabit } from "@/lib/services/api";
+import { useLanguage } from "@/lib/i18n/language";
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 
 export const Route = createFileRoute("/_authenticated/dhikr")({
   head: () => ({ meta: [{ title: "Dhikr — Nūr" }] }),
