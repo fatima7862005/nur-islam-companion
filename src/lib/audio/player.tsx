@@ -32,8 +32,10 @@ interface AudioState {
   error: string | null;
 }
 
+export type ListeningMode = "focus" | "commute" | "reflection" | "memorization";
+
 interface AudioApi extends AudioState {
-  play: (track: AudioTrack | AudioTrack[], startIndex?: number) => void;
+  play: (track: AudioTrack | AudioTrack[], startIndex?: number, startAt?: number) => void;
   pause: () => void;
   toggle: () => void;
   seekTo: (seconds: number) => void;
@@ -42,12 +44,50 @@ interface AudioApi extends AudioState {
   next: () => void;
   prev: () => void;
   stop: () => void;
+  mode: ListeningMode;
+  setMode: (m: ListeningMode) => void;
+  resumeLast: () => boolean;
+  lastSession: ResumeSnapshot | null;
 }
 
 const AudioContext = createContext<AudioApi | null>(null);
 
 const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
 export const PLAYBACK_RATES = RATES;
+
+const RESUME_KEY = "nur:audio-resume";
+const MODE_KEY = "nur:listening-mode";
+
+interface ResumeSnapshot {
+  track: AudioTrack;
+  queue: AudioTrack[];
+  index: number;
+  position: number;
+  rate: number;
+  savedAt: number;
+}
+
+function readResume(): ResumeSnapshot | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(RESUME_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw);
+    return v && v.track && typeof v.position === "number" ? (v as ResumeSnapshot) : null;
+  } catch { return null; }
+}
+
+function writeResume(snap: ResumeSnapshot | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (!snap) localStorage.removeItem(RESUME_KEY);
+    else localStorage.setItem(RESUME_KEY, JSON.stringify(snap));
+  } catch { /* ignore */ }
+}
+
+export function getLastAudioSession(): ResumeSnapshot | null {
+  return readResume();
+}
 
 
 const RECENT_KEY = "nur:recent-audio";
@@ -87,6 +127,8 @@ export function useRecentTracks() {
 
 export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [lastSession, setLastSession] = useState<ResumeSnapshot | null>(null);
+  const [mode, setModeState] = useState<ListeningMode>("focus");
   const [state, setState] = useState<AudioState>({
     track: null,
     queue: [],
@@ -101,6 +143,21 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     error: null,
   });
 
+  // Hydrate persisted prefs.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setLastSession(readResume());
+    try {
+      const m = localStorage.getItem(MODE_KEY) as ListeningMode | null;
+      if (m === "focus" || m === "commute" || m === "reflection" || m === "memorization") setModeState(m);
+    } catch { /* ignore */ }
+  }, []);
+
+  const setMode = useCallback((m: ListeningMode) => {
+    setModeState(m);
+    try { localStorage.setItem(MODE_KEY, m); } catch { /* ignore */ }
+  }, []);
+
   // Lazily create the audio element on client.
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -111,7 +168,18 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     const onTime = () => {
       const d = el.duration || 0;
       const c = el.currentTime || 0;
-      setState((s) => ({ ...s, current: c, duration: d, progress: d ? c / d : 0 }));
+      setState((s) => {
+        // Persist progress every few seconds.
+        if (s.track && Math.floor(c) % 4 === 0) {
+          const snap: ResumeSnapshot = {
+            track: s.track, queue: s.queue, index: s.index,
+            position: c, rate: s.rate, savedAt: Date.now(),
+          };
+          writeResume(snap);
+          setLastSession(snap);
+        }
+        return { ...s, current: c, duration: d, progress: d ? c / d : 0 };
+      });
     };
     const onPlay = () => setState((s) => ({ ...s, playing: true, loading: false }));
     const onPause = () => setState((s) => ({ ...s, playing: false }));
@@ -163,7 +231,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const play = useCallback((arg: AudioTrack | AudioTrack[], startIndex = 0) => {
+  const play = useCallback((arg: AudioTrack | AudioTrack[], startIndex = 0, startAt = 0) => {
     const el = audioRef.current;
     if (!el) return;
     const queue = Array.isArray(arg) ? arg : [arg];
@@ -178,15 +246,28 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
       loading: true,
       error: null,
       progress: 0,
-      current: 0,
+      current: startAt,
     }));
     el.src = t.src;
     el.playbackRate = state.rate;
+    const seekOnReady = () => {
+      try { if (startAt > 0) el.currentTime = startAt; } catch { /* ignore */ }
+      el.removeEventListener("loadedmetadata", seekOnReady);
+    };
+    if (startAt > 0) el.addEventListener("loadedmetadata", seekOnReady);
     void el.play().catch(() => {
       setState((s) => ({ ...s, loading: false, playing: false, error: "Tap play to start audio." }));
     });
     pushRecent(t);
   }, [state.rate]);
+
+  const resumeLast = useCallback(() => {
+    const snap = readResume();
+    if (!snap) return false;
+    setState((s) => ({ ...s, rate: snap.rate || s.rate }));
+    play(snap.queue.length ? snap.queue : [snap.track], snap.index, snap.position);
+    return true;
+  }, [play]);
 
   const pause = useCallback(() => audioRef.current?.pause(), []);
   const toggle = useCallback(() => {
@@ -252,11 +333,16 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
       track: null, queue: [], index: 0, playing: false, loading: false,
       progress: 0, duration: 0, current: 0, rate: 1, loop: false, error: null,
     });
+    writeResume(null);
+    setLastSession(null);
   }, []);
 
   const value = useMemo<AudioApi>(
-    () => ({ ...state, play, pause, toggle, seekTo, setRate, setLoop, next, prev, stop }),
-    [state, play, pause, toggle, seekTo, setRate, setLoop, next, prev, stop],
+    () => ({
+      ...state, play, pause, toggle, seekTo, setRate, setLoop, next, prev, stop,
+      mode, setMode, resumeLast, lastSession,
+    }),
+    [state, play, pause, toggle, seekTo, setRate, setLoop, next, prev, stop, mode, setMode, resumeLast, lastSession],
   );
 
   return <AudioContext.Provider value={value}>{children}</AudioContext.Provider>;

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Pause, Play, SkipBack, SkipForward, Repeat, Loader2, ArrowLeft, Gauge } from "lucide-react";
 import { useAudio, formatTime, PLAYBACK_RATES } from "@/lib/audio/player";
+import { ListeningModes } from "@/components/audio/ListeningModes";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/listen")({
@@ -122,7 +123,15 @@ function ListenPage() {
                 {r}×
               </button>
             ))}
-          </div>
+        </div>
+
+        {/* listening modes */}
+        <div className="pb-12">
+          <p className="mb-2 text-center text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+            Listening mode
+          </p>
+          <ListeningModes />
+        </div>
         </div>
       </div>
     </div>

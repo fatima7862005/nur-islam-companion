@@ -13,6 +13,7 @@ import { useRecommendedPaths } from "@/hooks/useRecommendedPaths";
 import { seedLearnIfEmpty } from "@/lib/learn.functions";
 import { LearningStatsCard } from "@/components/learn/LearningStats";
 import { BadgeRail } from "@/components/learn/BadgeRail";
+import { ContinueListeningCard } from "@/components/audio/ContinueListeningCard";
 import type { LearningPath, Lesson } from "@/lib/types/database";
 
 export const Route = createFileRoute("/_authenticated/learn")({
@@ -273,6 +274,13 @@ function LearnPage() {
               streak={profile?.streak_count ?? 0}
               xp={profile?.xp_points ?? 0}
             />
+          </section>
+        )}
+
+        {/* Continue listening — resumes the last audio session in one tap */}
+        {(tab === "all" || tab === "continue") && (
+          <section className="mt-6">
+            <ContinueListeningCard />
           </section>
         )}
 
