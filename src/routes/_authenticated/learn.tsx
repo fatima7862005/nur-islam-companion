@@ -276,6 +276,13 @@ function LearnPage() {
           </section>
         )}
 
+        {/* Continue listening — resumes the last audio session in one tap */}
+        {(tab === "all" || tab === "continue") && (
+          <section className="mt-6">
+            <ContinueListeningCard />
+          </section>
+        )}
+
         {/* Grid */}
         <section className="mt-10">
 
