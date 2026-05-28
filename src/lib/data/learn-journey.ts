@@ -272,31 +272,46 @@ export const JOURNEY: JourneySection[] = [
     subtitle: "The children of Adam and the first conflicts.",
     era: "After the descent",
     difficulty: "beginner",
-    description: "From the first family came the first sacrifice, the first murder, and the first lessons in justice and jealousy.",
+    description: "From the first family came the first sacrifice, the first murder, and the first lessons in justice, jealousy, and the slow drift into idolatry.",
     lessons: [
-      L(
-        "habil-qabil",
-        "Habil and Qabil",
-        "Two brothers, two offerings — one accepted, one rejected.",
-        [
-          "Habil offered the best of what he had, with sincerity. Qabil offered carelessly, with envy in his heart. Allah accepted only what was given with taqwa.",
-          "Consumed by jealousy, Qabil killed his brother — the first murder on earth. Habil's response is preserved in the Qur'an: 'I will not raise my hand against you; I fear Allah, Lord of all worlds.'",
-          "The Prophet ﷺ said that whenever a soul is killed unjustly, the first son of Adam carries a share of the sin, because he opened that door.",
-        ],
-        ["Allah looks at the heart, not the offering.", "Envy destroys deeds.", "Justice and restraint are signs of true faith."],
-        { quranRefs: [{ surah: "Al-Ma'idah", ayah: "5:27-31" }] },
-      ),
-      L(
-        "civilization",
-        "The Beginning of Civilization",
-        "Generations after Adam, humanity grew — and so did the temptation to forget Allah.",
-        [
-          "The children of Adam multiplied, learning agriculture, trade, and craft. For a time, they remained on tawheed.",
-          "As generations passed, devotion to righteous ancestors slowly turned into images, then idols, then worship of those idols.",
-          "This is why Allah keeps sending prophets — to restore what people forget. The first major prophet sent to a deviated people was Nuh ﷺ.",
-        ],
-        ["Forgetting Allah begins gradually.", "Honoring the righteous must never become worship of them.", "Allah always sends guidance."],
-      ),
+      L("children-of-adam", "The Children of Adam", "The first family on earth — and the first community of believers.", [
+        "Adam ﷺ and Hawwa were blessed with many children. The earth was new, food was simple, and worship of Allah was the center of family life.",
+        "Adam taught his children the names Allah had taught him, the meaning of prayer, and the duty of gratitude. He warned them about Shaytan, the enemy who had vowed to mislead them.",
+        "From this first family, all of humanity descends — every race, every tongue, every nation traces back to one father and one mother under one Lord.",
+      ], ["All humans are one family.", "Knowledge is passed down through faithful parents.", "Worship is the first inheritance."]),
+      L("habil-qabil", "Habil and Qabil", "Two brothers, two offerings — one accepted, one rejected.", [
+        "Habil offered the best of what he had, with sincerity. Qabil offered carelessly, with envy in his heart. Allah accepted only what was given with taqwa.",
+        "Qabil's jealousy grew until he threatened his brother's life. Habil's response is preserved in the Qur'an: 'I will not raise my hand against you; I fear Allah, Lord of all worlds.'",
+        "Two hearts, two paths — and the same lesson for every soul that follows.",
+      ], ["Allah looks at the heart, not the offering.", "Envy destroys deeds.", "Restraint in the face of harm is true faith."], {
+        quranRefs: [{ surah: "Al-Ma'idah", ayah: "5:27-28" }],
+      }),
+      L("first-murder", "The First Murder", "When jealousy reached its terrible end.", [
+        "Qabil killed his brother — the first blood ever spilled on earth. He stood over Habil's body, unsure even how to bury him, until Allah sent a crow that scratched the earth to show him.",
+        "He buried his brother in regret, becoming, in his own words, 'one of the regretful.' But regret without true repentance does not undo the deed.",
+        "The Prophet ﷺ said: whenever a soul is killed unjustly, the first son of Adam carries a share of the sin, because he opened that door for humanity.",
+      ], ["One sin can open a thousand doors.", "Regret alone is not repentance.", "The sanctity of human life is sacred from the beginning."], {
+        quranRefs: [{ surah: "Al-Ma'idah", ayah: "5:30-32" }],
+      }),
+      L("corruption-on-earth", "Corruption on Earth", "How sin spreads when hearts forget the One.", [
+        "After the first murder, violence, theft, and oppression slowly entered human life. Some people clung to the teachings of Adam; others drifted further away with each generation.",
+        "Allah described this drift gently in the Qur'an: humanity was 'one community,' then they differed — and so He began sending messengers as bearers of glad tidings and warning.",
+        "Corruption is never sudden. It seeps in when truth is no longer taught at home, in the marketplace, in worship.",
+      ], ["Sin spreads when truth is silenced.", "Society begins to die when the home stops teaching.", "Allah's mercy always responds with guidance."], {
+        quranRefs: [{ surah: "Al-Baqarah", ayah: "2:213" }],
+      }),
+      L("early-civilization", "Early Human Civilization", "The first villages, tools, and trades.", [
+        "The children of Adam learned agriculture, animal husbandry, and craft. They built homes from stone and clay, lit fires for warmth, and traded what their lands produced.",
+        "For a long time, the descendants of Adam remained on tawheed — they worshipped Allah alone, and remembered Him in their gatherings.",
+        "Civilization, at its purest, is not iron and brick but a community that remembers its Creator together.",
+      ], ["Allah teaches humanity through capability.", "Skill is a trust to be used in worship.", "True civilization is built on tawheed."]),
+      L("beginning-of-idolatry", "The Beginning of Idol Worship", "How love of the righteous slowly turned into worship of the dead.", [
+        "Five righteous men — Wadd, Suwa', Yaghuth, Ya'uq, and Nasr — died, and the people grieved deeply. Shaytan whispered to make statues of them as reminders to inspire worship.",
+        "Generations passed. The original meaning was forgotten. Children grew up seeing the statues honored — and began to worship them directly.",
+        "This is why the first major prophet sent to a deviated people was Nuh ﷺ — to restore the simple truth: worship belongs to Allah alone.",
+      ], ["Innovation in worship is dangerous, even when well-intentioned.", "Honoring the righteous must never become worship of them.", "Allah always sends a prophet to renew tawheed."], {
+        quranRefs: [{ surah: "Nuh", ayah: "71:23" }],
+      }),
     ],
   },
 
@@ -403,18 +418,54 @@ export const JOURNEY: JourneySection[] = [
     subtitle: "The world before the final messenger.",
     era: "The Age of Ignorance",
     difficulty: "beginner",
-    description: "Makkah, the Kaaba, the tribes, and the darkness that preceded the dawn of Islam.",
+    description: "Makkah, the Kaaba, the tribes, the trade routes, and the darkness that preceded the dawn of Islam.",
     lessons: [
-      L("makkah", "Makkah Before Islam", "A sacred city wrapped in idolatry.", [
-        "Makkah housed the Kaaba — the first house built for the worship of Allah, raised by Ibrahim and Isma'il. By the 6th century CE, 360 idols filled it.",
-        "The Quraysh held religious authority over the city. Pilgrimage continued, but the meaning had been lost.",
-        "Society was tribal, fiercely proud, and unforgiving. Strong tribes oppressed the weak, and slavery was widespread.",
-      ], ["Sacred places can be lost to sacred meaning.", "Tradition without truth becomes corruption.", "Allah preserved the Kaaba for the final restoration."]),
+      L("year-of-elephant", "The Year of the Elephant", "The miracle that protected the Kaaba.", [
+        "In the year of the Prophet's birth (c. 570 CE), Abraha, the Christian ruler of Yemen, marched on Makkah with a massive army — led by a war elephant — intending to destroy the Kaaba.",
+        "As they approached, the elephant refused to move toward the sacred house. Then Allah sent flocks of birds carrying small stones of baked clay, which struck the army and destroyed them.",
+        "The Quraysh witnessed this protection with their own eyes. Allah preserved the Kaaba for the messenger who would soon be born among them.",
+      ], ["Allah defends His sacred signs.", "No army can stand against divine will.", "The Prophet ﷺ was born into a year of miracles."], {
+        quranRefs: [{ surah: "Al-Fil", ayah: "105:1-5" }],
+      }),
+      L("lineage", "The Lineage of the Prophet ﷺ", "A noble line stretching back to Ibrahim.", [
+        "The Prophet ﷺ descended from Isma'il ﷺ, son of Ibrahim ﷺ — fulfilling Ibrahim's own du'a that Allah would raise a messenger from his offspring.",
+        "His tribe, Quraysh, was the most respected in Arabia, and his clan, Banu Hashim, was its most noble. His grandfather 'Abd al-Muttalib was a custodian of the Kaaba.",
+        "He was born into honor, but raised through hardship — orphaned of his father before birth and his mother by age six.",
+      ], ["Allah chose the noblest lineage for the final prophet.", "Honor of lineage does not replace honor of faith.", "Hardship in childhood shaped a prophet of mercy."]),
+      L("kaaba-before-islam", "The Kaaba Before Islam", "A sacred house surrounded by 360 idols.", [
+        "The Kaaba was the first house built for the worship of Allah, raised by Ibrahim and Isma'il. For centuries it remained a place of tawheed.",
+        "Slowly, as people forgot, idols were placed around and inside it — 360 by the time of the Prophet ﷺ. Yet pilgrimage continued; the rituals remained, but the meaning had been hollowed out.",
+        "Allah preserved the Kaaba through every age until the day it would be cleansed and restored to its original purpose.",
+      ], ["Sacred places can be lost to sacred meaning.", "Tradition without truth becomes corruption.", "Allah preserves what He will restore."]),
       L("jahiliyyah", "The Age of Ignorance (Jahiliyyah)", "Honor without justice, religion without truth.", [
-        "Women were treated as property. Female infants were sometimes buried alive out of fear of shame or poverty.",
-        "Wine and gambling were widespread. Tribal vendettas could last for generations over a single insult.",
-        "Yet there remained a few Hunafa' — sincere monotheists who rejected the idols and waited for a prophet.",
-      ], ["Wealth and culture do not guarantee morality.", "Justice is a divine value, not a human invention.", "Allah preserves a remnant of truth in every age."]),
+        "Arabia in the 6th century was not ignorant of poetry, trade, or courage — but it was ignorant of Allah. The Qur'an calls this state Jahiliyyah: not lack of knowledge, but lack of divine guidance.",
+        "Wine and gambling were widespread. Promiscuity, exposed slavery, and feudal pride were normal.",
+        "Yet there remained a few Hunafa' — sincere monotheists who rejected the idols and waited for a prophet they sensed was coming.",
+      ], ["Knowledge without revelation is not enlightenment.", "Culture cannot replace conscience.", "Allah preserves a remnant of truth in every age."]),
+      L("tribal-warfare", "Tribal Warfare and Honor", "Generations of revenge over a single insult.", [
+        "Arabia was ruled by tribal loyalty above all else — even above truth. If a man of your tribe killed unjustly, you defended him; if a man of another tribe insulted you, the response was blood.",
+        "Wars like the famous Harb al-Basus and Harb al-Fijar dragged on for decades and consumed thousands of lives over offenses that, in Islam, would be settled in a single afternoon of justice.",
+        "Islam did not abolish loyalty — it elevated it. The Prophet ﷺ taught: 'Help your brother whether he is the oppressor or the oppressed' — by stopping him from injustice.",
+      ], ["Loyalty without justice is poison.", "Honor is the slowest thing to reform in a culture.", "Islam reframes tribe into Ummah."]),
+      L("condition-of-women", "The Condition of Women", "From a property to a soul of equal worth.", [
+        "Before Islam, a woman could be inherited like property, divorced at whim with no recourse, and married without consent. In some tribes, female infants were buried alive out of fear of shame or poverty.",
+        "Islam revolutionized this. Allah revealed: women have the right to inherit, to consent in marriage, to keep their wealth, to be honored as mothers, daughters, and wives.",
+        "The Prophet ﷺ said: 'The best of you are those best to their women.' The change was so profound that 'Umar (RA) said, 'By Allah, we did not consider women to be anything in Jahiliyyah — until Allah revealed what He revealed about them.'",
+      ], ["Islam came as the first feminist revolution in history.", "Honor of a woman is honor of a society.", "Allah's justice reaches every soul."], {
+        quranRefs: [{ surah: "An-Nahl", ayah: "16:58-59" }],
+      }),
+      L("trade-routes", "The Trade Routes of Arabia", "Why Makkah mattered to the world.", [
+        "Makkah sat on the great trade route between Yemen and Sham (Syria). Two great caravans left it each year — one in winter, one in summer — described in Surah Quraysh.",
+        "The city was a meeting point for cultures, languages, and religions. News from Persia, Byzantium, and Africa flowed through it.",
+        "Allah placed His final messenger at the crossroads of humanity — so that when the message came, it could travel everywhere.",
+      ], ["Allah's timing places truth where it can spread.", "Commerce can carry either corruption or guidance.", "Makkah was prepared for its role for centuries."], {
+        quranRefs: [{ surah: "Quraysh", ayah: "106:1-4" }],
+      }),
+      L("religion-before-islam", "Religious Practices Before Islam", "A patchwork of idolatry, Judaism, Christianity, and the Hunafa'.", [
+        "Most Arabs worshipped idols — Hubal, al-Lat, al-'Uzza, Manat — alongside a vague belief in Allah as the highest god. They turned to the idols for daily needs and to Allah only in extremes.",
+        "Jewish tribes lived in Madinah and Khaybar; Christian communities flourished in Najran and along the borders. Both awaited a prophet whose description matched their own scriptures.",
+        "The Hunafa' — among them Waraqah ibn Nawfal and Zayd ibn 'Amr — rejected idols entirely, fasted, and worshipped only Allah, waiting for a guidance they sensed was near.",
+      ], ["Truth is rarely completely absent — it waits to be restored.", "Allah always leaves a trace of His message.", "The Prophet ﷺ came as the awaited fulfillment for many."]),
     ],
   },
 
@@ -516,21 +567,54 @@ export const JOURNEY: JourneySection[] = [
     number: 9,
     title: "Islamic Civilization",
     subtitle: "The light that lit the world.",
-    era: "8th – 14th century",
+    era: "8th – 17th century",
     difficulty: "intermediate",
-    description: "From Andalusia to Baghdad, Muslims built libraries, hospitals, observatories, and a civilization of knowledge.",
+    description: "From Damascus to Baghdad, Cordoba to Istanbul — a thousand years of libraries, hospitals, observatories, and scholarship that reshaped human knowledge.",
     lessons: [
-      L("golden-age", "The Golden Age of Islam", "Centuries of science, art, and scholarship.", [
-        "In Baghdad's House of Wisdom, scholars translated and built upon the works of every prior civilization — Greek, Persian, Indian.",
-        "Al-Khwarizmi developed algebra. Ibn al-Haytham founded modern optics. Ibn Sina revolutionized medicine. Al-Biruni measured the earth.",
-        "Spain's Cordoba had street lighting and public libraries while much of Europe lived in darkness.",
-      ], ["Islam honors knowledge as worship.", "Faith and science are companions, not enemies.", "A confident Ummah produces a brilliant civilization."], {
-        difficulty: "intermediate",
-      }),
-      L("scholars", "Scholars of Islam", "The minds who preserved and clarified the deen.", [
+      L("umayyad", "The Umayyad Empire", "From Damascus, Islam reached three continents.", [
+        "After the four Rightly Guided Caliphs, the Umayyad dynasty (661–750 CE) made Damascus its capital. Within a century, Islam stretched from Spain in the west to the Indus river in the east.",
+        "The Umayyads built the Dome of the Rock in Jerusalem and the Great Mosque of Damascus — early masterpieces of Islamic art. They unified the currency, the postal system, and Arabic as the language of administration.",
+        "Their rule was not without controversy, but they laid the foundations on which later Islamic civilization would build.",
+      ], ["The first Islamic empire reached three continents.", "Architecture became a language of tawheed.", "Unity of language and currency strengthened the Ummah."]),
+      L("abbasid", "The Abbasid Caliphate", "Baghdad, the round city of learning.", [
+        "The Abbasids (750–1258 CE) moved the capital to a newly founded city — Baghdad — designed as a perfect circle with the caliph's palace and the great mosque at its center.",
+        "Under caliphs like Harun al-Rashid and al-Ma'mun, Baghdad became the wealthiest city in the world. Trade, art, poetry, and theology flourished side by side.",
+        "It was the Abbasid era that gave the world the Golden Age of Islam — five centuries of relentless intellectual progress.",
+      ], ["A confident Ummah produces a brilliant civilization.", "Wealth used for knowledge is wealth used for Allah.", "Cities can be built to reflect divine order."]),
+      L("house-of-wisdom", "The House of Wisdom", "Where every great book of humanity was translated.", [
+        "Bayt al-Hikmah — the House of Wisdom — was a great library and translation institute in Baghdad. Scholars there translated the works of Greece, Persia, India, and Egypt into Arabic.",
+        "It was not mere translation. Muslim scholars corrected, expanded, and built entirely new fields of knowledge on top of what they received.",
+        "For centuries, Arabic was the language of science the way English is today. Europe would later learn from these Arabic books to begin its own renaissance.",
+      ], ["Knowledge belongs to all of humanity.", "Translation is a sacred act.", "A great civilization receives, refines, and returns."]),
+      L("scientists", "The Scientists of Islam", "Names every educated person should know.", [
+        "Al-Khwarizmi gave us algebra and the algorithm. Ibn al-Haytham invented modern optics and the scientific method. Ibn Sina (Avicenna) wrote The Canon of Medicine, the medical textbook of Europe for 600 years.",
+        "Al-Biruni measured the radius of the earth with stunning accuracy. Al-Razi pioneered chemistry and clinical medicine. Ibn Khaldun founded the field of sociology.",
+        "They were not 'secular' scientists — they were believing Muslims who saw the universe as Allah's signs and study as a form of worship.",
+      ], ["Faith and science are companions, not enemies.", "Reflecting on creation is a Quranic command.", "Muslim minds shaped the modern world."]),
+      L("math-and-medicine", "Mathematics and Medicine", "Numbers, healing, and the architecture of knowledge.", [
+        "Muslims introduced the zero, the decimal system, and the numerals we use today (called 'Arabic numerals' in the West).",
+        "Hospitals (bimaristans) in Baghdad, Cairo, and Damascus offered free care, separated wards for different illnesses, and trained surgeons centuries before Europe.",
+        "Ibn al-Nafis described pulmonary circulation 300 years before Western medicine discovered it. Al-Zahrawi designed surgical instruments still used today.",
+      ], ["Healing the body is service to Allah's creation.", "Numbers are Allah's quiet language.", "Muslim medicine put dignity at the center of care."]),
+      L("architecture", "Islamic Architecture", "Stone and light shaped by tawheed.", [
+        "From the soaring domes of Istanbul to the courtyards of Cordoba, Islamic architecture is unified by certain principles: geometry, light, calligraphy, water, and the absence of images.",
+        "The mosque became the heart of every Muslim city — a place of prayer, study, charity, and gathering, often beside a school, a hospital, and a market.",
+        "The Alhambra, the Blue Mosque, the Taj Mahal, the Mosque-Cathedral of Cordoba — each is a sermon written in stone.",
+      ], ["Beauty is a way of remembering Allah.", "Architecture can elevate the soul.", "Geometry is the silent language of tawheed."]),
+      L("andalusia", "Andalusia — Islam in Europe", "Seven centuries of light in Spain.", [
+        "Muslims ruled parts of Spain from 711 to 1492 CE. Cordoba had street lighting, public libraries with hundreds of thousands of books, and running water — while much of Europe lived in mud and fear.",
+        "Jews, Christians, and Muslims lived side by side in a way the world had rarely seen. Scholars like Ibn Rushd (Averroes) shaped European philosophy.",
+        "Andalusia eventually fell to the Reconquista, and the Muslims of Spain were exiled or forced to convert — a wound the Ummah remembers.",
+      ], ["Civilization rises when faith is confident.", "Tolerance, when rooted in tawheed, transforms cities.", "Even great civilizations fall when faith weakens."]),
+      L("ottoman", "The Ottoman Empire", "Six centuries that shaped East and West.", [
+        "From a small frontier emirate in Anatolia, the Ottomans grew into one of the longest-lasting empires in history (1299–1924 CE), ruling from Vienna to Yemen and from Algeria to Iraq.",
+        "Sultan Mehmet II conquered Constantinople in 1453, fulfilling a prophecy of Prophet Muhammad ﷺ. Suleyman the Magnificent codified law, built grand mosques, and brought the Hajj routes into a single secure network.",
+        "The Ottomans were the political guardians of the Two Holy Mosques for centuries.",
+      ], ["Allah raises and lowers nations by His wisdom.", "A prophecy fulfilled is an anchor for faith.", "Service to the holy sanctuaries is a sacred trust."]),
+      L("scholars", "The Scholars of Islam", "The minds who preserved and clarified the deen.", [
         "The Imams of the four schools — Abu Hanifah, Malik, ash-Shafi'i, Ahmad — devoted their lives to understanding Qur'an and Sunnah.",
-        "The hadith scholars — Bukhari, Muslim, and their peers — traveled thousands of miles to authenticate every narration.",
-        "Their effort is why we can read an authentic hadith fourteen centuries later.",
+        "The hadith scholars — Bukhari, Muslim, and their peers — traveled thousands of miles to authenticate every narration. Bukhari rejected a hadith because the narrator had once deceived an animal.",
+        "Their effort is why we can read an authentic hadith fourteen centuries later. Every Muslim today is in their debt.",
       ], ["Knowledge requires sacrifice.", "Scholarship protects revelation.", "The Ummah is forever indebted to its scholars."]),
     ],
   },
@@ -542,18 +626,62 @@ export const JOURNEY: JourneySection[] = [
     subtitle: "Minor signs, major signs, and the Hour.",
     era: "From now until the Day",
     difficulty: "advanced",
-    description: "The Prophet ﷺ described the end of the world in remarkable detail — many of those signs are unfolding now.",
+    description: "The Prophet ﷺ described the end of the world in remarkable detail — many of those signs are unfolding around us now.",
     lessons: [
       L("minor-signs", "The Minor Signs", "Most have already appeared.", [
-        "The Prophet ﷺ said his coming was itself a sign. He also foretold: the spread of knowledge then its loss with the death of scholars, widespread immorality, the murder of the innocent, and competition in tall buildings by desert peoples.",
-        "He spoke of time passing quickly, trust disappearing from people's hearts, and a flood of fitnah that would make a person believer in the morning and disbeliever by evening.",
-        "These signs are reminders to wake up — not to fear, but to prepare.",
+        "The Prophet ﷺ said his own coming was itself a sign — the seal of prophethood. After him, the signs would continue to accumulate.",
+        "He foretold: the spread of knowledge then its loss with the death of scholars, widespread immorality, the murder of the innocent, time passing more quickly, and competition in tall buildings by desert peoples.",
+        "Trust would disappear from people's hearts, and a flood of fitnah would make a person a believer in the morning and a disbeliever by evening.",
+        "These are not predictions to frighten us — they are mercies, urging us to wake up and return to Allah.",
       ], ["The signs are a mercy, urging us to return.", "Awareness sharpens faith.", "Every age has its trials."]),
       L("major-signs", "The Major Signs", "Ten that mark the imminent Hour.", [
-        "Among them: the appearance of the Dajjal (the false messiah), the descent of Isa ﷺ who will defeat the Dajjal, the emergence of Ya'juj and Ma'juj, the rising of the sun from the west, and the great Smoke.",
-        "The final sign is a fire that will gather all people for the place of judgment.",
-        "These events are described in detail in authentic hadith collections.",
+        "The Prophet ﷺ listed ten major signs: the Dajjal, the descent of Isa ﷺ, the emergence of Ya'juj and Ma'juj, three great sinkings of the earth, a great Smoke, the sunrise from the west, the Beast of the Earth, and finally a fire that gathers people for the place of judgment.",
+        "Once these begin, they will come in rapid succession 'like beads of a broken necklace.'",
+        "Only Allah knows the exact time — but the Prophet ﷺ taught us to live every day as if the Hour might be tomorrow.",
       ], ["The end is real and certain.", "Only Allah knows the exact time.", "Preparation is daily, not eventual."], { difficulty: "advanced" }),
+      L("dajjal", "The Appearance of the Dajjal", "The greatest fitnah from the time of Adam ﷺ to the Hour.", [
+        "The Dajjal — the false messiah — will claim to be God. He will be one-eyed, with the word kafir written between his eyes, readable by every believer.",
+        "He will be given power to seemingly bring rain, produce food, and even raise the dead through illusion. He will travel the earth swiftly, entering every city except Makkah and Madinah.",
+        "The Prophet ﷺ taught us to seek refuge from his fitnah in every prayer, and to memorize the first ten verses of Surah al-Kahf as protection.",
+      ], ["The greatest deception is the one that imitates truth.", "Surah al-Kahf is a shield for the believer.", "Allah always provides protection for the sincere."], {
+        hadithRefs: [{ collection: "Muslim", reference: "809" }],
+        difficulty: "advanced",
+      }),
+      L("isa-return", "The Return of Isa ﷺ", "The prophet who never died will descend again.", [
+        "Isa ﷺ was not killed and not crucified — Allah raised him to the heavens. He will descend at the white minaret east of Damascus, his hands resting on the wings of two angels.",
+        "He will be a follower of Muhammad ﷺ, praying behind the Imam Mahdi. He will break the cross, kill the swine, abolish the jizyah, and rule with the Shari'ah of Muhammad ﷺ.",
+        "He will kill the Dajjal at the gate of Ludd. After his death, he will be buried beside the Prophet ﷺ in Madinah.",
+      ], ["Isa is a prophet of Allah, not God.", "He will confirm Muhammad ﷺ, not contradict him.", "The world will witness justice in his rule."], { difficulty: "advanced" }),
+      L("mahdi", "The Imam Mahdi", "A just leader from the family of the Prophet ﷺ.", [
+        "The Mahdi will be a descendant of the Prophet ﷺ through his daughter Fatimah (RA). He will share the Prophet's name and his father's name.",
+        "He will appear at a time of great injustice and unite the believers. The Prophet ﷺ said: 'He will fill the earth with justice and equity as it was filled with oppression and tyranny.'",
+        "He will lead the Muslims when Isa ﷺ descends — and Isa will pray behind him as a sign that the Shari'ah of Muhammad ﷺ is preserved until the end.",
+      ], ["Allah raises just leaders in the darkest hours.", "Justice is the central promise of Islam.", "The unity of the Ummah is restored before the end."], { difficulty: "advanced" }),
+      L("yajuj-majuj", "Ya'juj and Ma'juj", "The hordes held back by a barrier of iron and copper.", [
+        "Dhul-Qarnayn, a righteous traveler-king, built a great barrier between two mountains that has held back the tribes of Ya'juj and Ma'juj for millennia.",
+        "Near the end of time, they will break through. The Prophet ﷺ described them: 'They will drink the lakes dry and the sky black with their numbers.'",
+        "Isa ﷺ and the believers will seek refuge on Mount Tur. Allah will destroy Ya'juj and Ma'juj overnight with worms that strike their necks.",
+      ], ["No force is great enough to overcome Allah.", "Refuge is always with Him.", "Even the mightiest tribulation ends."], {
+        quranRefs: [{ surah: "Al-Kahf", ayah: "18:93-99" }],
+        difficulty: "advanced",
+      }),
+      L("final-trumpet", "The Final Trumpet", "When Israfil blows, the world will end.", [
+        "The angel Israfil holds the Sur — the great Trumpet — and waits for Allah's command. When he blows the first blast, every living being in the heavens and the earth will fall dead, except those Allah wills.",
+        "A pause — only Allah knows how long. Then the second blast: every soul will rise from the grave for the Day of Judgment.",
+        "Between the two blasts, the earth itself will be remade.",
+      ], ["The world has an end-date written before time.", "Allah's command is a single word.", "Every breath is a countdown — and a gift."], {
+        quranRefs: [{ surah: "Az-Zumar", ayah: "39:68" }],
+        difficulty: "advanced",
+      }),
+      L("end-of-world", "The Destruction of the World", "Mountains like wool, stars scattered.", [
+        "The Qur'an describes the end in cosmic imagery: the sun folded up, the stars falling, the mountains set in motion like clouds, the seas set on fire, the earth shaking with a final convulsion.",
+        "Every familiar thing will dissolve. The reality that seemed solid will be revealed as temporary.",
+        "Only Allah remains. The believer who lived for Him has nothing to fear in that moment.",
+      ], ["This world is a borrowed home.", "Attachment to dunya is attachment to ashes.", "Only the One who created remains."], {
+        quranRefs: [{ surah: "At-Takwir", ayah: "81:1-14" }, { surah: "Al-Qari'ah", ayah: "101:1-11" }],
+        difficulty: "advanced",
+        xp: 30,
+      }),
     ],
   },
 
@@ -564,19 +692,68 @@ export const JOURNEY: JourneySection[] = [
     subtitle: "Death, resurrection, accountability.",
     era: "After the Hour",
     difficulty: "advanced",
-    description: "Every soul will be raised, every deed weighed, and every injustice corrected before the Most Just.",
+    description: "Every soul will be raised, every deed weighed, every injustice corrected before the Most Just — and every sincere heart welcomed by mercy.",
     lessons: [
       L("death-barzakh", "Death and the Barzakh", "The bridge between this life and the next.", [
-        "At death, the angel of death takes the soul. The believer's soul rises easily; the disbeliever's is wrenched away.",
-        "In the grave, two angels question every soul: 'Who is your Lord? What is your religion? Who is this man sent to you?' The truthful are shown a window to Paradise; the wrongdoer is shown one to the Fire.",
-        "The barzakh is a real existence — waiting, not nothingness.",
+        "At death, the angel of death takes the soul. For the believer, the soul rises easily — angels of mercy meet it and carry it gently upward. For the wrongdoer, it is wrenched away in fear.",
+        "In the grave, two angels question every soul: 'Who is your Lord? What is your religion? Who is this man sent to you?' The truthful are shown a window to Paradise and the grave is widened. The wrongdoer is shown one to the Fire.",
+        "The barzakh is a real existence — a waiting room between two worlds. Du'a from the living can reach the dead.",
       ], ["Every breath is precious.", "The grave is not the end.", "Prepare answers with your daily life."]),
-      L("resurrection", "Resurrection and the Scale", "The day every secret will appear.", [
-        "Allah will resurrect every human being. People will stand barefoot, naked, and unmarked, sweating in fear under the sun.",
-        "Deeds will be weighed on the Mizan — the just scale. A single word of sincere tawheed can outweigh mountains.",
-        "Then comes the Sirat — a bridge over Jahannam that every soul must cross.",
-      ], ["Nothing is hidden from Allah.", "Sincerity is the heaviest currency.", "The mercy of Allah is greater than His wrath."], {
-        quranRefs: [{ surah: "Al-Zalzalah", ayah: "99:7-8" }],
+      L("resurrection", "The Resurrection", "Every soul returns to its body.", [
+        "When Israfil blows the trumpet the second time, every human being from Adam ﷺ to the last child will rise. The bodies will be restored from the smallest bone — the tailbone — which never decays.",
+        "People will rise barefoot, naked, and unmarked. The Prophet ﷺ said no one will look at another, so consumed will each soul be with itself.",
+        "It will be a moment of awe — the meeting we were created for.",
+      ], ["Death is not the end — it is the beginning of accountability.", "Allah's power to recreate is greater than His power to create.", "The truth we ignored becomes undeniable."], {
+        quranRefs: [{ surah: "Al-Qiyamah", ayah: "75:3-4" }],
+        difficulty: "advanced",
+      }),
+      L("gathering", "The Gathering of Humanity", "Standing under the sun, sweating, waiting.", [
+        "Humanity will be gathered on a vast plain. The sun will be drawn unbearably close. People will sweat according to their deeds — some up to their ankles, some up to their necks.",
+        "The day will be fifty thousand years long. Some — the just leader, the youth raised in worship, the one who gave charity in secret — will be shaded by Allah's Throne.",
+        "Mothers will forget their nursing children. Every soul will plead, 'Myself, myself.' Only Muhammad ﷺ will be granted the right to intercede.",
+      ], ["The Day's length is shaped by our deeds.", "The Throne's shade is sought through small, sincere acts.", "Our greatest hope is the intercession of the Prophet ﷺ."], {
+        hadithRefs: [{ collection: "Bukhari", reference: "660" }],
+        difficulty: "advanced",
+      }),
+      L("accountability", "The Accountability", "Standing alone before the Most Just.", [
+        "Every soul will be questioned: about its life and how it was spent, its youth and how it was used, its wealth and how it was earned and spent, and its knowledge and how it was acted upon.",
+        "Nothing will be hidden. The earth will testify, the limbs will speak, the skin itself will bear witness against those who denied Allah.",
+        "Yet Allah is the Most Just. Not a particle of good will be lost; not a particle of injustice will be ignored.",
+      ], ["Privacy is a worldly illusion.", "Every blessing will be questioned.", "Justice on that Day is absolute."], {
+        quranRefs: [{ surah: "Al-Zalzalah", ayah: "99:7-8" }, { surah: "Fussilat", ayah: "41:19-22" }],
+      }),
+      L("book-of-deeds", "The Book of Deeds", "Every word, every action, recorded.", [
+        "Throughout life, two angels — Kiraman Katibin — have written down every deed. On the Day of Judgment, the books are distributed.",
+        "The righteous will receive theirs in the right hand and rejoice. The wrongdoers will receive theirs from behind or in the left hand and despair.",
+        "The Prophet ﷺ said that some will see in their book deeds they don't remember — and Allah will explain: 'These are the deeds of those who were harmed by you in life.'",
+      ], ["Hidden good is never lost.", "Hidden harm is never forgotten.", "Forgive others — so the burden is not on your final book."], {
+        quranRefs: [{ surah: "Al-Haqqah", ayah: "69:19-29" }],
+      }),
+      L("scale", "The Scale (Al-Mizan)", "Where deeds are weighed in absolute justice.", [
+        "Allah will set up the great scale — the Mizan. Not a single atom of good or evil will be missed.",
+        "The Prophet ﷺ said a single word of sincere tawheed can outweigh mountains. He also said the two words 'SubhanAllahi wa bihamdihi, SubhanAllahil Adheem' are light on the tongue but heavy on the Scale.",
+        "Small, sincere acts done consistently outweigh occasional grand ones done for show.",
+      ], ["Sincerity multiplies weight.", "Consistency beats intensity.", "The smallest good for Allah is never small."], {
+        hadithRefs: [{ collection: "Bukhari", reference: "6406" }],
+      }),
+      L("sirat", "The Sirat Bridge", "A bridge over Jahannam that every soul must cross.", [
+        "After the scales, every soul must cross the Sirat — a bridge stretched over Jahannam, described as thinner than a hair and sharper than a sword.",
+        "People will cross according to their deeds: some like lightning, some like the wind, some running, some walking, some crawling, some falling.",
+        "On either side are hooks that snatch the souls who do not deserve to pass. The believers who cross will enter Paradise.",
+      ], ["Faith is the light by which we cross.", "Every good deed widens the bridge for us.", "Hope and fear walk together for the believer."]),
+      L("intercession", "The Intercession (Shafa'ah)", "The mercy of the Prophet ﷺ for his Ummah.", [
+        "On that overwhelming Day, the people will go from prophet to prophet seeking intercession. Each will excuse himself — except Muhammad ﷺ, who will fall in prostration and intercede on behalf of humanity.",
+        "He has been promised the Maqam Mahmud — the praised station. His greatest intercession is reserved for those of his Ummah who said 'La ilaha illa Allah' sincerely.",
+        "Every time a Muslim asks Allah to send the wasilah and the high station to the Prophet ﷺ after the adhan, they earn his intercession on that Day.",
+      ], ["The Prophet ﷺ never abandons his Ummah.", "Sending blessings on him is a gift to ourselves.", "His intercession is the believer's quiet hope."], {
+        hadithRefs: [{ collection: "Bukhari", reference: "614" }],
+      }),
+      L("mercy", "The Mercy That Outweighs Everything", "The Day belongs to the Most Merciful.", [
+        "It is easy to imagine the Day of Judgment as pure terror. The reality is that the Day belongs to ar-Rahman — the Most Merciful.",
+        "The Prophet ﷺ said Allah has divided mercy into one hundred parts. One part He sent down to His creation — and by it mothers love children, animals are gentle with their young, and humans show kindness. The other ninety-nine He has kept for the Day of Judgment.",
+        "For the believer who clung to Allah, even with stumbling, the Day will end in joy.",
+      ], ["Allah's mercy precedes His wrath.", "Repentance is the fastest journey home.", "Despair is not a virtue — hope is."], {
+        hadithRefs: [{ collection: "Muslim", reference: "2752" }],
       }),
     ],
   },
@@ -588,23 +765,65 @@ export const JOURNEY: JourneySection[] = [
     subtitle: "The eternal destinations.",
     era: "Eternity",
     difficulty: "advanced",
-    description: "The reward and the warning — described by Allah and His Messenger ﷺ so we may choose wisely.",
+    description: "The reward and the warning — described by Allah and His Messenger ﷺ so we may choose wisely while we still have time.",
     lessons: [
-      L("jannah", "The Gardens of Paradise", "Beyond anything imagined.", [
-        "Jannah has eight gates and many levels. The highest is al-Firdaws, beneath which flows the river of Kawthar.",
-        "The Prophet ﷺ said: 'In it is what no eye has seen, no ear has heard, and no heart has imagined.'",
-        "The greatest reward of Paradise is to see the Face of Allah — a vision granted to the people of Jannah.",
-      ], ["Paradise is real and worth every sacrifice.", "Every good deed plants a tree in Jannah.", "The greatest pleasure is the pleasure of Allah."], {
+      L("gates", "The Gates of Jannah", "Eight gates, each for a different path of worship.", [
+        "Jannah has eight gates. There is a gate for those constant in prayer, a gate for those who fought for Allah's sake, a gate for those who fasted (Bab ar-Rayyan), a gate for those who gave charity, and so on.",
+        "Some of the most sincere — like Abu Bakr (RA) — will be invited to enter from any gate they wish.",
+        "Every gate is a reminder that there is no single path of righteousness — Allah opens many doors for many hearts.",
+      ], ["There is a path for every sincere heart.", "Every act of worship has a door waiting for you.", "Consistency in one act can lead to eternal joy."], {
+        hadithRefs: [{ collection: "Bukhari", reference: "1897" }],
+      }),
+      L("levels", "The Levels of Jannah", "One hundred ranks, the highest of which is al-Firdaws.", [
+        "Jannah has one hundred levels. Between each level is a distance like that between the heavens and the earth.",
+        "The highest level is al-Firdaws al-A'la — from which the four great rivers of Paradise spring, and above which is the Throne of Allah.",
+        "The Prophet ﷺ said: 'When you ask Allah for Paradise, ask Him for al-Firdaws.'",
+      ], ["Aim for the highest — Allah loves ambition in worship.", "Every good deed lifts your rank.", "Al-Firdaws is the gift to ask for."]),
+      L("rewards", "The Rewards of Paradise", "Beyond what eyes have seen or hearts imagined.", [
+        "The Prophet ﷺ said: 'Allah said: I have prepared for My righteous servants what no eye has seen, no ear has heard, and no heart has imagined.'",
+        "Rivers of milk, honey, wine that does not intoxicate, and water of unchanging purity. Gardens whose shade extends forever. Companions of unmatched beauty. Food and drink without need or waste.",
+        "And every wish granted the moment it crosses the heart.",
+      ], ["Paradise is real and worth every sacrifice.", "Every good deed plants a tree in Jannah.", "The Creator of beauty has prepared beauty beyond imagination."], {
         quranRefs: [{ surah: "As-Sajdah", ayah: "32:17" }],
       }),
-      L("jahannam", "The Fire and the Mercy of Allah", "A warning given out of love.", [
-        "Jahannam is described with terrifying detail so that no sincere heart walks into it carelessly. Its fire is unlike any worldly fire.",
-        "Yet Allah's mercy precedes His wrath. He forgives every sin for the one who turns back, no matter how vast.",
-        "The Prophet ﷺ said Allah is more merciful to His servant than a mother to her child.",
-      ], ["Repentance is always open.", "Allah's mercy is greater than our sins.", "Fear and hope together carry the believer home."], {
-        hadithRefs: [{ collection: "Bukhari", reference: "5999" }],
+      L("seeing-allah", "Seeing the Face of Allah", "The greatest reward of Paradise.", [
+        "The Prophet ﷺ said: 'When the people of Paradise have entered Paradise, Allah will say: Do you wish for anything more? They will say: Have You not brightened our faces, entered us into Paradise, and saved us from the Fire? Then the veil will be lifted, and they will look at the face of their Lord. They will not have been given anything more beloved to them than looking at Him.'",
+        "Every other pleasure of Paradise is a means; this is the end. The eye that lowered itself for Allah in the world will see Him in eternity.",
+        "It is for this vision — not for the rivers or the gardens — that the believers truly long.",
+      ], ["The greatest reward is the Reward-Giver Himself.", "Every restraint in this life is for a reward in the next.", "Love of Allah is its own paradise."], {
+        hadithRefs: [{ collection: "Muslim", reference: "181" }],
         difficulty: "advanced",
         xp: 30,
+      }),
+      L("jahannam-description", "The Description of Jahannam", "A warning given out of love.", [
+        "Jahannam is described in the Qur'an and Sunnah with terrifying detail — not to torment us, but so no sincere heart walks into it carelessly.",
+        "Its fire is seventy times hotter than worldly fire. It has seven gates, each for a level of wrongdoing. The food is from the Zaqqum tree; the drink is boiling water.",
+        "The Prophet ﷺ said the easiest punishment in Jahannam will be a man wearing two sandals of fire that boil his brain — and he will think no one is suffering more than him.",
+      ], ["The warning is itself a mercy.", "Sin must be feared as much as wrongdoers fear punishment.", "Allah describes the Fire so we may flee toward Him."], {
+        hadithRefs: [{ collection: "Bukhari", reference: "6562" }],
+        difficulty: "advanced",
+      }),
+      L("punishments", "The Punishments of the Fire", "Justice for what was done in defiance.", [
+        "Jahannam is the consequence of choices — not arbitrary cruelty. Those who oppressed, who denied truth they knew, who consumed others' wealth, who shed blood — meet the result of what they built.",
+        "The Prophet ﷺ described specific punishments: the backbiter whose tongue is dragged, the proud whose form is like ants, the one who delayed prayer.",
+        "Every detail is a chance — while we still breathe — to course-correct.",
+      ], ["The world is the only place we can change our destination.", "Sin has weight even when we do not feel it.", "Today's repentance can change tomorrow's eternity."]),
+      L("repentance", "Repentance and the Mercy of Allah", "The door that never closes until the soul reaches the throat.", [
+        "Allah says: 'O My servants who have transgressed against themselves, do not despair of the mercy of Allah. Indeed, Allah forgives all sins.'",
+        "The Prophet ﷺ said Allah is more joyful at the repentance of a servant than a traveler who lost his camel in the desert and then found it.",
+        "Tawbah requires sincerity, leaving the sin, regret, and resolve not to return. Allah accepts the believer who comes to Him walking — by running toward him.",
+      ], ["Repentance is always open.", "Allah's mercy is greater than our sins.", "Despair is its own sin — hope is faith in action."], {
+        quranRefs: [{ surah: "Az-Zumar", ayah: "39:53" }],
+        hadithRefs: [{ collection: "Bukhari", reference: "6309" }],
+      }),
+      L("hope-and-fear", "Hope and Fear in Islam", "The two wings that carry the believer home.", [
+        "Imam Ibn al-Qayyim said: 'The heart in its journey to Allah is like a bird. Love is its head; hope and fear are its two wings.'",
+        "Too much fear paralyzes us into despair. Too much hope makes us reckless. Together, they keep us walking — humble, working, trusting.",
+        "The Prophet ﷺ taught us to live between these two so completely that the believer never becomes proud of his worship and never gives up on his Lord's mercy.",
+        "May Allah make us among those who fear Him with love, hope in Him with effort, and meet Him with peace.",
+      ], ["Hope without fear is heedlessness.", "Fear without hope is despair.", "The balanced heart flies home."], {
+        difficulty: "advanced",
+        xp: 35,
       }),
     ],
   },
@@ -635,4 +854,19 @@ export function getNextLesson(sectionId: string, lessonId: string) {
   if (!nextSection) return undefined;
   const next = nextSection.lessons[0];
   return { sectionId: nextSection.id, lessonId: next.id, title: next.title };
+}
+
+export function getPrevLesson(sectionId: string, lessonId: string) {
+  const sIdx = JOURNEY.findIndex((s) => s.id === sectionId);
+  if (sIdx < 0) return undefined;
+  const section = JOURNEY[sIdx];
+  const lIdx = section.lessons.findIndex((l) => l.id === lessonId);
+  if (lIdx > 0) {
+    const prev = section.lessons[lIdx - 1];
+    return { sectionId: section.id, lessonId: prev.id, title: prev.title };
+  }
+  const prevSection = JOURNEY[sIdx - 1];
+  if (!prevSection) return undefined;
+  const prev = prevSection.lessons[prevSection.lessons.length - 1];
+  return { sectionId: prevSection.id, lessonId: prev.id, title: prev.title };
 }
