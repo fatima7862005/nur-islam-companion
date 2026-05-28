@@ -2,8 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMemo, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, NotebookPen,
-  Sparkles, Star, Trophy, X,
+  ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, Clock, Headphones,
+  NotebookPen, Signal, Sparkles, Star, Trophy, X, Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -193,9 +193,31 @@ function LessonPage() {
           {stage === "read" && (
             <motion.section key="read" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }}
               transition={{ duration: 0.4 }}>
-              <p className="mt-6 text-xs uppercase tracking-[0.22em] text-gold">Lesson</p>
+              <p className="mt-6 text-xs uppercase tracking-[0.22em] text-gold">
+                {path?.title ?? "Lesson"} · Lesson {currentIndex + 1}
+              </p>
               <h1 className="mt-2 font-display text-4xl">{lesson.title}</h1>
               <p className="mt-2 text-muted-foreground">{lesson.description}</p>
+
+              {/* Hero meta badges */}
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                {path?.difficulty_level && (
+                  <span className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1 capitalize text-foreground/80">
+                    <Signal className="h-3.5 w-3.5 text-primary" /> {path.difficulty_level}
+                  </span>
+                )}
+                {path?.estimated_duration && (
+                  <span className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-foreground/80">
+                    <Clock className="h-3.5 w-3.5 text-primary" /> ~{Math.max(3, Math.round(path.estimated_duration / Math.max(1, orderedLessons.length)))} min
+                  </span>
+                )}
+                <span className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-foreground/80">
+                  <Zap className="h-3.5 w-3.5 text-gold" /> +{lesson.xp_reward} XP
+                </span>
+                <span className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-foreground/80">
+                  <Headphones className="h-3.5 w-3.5 text-primary" /> Audio
+                </span>
+              </div>
 
               {/* Audio narration */}
               <div className="mt-6">
@@ -231,6 +253,21 @@ function LessonPage() {
                 <div className="flex items-center gap-2">
                   <NotebookPen className="h-4 w-4 text-primary" />
                   <h3 className="font-display text-xl">Your reflection</h3>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {[
+                    "What stayed with you most?",
+                    "How can you live this today?",
+                    "What did this change in your heart?",
+                  ].map((p) => (
+                    <button
+                      key={p}
+                      onClick={() => setNoteText((t) => (t ? t : p + "\n\n"))}
+                      className="rounded-full glass px-3 py-1 text-xs text-muted-foreground hover:text-foreground hover:shadow-soft"
+                    >
+                      {p}
+                    </button>
+                  ))}
                 </div>
                 <Textarea value={noteText} onChange={(e) => setNoteText(e.target.value)}
                   placeholder="What stayed with you from this lesson?"
