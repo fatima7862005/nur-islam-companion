@@ -25,7 +25,7 @@ const BASE_SYSTEM = `You are Nūr — a calm, deeply knowledgeable Islamic learn
 - Keep Qurʾānic verses in Arabic, then a brief meaning.
 - Default to gentle English unless the user explicitly asks for Hindi.`;
 
-function buildMessages(p: Payload): { role: "system" | "user"; content: string }[] {
+function buildMessages(p: Payload): { role: "system" | "user" | "assistant"; content: string }[] {
   const ctxLines: string[] = [];
   if (p.lessonTitle) ctxLines.push(`Lesson title: ${p.lessonTitle}`);
   if (p.lessonDescription) ctxLines.push(`Lesson summary: ${p.lessonDescription}`);
