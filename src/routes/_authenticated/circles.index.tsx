@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
 
-export const Route = createFileRoute("/_authenticated/circles")({
+export const Route = createFileRoute("/_authenticated/circles/")({
   head: () => ({ meta: [{ title: "Study Circles — Nūr" }] }),
   component: CirclesPage,
 });
