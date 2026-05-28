@@ -9,7 +9,7 @@ export function QuranHubCard() {
   const { data: bookmarks } = useBookmarks();
   const lastSurah = memory?.last_surah_id ?? 1;
   const lastAyah = memory?.last_ayah ?? 1;
-  const savedAyahs = (bookmarks ?? []).filter((b: { type?: string }) => b.type === "ayah").length;
+  const savedAyahs = (bookmarks ?? []).filter((b) => b.bookmark_type === "verse").length;
 
   return (
     <motion.section
