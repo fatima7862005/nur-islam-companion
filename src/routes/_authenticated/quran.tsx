@@ -44,7 +44,57 @@ function QuranPage() {
   const { data: bookmarks } = useBookmarks();
   const toggleBookmark = useToggleBookmark();
   const audio = useAudio();
-  const { lang, setLang } = useLanguage();
+  const { lang } = useLanguage();
+
+  const surahTrackId = (n: number) => `quran:surah:${n}`;
+  const verseTrackId = (slug: string, ayah: number) => `quran:verse:${slug}:${ayah}`;
+
+  function playSurah(s: QuranSurah) {
+    const id = surahTrackId(s.number);
+    if (audio.track?.id === id) { audio.toggle(); return; }
+    audio.play({
+      id,
+      title: s.name,
+      subtitle: `Surah ${s.number} · ${pickSurahMeaning(s, lang)}`,
+      arabic: s.arabic,
+      src: surahAudioUrl(s.number),
+      type: "quran",
+      href: "/quran",
+    });
+  }
+
+  function playAllVerses(s: QuranSurah) {
+    const queue: AudioTrack[] = s.verses
+      .filter((v) => typeof v.globalNumber === "number")
+      .map((v) => ({
+        id: verseTrackId(s.slug, v.ayah),
+        title: `${s.name} ${s.number}:${v.ayah}`,
+        subtitle: pickTranslation(v, lang),
+        arabic: v.arabic,
+        src: verseAudioUrl(v.globalNumber!),
+        type: "quran" as const,
+        href: "/quran",
+        translation: pickTranslation(v, lang),
+      }));
+    if (queue.length === 0) { playSurah(s); return; }
+    audio.play(queue, 0);
+  }
+
+  function playVerse(s: QuranSurah, v: QuranVerse) {
+    if (!v.globalNumber) { playSurah(s); return; }
+    const id = verseTrackId(s.slug, v.ayah);
+    if (audio.track?.id === id) { audio.toggle(); return; }
+    audio.play({
+      id,
+      title: `${s.name} ${s.number}:${v.ayah}`,
+      subtitle: pickTranslation(v, lang),
+      arabic: v.arabic,
+      src: verseAudioUrl(v.globalNumber),
+      type: "quran",
+      href: "/quran",
+      translation: pickTranslation(v, lang),
+    });
+  }
 
   const [query, setQuery] = useState("");
   const [activeSlug, setActiveSlug] = useState<string>(SURAHS[0].slug);
