@@ -1,0 +1,239 @@
+import {
+  createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
+  type ReactNode,
+} from "react";
+
+export type AudioContentType = "quran" | "dua" | "dhikr" | "explanation";
+
+export interface AudioTrack {
+  id: string;
+  title: string;
+  subtitle?: string;
+  arabic?: string;
+  src: string;
+  type: AudioContentType;
+  /** Optional deep link to the source page. */
+  href?: string;
+  /** Optional companion translation text shown in player. */
+  translation?: string;
+}
+
+interface AudioState {
+  track: AudioTrack | null;
+  queue: AudioTrack[];
+  index: number;
+  playing: boolean;
+  loading: boolean;
+  progress: number; // 0..1
+  duration: number; // seconds
+  current: number; // seconds
+  rate: number;
+  loop: boolean;
+  error: string | null;
+}
+
+interface AudioApi extends AudioState {
+  play: (track: AudioTrack | AudioTrack[], startIndex?: number) => void;
+  pause: () => void;
+  toggle: () => void;
+  seekTo: (seconds: number) => void;
+  setRate: (rate: number) => void;
+  setLoop: (loop: boolean) => void;
+  next: () => void;
+  prev: () => void;
+  stop: () => void;
+}
+
+const AudioContext = createContext<AudioApi | null>(null);
+
+const RATES = [0.75, 1, 1.25, 1.5];
+export const PLAYBACK_RATES = RATES;
+
+export function AudioPlayerProvider({ children }: { children: ReactNode }) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [state, setState] = useState<AudioState>({
+    track: null,
+    queue: [],
+    index: 0,
+    playing: false,
+    loading: false,
+    progress: 0,
+    duration: 0,
+    current: 0,
+    rate: 1,
+    loop: false,
+    error: null,
+  });
+
+  // Lazily create the audio element on client.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const el = new Audio();
+    el.preload = "metadata";
+    audioRef.current = el;
+
+    const onTime = () => {
+      const d = el.duration || 0;
+      const c = el.currentTime || 0;
+      setState((s) => ({ ...s, current: c, duration: d, progress: d ? c / d : 0 }));
+    };
+    const onPlay = () => setState((s) => ({ ...s, playing: true, loading: false }));
+    const onPause = () => setState((s) => ({ ...s, playing: false }));
+    const onWait = () => setState((s) => ({ ...s, loading: true }));
+    const onCanPlay = () => setState((s) => ({ ...s, loading: false }));
+    const onError = () =>
+      setState((s) => ({ ...s, loading: false, playing: false, error: "Audio could not be played." }));
+    const onEnded = () => {
+      // Advance queue or stop
+      setState((prev) => {
+        if (prev.loop && prev.track) {
+          el.currentTime = 0;
+          void el.play().catch(() => {});
+          return prev;
+        }
+        const next = prev.index + 1;
+        if (next < prev.queue.length) {
+          const t = prev.queue[next];
+          el.src = t.src;
+          el.playbackRate = prev.rate;
+          void el.play().catch(() => {});
+          return { ...prev, track: t, index: next, current: 0, progress: 0 };
+        }
+        el.pause();
+        return { ...prev, playing: false, progress: 1 };
+      });
+    };
+
+    el.addEventListener("timeupdate", onTime);
+    el.addEventListener("durationchange", onTime);
+    el.addEventListener("play", onPlay);
+    el.addEventListener("pause", onPause);
+    el.addEventListener("waiting", onWait);
+    el.addEventListener("canplay", onCanPlay);
+    el.addEventListener("error", onError);
+    el.addEventListener("ended", onEnded);
+
+    return () => {
+      el.pause();
+      el.removeEventListener("timeupdate", onTime);
+      el.removeEventListener("durationchange", onTime);
+      el.removeEventListener("play", onPlay);
+      el.removeEventListener("pause", onPause);
+      el.removeEventListener("waiting", onWait);
+      el.removeEventListener("canplay", onCanPlay);
+      el.removeEventListener("error", onError);
+      el.removeEventListener("ended", onEnded);
+      audioRef.current = null;
+    };
+  }, []);
+
+  const play = useCallback((arg: AudioTrack | AudioTrack[], startIndex = 0) => {
+    const el = audioRef.current;
+    if (!el) return;
+    const queue = Array.isArray(arg) ? arg : [arg];
+    const idx = Math.max(0, Math.min(startIndex, queue.length - 1));
+    const t = queue[idx];
+    if (!t) return;
+    setState((s) => ({
+      ...s,
+      track: t,
+      queue,
+      index: idx,
+      loading: true,
+      error: null,
+      progress: 0,
+      current: 0,
+    }));
+    el.src = t.src;
+    el.playbackRate = state.rate;
+    void el.play().catch(() => {
+      setState((s) => ({ ...s, loading: false, playing: false, error: "Tap play to start audio." }));
+    });
+  }, [state.rate]);
+
+  const pause = useCallback(() => audioRef.current?.pause(), []);
+  const toggle = useCallback(() => {
+    const el = audioRef.current;
+    if (!el || !state.track) return;
+    if (el.paused) void el.play().catch(() => {});
+    else el.pause();
+  }, [state.track]);
+
+  const seekTo = useCallback((seconds: number) => {
+    const el = audioRef.current;
+    if (!el) return;
+    el.currentTime = Math.max(0, Math.min(seconds, el.duration || 0));
+  }, []);
+
+  const setRate = useCallback((rate: number) => {
+    const el = audioRef.current;
+    if (el) el.playbackRate = rate;
+    setState((s) => ({ ...s, rate }));
+  }, []);
+
+  const setLoop = useCallback((loop: boolean) => setState((s) => ({ ...s, loop })), []);
+
+  const next = useCallback(() => {
+    setState((prev) => {
+      const el = audioRef.current;
+      const ni = prev.index + 1;
+      if (!el || ni >= prev.queue.length) return prev;
+      const t = prev.queue[ni];
+      el.src = t.src;
+      el.playbackRate = prev.rate;
+      void el.play().catch(() => {});
+      return { ...prev, track: t, index: ni, current: 0, progress: 0 };
+    });
+  }, []);
+
+  const prev = useCallback(() => {
+    setState((p) => {
+      const el = audioRef.current;
+      if (!el) return p;
+      // If >3s, restart current
+      if ((el.currentTime || 0) > 3) {
+        el.currentTime = 0;
+        return p;
+      }
+      const pi = p.index - 1;
+      if (pi < 0) {
+        el.currentTime = 0;
+        return p;
+      }
+      const t = p.queue[pi];
+      el.src = t.src;
+      el.playbackRate = p.rate;
+      void el.play().catch(() => {});
+      return { ...p, track: t, index: pi, current: 0, progress: 0 };
+    });
+  }, []);
+
+  const stop = useCallback(() => {
+    const el = audioRef.current;
+    if (el) { el.pause(); el.removeAttribute("src"); el.load(); }
+    setState({
+      track: null, queue: [], index: 0, playing: false, loading: false,
+      progress: 0, duration: 0, current: 0, rate: 1, loop: false, error: null,
+    });
+  }, []);
+
+  const value = useMemo<AudioApi>(
+    () => ({ ...state, play, pause, toggle, seekTo, setRate, setLoop, next, prev, stop }),
+    [state, play, pause, toggle, seekTo, setRate, setLoop, next, prev, stop],
+  );
+
+  return <AudioContext.Provider value={value}>{children}</AudioContext.Provider>;
+}
+
+export function useAudio() {
+  const ctx = useContext(AudioContext);
+  if (!ctx) throw new Error("useAudio must be used within AudioPlayerProvider");
+  return ctx;
+}
+
+export function formatTime(s: number) {
+  if (!Number.isFinite(s) || s <= 0) return "0:00";
+  const m = Math.floor(s / 60);
+  const r = Math.floor(s % 60);
+  return `${m}:${r.toString().padStart(2, "0")}`;
+}

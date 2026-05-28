@@ -14,6 +14,9 @@ import {
 } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { levelForXp } from "@/lib/gamification/levels";
+import { AudioPlayerProvider } from "@/lib/audio/player";
+import { LanguageProvider } from "@/lib/i18n/language";
+import { MiniPlayer } from "@/components/audio/MiniPlayer";
 
 export const Route = createFileRoute("/_authenticated")({
   component: AuthenticatedLayout,
@@ -186,6 +189,8 @@ function AuthenticatedLayout() {
   );
 
   return (
+    <LanguageProvider>
+    <AudioPlayerProvider>
     <div className="min-h-screen bg-background">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-card/40 backdrop-blur-xl lg:flex">
@@ -247,6 +252,9 @@ function AuthenticatedLayout() {
           </li>
         </ul>
       </nav>
+      <MiniPlayer />
     </div>
+    </AudioPlayerProvider>
+    </LanguageProvider>
   );
 }
