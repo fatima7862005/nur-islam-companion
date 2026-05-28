@@ -123,7 +123,15 @@ function ListenPage() {
                 {r}×
               </button>
             ))}
-          </div>
+        </div>
+
+        {/* listening modes */}
+        <div className="pb-12">
+          <p className="mb-2 text-center text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+            Listening mode
+          </p>
+          <ListeningModes />
+        </div>
         </div>
       </div>
     </div>
