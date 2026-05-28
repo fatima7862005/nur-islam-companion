@@ -13,6 +13,10 @@ import {
 } from "@/lib/services/api";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
+import { PremiumDashboardWidgets } from "@/components/premium/PremiumDashboardWidgets";
+import { AiUsageMeter } from "@/components/premium/AiUsageMeter";
+import { PremiumBadge } from "@/components/premium/PremiumBadge";
+import { useCurrentPlan } from "@/lib/services/premium";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SalahStatus } from "@/lib/types/database";
 import { AiRecommendations } from "@/components/dashboard/AiRecommendations";
@@ -201,12 +205,15 @@ function Dashboard() {
             </div>
             <div>
               <p className="text-xs uppercase tracking-[0.22em] text-gold">{greeting}</p>
-              <h1 className="font-display text-3xl sm:text-4xl">
+              <h1 className="flex items-center gap-2 font-display text-3xl sm:text-4xl">
                 {profile?.full_name ?? "Friend"}
+                <PlanBadge />
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">{motivation}</p>
             </div>
           </div>
+
+
 
           <div className="flex items-center gap-3">
             <Pill icon={Flame} label={`${profile?.streak_count ?? 0} day streak`} accent="gold" />
@@ -459,7 +466,20 @@ function Dashboard() {
             ))}
           </div>
         </motion.section>
+
+        {/* Premium — AI usage + personalized widgets */}
+        <motion.section {...fade} className="mt-10 space-y-6">
+          <div className="grid gap-4 lg:grid-cols-3">
+            <div className="lg:col-span-1">
+              <AiUsageMeter />
+            </div>
+            <div className="lg:col-span-2">
+              <PremiumDashboardWidgets />
+            </div>
+          </div>
+        </motion.section>
       </div>
+
 
       <LevelUpModal
         open={levelUpOpen}
@@ -475,9 +495,16 @@ function Dashboard() {
 type DailyHabitJson = Parameters<ReturnType<typeof useUpsertHabit>["mutate"]>[0]["salah_completed"];
 
 // ---------- Sub-components ----------
+function PlanBadge() {
+  const { plan } = useCurrentPlan();
+  if (plan === "free") return null;
+  return <PremiumBadge plan={plan} />;
+}
+
 function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="flex items-end justify-between">
+
       <div>
         <h2 className="font-display text-2xl">{title}</h2>
         {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}

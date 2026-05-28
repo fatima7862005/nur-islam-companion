@@ -12,6 +12,12 @@ import {
 } from "@/lib/services/ai-chat";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { AiUsageMeter } from "@/components/premium/AiUsageMeter";
+import {
+  AI_FREE_DAILY_LIMIT,
+  useAiUsageToday,
+  useIsPremium,
+} from "@/lib/services/premium";
 
 export const Route = createFileRoute("/_authenticated/ai-teacher")({
   head: () => ({
@@ -82,10 +88,21 @@ function AiTeacherHome() {
     return <Outlet />;
   }
 
+  const isPremium = useIsPremium();
+  const { data: aiUsedToday = 0 } = useAiUsageToday();
+  const aiExhausted = !isPremium && aiUsedToday >= AI_FREE_DAILY_LIMIT;
+
   async function startConversation(seedText: string) {
     if (!user) return;
     const trimmed = seedText.trim();
     if (!trimmed) return;
+    if (aiExhausted) {
+      toast("You've reached today's free questions.", {
+        description: "Upgrade to Premium for unlimited AI Teacher.",
+        action: { label: "Upgrade", onClick: () => navigate({ to: "/premium" }) },
+      });
+      return;
+    }
     setSubmitting(true);
     try {
       const title = trimmed.length > 60 ? trimmed.slice(0, 60) + "…" : trimmed;
@@ -187,7 +204,13 @@ function AiTeacherHome() {
             <Shield className="h-3 w-3" />
             Educational guidance — for rulings, please consult a qualified scholar.
           </p>
+
+          <div className="mt-5">
+            <AiUsageMeter />
+          </div>
         </motion.div>
+
+
 
         {/* Suggested prompts */}
         <motion.section
