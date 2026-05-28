@@ -13,6 +13,8 @@ import {
   useLesson, useLessons, useLearningPath, useCompleteLesson,
   useToggleBookmark, useBookmarks, useNotes, useCreateNote,
 } from "@/lib/services/api";
+import { useContinueLearning } from "@/hooks/useContinueLearning";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/_authenticated/learn/$pathId/$lessonId")({
   head: () => ({ meta: [{ title: "Lesson — Nūr" }] }),
@@ -33,6 +35,18 @@ function LessonPage() {
   const { data: bookmarks } = useBookmarks();
   const { data: notes } = useNotes(lessonId);
   const createNote = useCreateNote();
+  const { set: setContinue } = useContinueLearning();
+
+  useEffect(() => {
+    if (lesson && path) {
+      setContinue({
+        pathId,
+        lessonId,
+        pathTitle: path.title,
+        lessonTitle: lesson.title,
+      });
+    }
+  }, [lesson, path, pathId, lessonId, setContinue]);
 
   const [stage, setStage] = useState<"read" | "quiz" | "done">("read");
   const [quizIdx, setQuizIdx] = useState(0);

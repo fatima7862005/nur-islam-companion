@@ -1,11 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
 import { Search, BookOpen, Clock, Star, TrendingUp, Sparkles, Filter, ArrowRight, Bookmark } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { useLearningPaths, useLessonProgress, useBookmarks } from "@/lib/services/api";
+import { useContinueLearning } from "@/hooks/useContinueLearning";
+import { seedLearnIfEmpty } from "@/lib/learn.functions";
 import type { LearningPath } from "@/lib/types/database";
 
 export const Route = createFileRoute("/_authenticated/learn")({
@@ -25,12 +29,27 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 function LearnPage() {
-  const { data: paths, isLoading } = useLearningPaths();
+  const { data: paths, isLoading, refetch } = useLearningPaths();
   const { data: progress } = useLessonProgress();
   const { data: bookmarks } = useBookmarks();
+  const { pointer } = useContinueLearning();
+  const seed = useServerFn(seedLearnIfEmpty);
+  const qc = useQueryClient();
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<TabId>("all");
   const [category, setCategory] = useState<string>("all");
+
+  // One-shot seed when DB has no paths yet
+  useEffect(() => {
+    if (!isLoading && (paths?.length ?? 0) === 0) {
+      seed().then((r) => {
+        if (r?.seeded) {
+          qc.invalidateQueries({ queryKey: ["learning_paths"] });
+          refetch();
+        }
+      }).catch(() => undefined);
+    }
+  }, [isLoading, paths, seed, qc, refetch]);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -96,7 +115,9 @@ function LearnPage() {
     return list;
   }, [paths, query, tab, category, savedPathIds, startedPathIds]);
 
-  const continueLearning = paths?.[0];
+  const continueLearning = pointer
+    ? paths?.find((p) => p.id === pointer.pathId)
+    : paths?.[0];
 
   return (
     <div className="relative min-h-screen">
@@ -165,27 +186,47 @@ function LearnPage() {
             className="mt-8"
           >
             <h2 className="font-display text-2xl">Continue where you left off</h2>
-            <Link
-              to="/learn/$pathId"
-              params={{ pathId: continueLearning.id }}
-              className="mt-4 glass group relative block overflow-hidden rounded-3xl p-6 transition-shadow hover:shadow-soft sm:p-8"
-            >
-              <div className="absolute inset-0 bg-gradient-primary opacity-[0.08]" />
-              <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
-                <div className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-gradient-primary shadow-glow">
-                  <BookOpen className="h-10 w-10 text-primary-foreground" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs uppercase tracking-wider text-primary">{continueLearning.category}</p>
-                  <p className="mt-1 font-display text-2xl">{continueLearning.title}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{continueLearning.description}</p>
-                  <div className="mt-3">
-                    <Progress value={Math.min(100, completedLessonIds.size * 10)} className="h-1.5" />
+            {pointer && pointer.pathId === continueLearning.id ? (
+              <Link
+                to="/learn/$pathId/$lessonId"
+                params={{ pathId: pointer.pathId, lessonId: pointer.lessonId }}
+                className="mt-4 glass group relative block overflow-hidden rounded-3xl p-6 transition-shadow hover:shadow-soft sm:p-8"
+              >
+                <div className="absolute inset-0 bg-gradient-primary opacity-[0.08]" />
+                <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
+                  <div className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-gradient-primary shadow-glow">
+                    <BookOpen className="h-10 w-10 text-primary-foreground" />
                   </div>
+                  <div className="flex-1">
+                    <p className="text-xs uppercase tracking-wider text-primary">{continueLearning.title}</p>
+                    <p className="mt-1 font-display text-2xl">{pointer.lessonTitle ?? "Resume lesson"}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Pick up right where you left off.</p>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
                 </div>
-                <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
-              </div>
-            </Link>
+              </Link>
+            ) : (
+              <Link
+                to="/learn/$pathId"
+                params={{ pathId: continueLearning.id }}
+                className="mt-4 glass group relative block overflow-hidden rounded-3xl p-6 transition-shadow hover:shadow-soft sm:p-8"
+              >
+                <div className="absolute inset-0 bg-gradient-primary opacity-[0.08]" />
+                <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
+                  <div className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-gradient-primary shadow-glow">
+                    <BookOpen className="h-10 w-10 text-primary-foreground" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="mt-1 font-display text-2xl">{continueLearning.title}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{continueLearning.description}</p>
+                    <div className="mt-3">
+                      <Progress value={Math.min(100, completedLessonIds.size * 10)} className="h-1.5" />
+                    </div>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
+                </div>
+              </Link>
+            )}
           </motion.section>
         )}
 
