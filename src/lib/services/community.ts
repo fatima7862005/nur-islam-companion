@@ -181,16 +181,57 @@ export function useToggleMembership() {
     mutationFn: async (circleId: string) => {
       const { data: existing } = await (supabase.from as any)("circle_members")
         .select("id").eq("circle_id", circleId).eq("user_id", user!.id).maybeSingle();
+      const { data: c } = await (supabase.from as any)("study_circles")
+        .select("member_count").eq("id", circleId).maybeSingle();
+      const current = c?.member_count ?? 0;
       if (existing) {
         await (supabase.from as any)("circle_members").delete().eq("id", existing.id);
+        await (supabase.from as any)("study_circles")
+          .update({ member_count: Math.max(0, current - 1) }).eq("id", circleId);
         return { joined: false };
       }
       await (supabase.from as any)("circle_members").insert({ circle_id: circleId, user_id: user!.id });
+      await (supabase.from as any)("study_circles")
+        .update({ member_count: current + 1 }).eq("id", circleId);
       return { joined: true };
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["my_memberships"] });
       qc.invalidateQueries({ queryKey: ["circles"] });
+      qc.invalidateQueries({ queryKey: ["circle"] });
+    },
+  });
+}
+
+export function useDeleteCircle() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (circleId: string) => {
+      await (supabase.from as any)("circle_members").delete().eq("circle_id", circleId);
+      const { error } = await (supabase.from as any)("study_circles").delete().eq("id", circleId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["circles"] });
+      qc.invalidateQueries({ queryKey: ["my_memberships"] });
+    },
+  });
+}
+
+export function useDeletePost() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (postId: string) => {
+      await (supabase.from as any)("post_comments").delete().eq("post_id", postId);
+      await (supabase.from as any)("post_reactions").delete().eq("post_id", postId);
+      await (supabase.from as any)("post_saves").delete().eq("post_id", postId);
+      const { error } = await (supabase.from as any)("community_posts").delete().eq("id", postId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["feed"] });
+      qc.invalidateQueries({ queryKey: ["saved_posts"] });
+      qc.invalidateQueries({ queryKey: ["my_activity"] });
     },
   });
 }
