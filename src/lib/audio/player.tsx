@@ -46,8 +46,9 @@ interface AudioApi extends AudioState {
 
 const AudioContext = createContext<AudioApi | null>(null);
 
-const RATES = [0.75, 1, 1.25, 1.5];
+const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
 export const PLAYBACK_RATES = RATES;
+
 
 const RECENT_KEY = "nur:recent-audio";
 const RECENT_MAX = 12;
