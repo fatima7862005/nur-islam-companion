@@ -124,10 +124,8 @@ function LearnPage() {
         break;
     }
     return list;
-  }, [paths, query, tab, category, savedPathIds, startedPathIds]);
+  }, [paths, query, tab, category, savedPathIds, startedPathIds, recommended]);
 
-  const _filteredDeps = [recommended];
-  void _filteredDeps;
 
   const continueLearning = pointer
     ? paths?.find((p) => p.id === pointer.pathId)
