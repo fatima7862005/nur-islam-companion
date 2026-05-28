@@ -164,23 +164,28 @@ function AuthenticatedLayout() {
         </nav>
       </ScrollArea>
       <div className="border-t border-border p-4">
-        <Link to="/profile" className="mb-3 block rounded-2xl bg-accent/40 p-3 transition-colors hover:bg-accent/60">
+        <div className="mb-3 rounded-2xl bg-accent/40 p-3">
           <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-primary text-sm font-semibold text-primary-foreground shadow-glow">
-              {(profile?.full_name ?? "F")[0]?.toUpperCase()}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-foreground">{profile?.full_name ?? "Friend"}</p>
-              <p className="truncate text-[11px] text-muted-foreground">
-                Lv {lvl.level} · {xp} XP · {profile?.streak_count ?? 0}🔥
-              </p>
-            </div>
+            <Link
+              to="/profile"
+              className="flex min-w-0 flex-1 items-center gap-3 rounded-xl transition-colors hover:opacity-90"
+            >
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-primary text-sm font-semibold text-primary-foreground shadow-glow">
+                {(profile?.full_name ?? "F")[0]?.toUpperCase()}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-foreground">{profile?.full_name ?? "Friend"}</p>
+                <p className="truncate text-[11px] text-muted-foreground">
+                  Lv {lvl.level} · {xp} XP · {profile?.streak_count ?? 0}🔥
+                </p>
+              </div>
+            </Link>
             <NotificationBell />
           </div>
           <div className="mt-3">
             <Progress value={xpPct} className="h-1" />
           </div>
-        </Link>
+        </div>
         <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => signOut()}>
           <LogOut className="h-4 w-4" /> Sign out
         </Button>
