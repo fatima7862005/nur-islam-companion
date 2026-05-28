@@ -7,9 +7,12 @@ import { Search, BookOpen, Clock, Star, TrendingUp, Sparkles, Filter, ArrowRight
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
-import { useLearningPaths, useLessonProgress, useBookmarks } from "@/lib/services/api";
+import { useLearningPaths, useLessonProgress, useBookmarks, useProfile } from "@/lib/services/api";
 import { useContinueLearning } from "@/hooks/useContinueLearning";
+import { useRecommendedPaths } from "@/hooks/useRecommendedPaths";
 import { seedLearnIfEmpty } from "@/lib/learn.functions";
+import { LearningStatsCard } from "@/components/learn/LearningStats";
+import { BadgeRail } from "@/components/learn/BadgeRail";
 import type { LearningPath } from "@/lib/types/database";
 
 export const Route = createFileRoute("/_authenticated/learn")({
