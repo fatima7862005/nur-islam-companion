@@ -132,6 +132,14 @@ export function PostCard({ post, saved }: Props) {
                 >
                   Copy text
                 </button>
+                {canDelete && (
+                  <button
+                    onClick={() => { setMenuOpen(false); setConfirmDelete(true); }}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Delete post
+                  </button>
+                )}
               </div>
             )}
           </div>
