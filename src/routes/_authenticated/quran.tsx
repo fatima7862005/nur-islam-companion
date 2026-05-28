@@ -42,6 +42,8 @@ function QuranPage() {
   const createConv = useCreateConversation();
   const { data: bookmarks } = useBookmarks();
   const toggleBookmark = useToggleBookmark();
+  const audio = useAudio();
+  const { lang, setLang } = useLanguage();
 
   const [query, setQuery] = useState("");
   const [activeSlug, setActiveSlug] = useState<string>(SURAHS[0].slug);
