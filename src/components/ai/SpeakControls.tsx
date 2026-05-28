@@ -14,11 +14,12 @@ interface Props {
   onReplay: (id: string, text: string) => void;
   lang?: SpeakLang;
   detectedLangLabel?: string;
+  progress?: number; // 0..1
 }
 
 export function SpeakControls({
   id, text, speakingId, paused, rate, setRate,
-  onSpeak, onStop, onReplay, detectedLangLabel,
+  onSpeak, onStop, onReplay, detectedLangLabel, progress = 0,
 }: Props) {
   const isThis = speakingId === id;
   const isPlaying = isThis && !paused;
@@ -26,19 +27,20 @@ export function SpeakControls({
   const [showRate, setShowRate] = useState(false);
 
   return (
-    <div className="relative inline-flex items-center gap-0.5">
+    <div className="relative inline-flex flex-wrap items-center gap-1">
       <button
         type="button"
         onClick={() => onSpeak(id, text)}
         title={isPlaying ? "Pause" : isPaused ? "Resume" : "Listen"}
-        className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs transition ${
+        className={`group inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition ${
           isThis
             ? "bg-primary/15 text-primary"
             : "text-muted-foreground hover:bg-accent hover:text-foreground"
         }`}
       >
         {isPlaying ? <Pause className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
-        {isPlaying ? "Playing" : isPaused ? "Paused" : "Listen"}
+        <span>{isPlaying ? "Playing" : isPaused ? "Paused" : "Listen"}</span>
+        {isPlaying && <Waveform />}
         {detectedLangLabel && !isThis && (
           <span className="text-[10px] text-muted-foreground/70">· {detectedLangLabel}</span>
         )}
@@ -88,6 +90,27 @@ export function SpeakControls({
           ))}
         </div>
       )}
+
+      {isThis && (
+        <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-muted/60">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-primary/60 to-primary transition-[width] duration-150 ease-out"
+            style={{ width: `${Math.max(2, Math.round(progress * 100))}%` }}
+          />
+        </div>
+      )}
     </div>
+  );
+}
+
+function Waveform() {
+  return (
+    <span className="inline-flex items-end gap-[2px]" aria-hidden>
+      <span className="h-2 w-[2px] origin-bottom animate-[wave_900ms_ease-in-out_infinite] rounded-full bg-current [animation-delay:-200ms]" />
+      <span className="h-3 w-[2px] origin-bottom animate-[wave_900ms_ease-in-out_infinite] rounded-full bg-current [animation-delay:-100ms]" />
+      <span className="h-2.5 w-[2px] origin-bottom animate-[wave_900ms_ease-in-out_infinite] rounded-full bg-current" />
+      <span className="h-3.5 w-[2px] origin-bottom animate-[wave_900ms_ease-in-out_infinite] rounded-full bg-current [animation-delay:-300ms]" />
+      <span className="h-2 w-[2px] origin-bottom animate-[wave_900ms_ease-in-out_infinite] rounded-full bg-current [animation-delay:-150ms]" />
+    </span>
   );
 }

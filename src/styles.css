@@ -157,6 +157,11 @@
   100% { background-position: 200% 0; }
 }
 
+@keyframes wave {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(1); }
+}
+
 @layer base {
   * { border-color: var(--color-border); }
 

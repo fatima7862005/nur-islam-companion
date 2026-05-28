@@ -19,15 +19,25 @@ export function detectLang(text: string): Exclude<SpeakLang, "auto"> {
   return "en-US";
 }
 
-/** Pick the best installed voice for the requested BCP-47 tag. */
+/** Pick the highest-quality installed voice for the requested BCP-47 tag. */
 function pickVoice(lang: string): SpeechSynthesisVoice | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
   const voices = window.speechSynthesis.getVoices();
   if (voices.length === 0) return null;
-  const exact = voices.find((v) => v.lang === lang);
-  if (exact) return exact;
   const prefix = lang.split("-")[0];
-  return voices.find((v) => v.lang.startsWith(prefix)) ?? null;
+  const candidates = voices.filter((v) => v.lang === lang || v.lang.startsWith(prefix));
+  if (candidates.length === 0) return null;
+  // Prefer natural / neural / premium / online voices when available.
+  const score = (v: SpeechSynthesisVoice) => {
+    const n = `${v.name} ${v.voiceURI}`.toLowerCase();
+    let s = 0;
+    if (/natural|neural|premium|enhanced|wavenet|studio|online/.test(n)) s += 10;
+    if (/google|microsoft|apple/.test(n)) s += 4;
+    if (v.lang === lang) s += 3;
+    if (!v.localService) s += 1; // cloud voices usually richer
+    return s;
+  };
+  return [...candidates].sort((a, b) => score(b) - score(a))[0] ?? null;
 }
 
 interface UseSpeakOptions {
@@ -46,12 +56,13 @@ export function useSpeak({ defaultLang = "auto", defaultRate = 1 }: UseSpeakOpti
   const [paused, setPaused] = useState(false);
   const [rate, setRate] = useState(defaultRate);
   const [lang, setLang] = useState<SpeakLang>(defaultLang);
+  const [progress, setProgress] = useState(0); // 0..1 of current utterance
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const totalCharsRef = useRef(1);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     setSupported("speechSynthesis" in window);
-    // Trigger voice list load (some browsers need this)
     const handler = () => { /* voices ready */ };
     window.speechSynthesis?.addEventListener?.("voiceschanged", handler);
     return () => {
@@ -66,12 +77,12 @@ export function useSpeak({ defaultLang = "auto", defaultRate = 1 }: UseSpeakOpti
     utteranceRef.current = null;
     setSpeakingId(null);
     setPaused(false);
+    setProgress(0);
   }, []);
 
   const speak = useCallback((id: string, text: string, overrideLang?: SpeakLang) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     if (!text.trim()) return;
-    // If same id is currently speaking → toggle pause/resume
     if (speakingId === id) {
       if (paused) {
         window.speechSynthesis.resume();
@@ -82,7 +93,6 @@ export function useSpeak({ defaultLang = "auto", defaultRate = 1 }: UseSpeakOpti
       }
       return;
     }
-    // Otherwise cancel and start fresh
     try { window.speechSynthesis.cancel(); } catch { /* noop */ }
 
     const resolved = overrideLang ?? lang;
@@ -91,13 +101,25 @@ export function useSpeak({ defaultLang = "auto", defaultRate = 1 }: UseSpeakOpti
     const u = new SpeechSynthesisUtterance(text);
     u.lang = finalLang;
     u.rate = Math.max(0.5, Math.min(2, rate));
+    u.pitch = 1;
+    u.volume = 1;
     const voice = pickVoice(finalLang);
     if (voice) u.voice = voice;
+
+    totalCharsRef.current = Math.max(1, text.length);
+    setProgress(0);
+
+    u.onboundary = (e: SpeechSynthesisEvent) => {
+      if (utteranceRef.current !== u) return;
+      const p = Math.min(1, e.charIndex / totalCharsRef.current);
+      setProgress(p);
+    };
     u.onend = () => {
       if (utteranceRef.current === u) {
         utteranceRef.current = null;
         setSpeakingId(null);
         setPaused(false);
+        setProgress(1);
       }
     };
     u.onerror = () => {
@@ -105,6 +127,7 @@ export function useSpeak({ defaultLang = "auto", defaultRate = 1 }: UseSpeakOpti
         utteranceRef.current = null;
         setSpeakingId(null);
         setPaused(false);
+        setProgress(0);
       }
     };
     utteranceRef.current = u;
@@ -115,7 +138,6 @@ export function useSpeak({ defaultLang = "auto", defaultRate = 1 }: UseSpeakOpti
 
   const replay = useCallback((id: string, text: string, overrideLang?: SpeakLang) => {
     stop();
-    // Microtask so the cancel flushes before speaking again
     setTimeout(() => speak(id, text, overrideLang), 30);
   }, [speak, stop]);
 
@@ -125,6 +147,7 @@ export function useSpeak({ defaultLang = "auto", defaultRate = 1 }: UseSpeakOpti
     paused,
     rate,
     lang,
+    progress,
     setRate,
     setLang,
     speak,
