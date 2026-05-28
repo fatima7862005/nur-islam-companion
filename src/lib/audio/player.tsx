@@ -333,11 +333,16 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
       track: null, queue: [], index: 0, playing: false, loading: false,
       progress: 0, duration: 0, current: 0, rate: 1, loop: false, error: null,
     });
+    writeResume(null);
+    setLastSession(null);
   }, []);
 
   const value = useMemo<AudioApi>(
-    () => ({ ...state, play, pause, toggle, seekTo, setRate, setLoop, next, prev, stop }),
-    [state, play, pause, toggle, seekTo, setRate, setLoop, next, prev, stop],
+    () => ({
+      ...state, play, pause, toggle, seekTo, setRate, setLoop, next, prev, stop,
+      mode, setMode, resumeLast, lastSession,
+    }),
+    [state, play, pause, toggle, seekTo, setRate, setLoop, next, prev, stop, mode, setMode, resumeLast, lastSession],
   );
 
   return <AudioContext.Provider value={value}>{children}</AudioContext.Provider>;
