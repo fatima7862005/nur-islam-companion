@@ -1,6 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-type Mode = "explain" | "hindi" | "example" | "ayah" | "quiz" | "ask" | "summarize";
+type Mode = "explain" | "hindi" | "example" | "ayah" | "quiz" | "ask" | "summarize" | "practical" | "reflect" | "support";
+
+interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
 
 interface Payload {
   mode: Mode;
@@ -9,6 +14,8 @@ interface Payload {
   lessonBody?: string;
   ayah?: { surah?: string | number; ayah?: number; arabic?: string; translation?: string };
   question?: string;
+  /** Prior turns in this lesson's conversation for context (most recent last). */
+  history?: ChatTurn[];
 }
 
 const BASE_SYSTEM = `You are Nūr — a calm, deeply knowledgeable Islamic learning companion guiding a student through a lesson. Be warm, accurate, never preachy.
@@ -18,7 +25,7 @@ const BASE_SYSTEM = `You are Nūr — a calm, deeply knowledgeable Islamic learn
 - Keep Qurʾānic verses in Arabic, then a brief meaning.
 - Default to gentle English unless the user explicitly asks for Hindi.`;
 
-function buildMessages(p: Payload): { role: "system" | "user"; content: string }[] {
+function buildMessages(p: Payload): { role: "system" | "user" | "assistant"; content: string }[] {
   const ctxLines: string[] = [];
   if (p.lessonTitle) ctxLines.push(`Lesson title: ${p.lessonTitle}`);
   if (p.lessonDescription) ctxLines.push(`Lesson summary: ${p.lessonDescription}`);
@@ -50,13 +57,25 @@ function buildMessages(p: Payload): { role: "system" | "user"; content: string }
     case "summarize":
       user = `Summarize this lesson in 4–6 crisp bullet points a beginner can remember. End with a single takeaway line in italics.`;
       break;
+    case "practical":
+      user = `Give 3 small, doable actions the student can take this week to live out this lesson. Each action: one sentence, action-first verbs. End with a one-line encouragement.`;
+      break;
+    case "reflect":
+      user = `Ask the student 3 gentle reflection questions that connect this lesson to their inner life. Number them. After the questions, offer a short, warm closing line — no answers.`;
+      break;
+    case "support":
+      user = `The student may be feeling weak, guilty, or discouraged in connection with this lesson. Respond with mercy and hope: validate the feeling, offer one Qurʾānic or Prophetic encouragement (cited), and one small next step. Avoid lecturing.`;
+      break;
     case "ask":
       user = p.question?.trim() || "Ask the student a thoughtful follow-up question about this lesson.";
       break;
   }
 
+  const history = (p.history ?? []).slice(-8); // keep last 8 turns
+
   return [
     { role: "system", content: `${BASE_SYSTEM}\n\n# Lesson context (private)\n${ctx}` },
+    ...history.map((h) => ({ role: h.role, content: h.content })),
     { role: "user", content: user },
   ];
 }
