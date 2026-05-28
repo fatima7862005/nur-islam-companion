@@ -353,6 +353,7 @@ function ConversationPage() {
                               minute: "2-digit",
                             })}
                           </span>
+                          </div>
                         </div>
                       </div>
                     )}
