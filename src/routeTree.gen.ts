@@ -16,6 +16,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiLearnTranslateRouteImport } from './routes/api/learn-translate'
 import { Route as ApiLearnAiRouteImport } from './routes/api/learn-ai'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -98,6 +99,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLearnTranslateRoute = ApiLearnTranslateRouteImport.update({
+  id: '/api/learn-translate',
+  path: '/api/learn-translate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiLearnAiRoute = ApiLearnAiRouteImport.update({
@@ -402,6 +408,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
   '/api/learn-ai': typeof ApiLearnAiRoute
+  '/api/learn-translate': typeof ApiLearnTranslateRoute
   '/admin/ai': typeof AuthenticatedAdminAiRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/challenges': typeof AuthenticatedAdminChallengesRoute
@@ -458,6 +465,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
   '/api/learn-ai': typeof ApiLearnAiRoute
+  '/api/learn-translate': typeof ApiLearnTranslateRoute
   '/admin/ai': typeof AuthenticatedAdminAiRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/challenges': typeof AuthenticatedAdminChallengesRoute
@@ -517,6 +525,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
   '/api/learn-ai': typeof ApiLearnAiRoute
+  '/api/learn-translate': typeof ApiLearnTranslateRoute
   '/_authenticated/admin/ai': typeof AuthenticatedAdminAiRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/challenges': typeof AuthenticatedAdminChallengesRoute
@@ -576,6 +585,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/chat'
     | '/api/learn-ai'
+    | '/api/learn-translate'
     | '/admin/ai'
     | '/admin/analytics'
     | '/admin/challenges'
@@ -632,6 +642,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/chat'
     | '/api/learn-ai'
+    | '/api/learn-translate'
     | '/admin/ai'
     | '/admin/analytics'
     | '/admin/challenges'
@@ -690,6 +701,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/api/chat'
     | '/api/learn-ai'
+    | '/api/learn-translate'
     | '/_authenticated/admin/ai'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/challenges'
@@ -724,6 +736,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiLearnAiRoute: typeof ApiLearnAiRoute
+  ApiLearnTranslateRoute: typeof ApiLearnTranslateRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -775,6 +788,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/learn-translate': {
+      id: '/api/learn-translate'
+      path: '/api/learn-translate'
+      fullPath: '/api/learn-translate'
+      preLoaderRoute: typeof ApiLearnTranslateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/learn-ai': {
@@ -1300,17 +1320,8 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   ApiChatRoute: ApiChatRoute,
   ApiLearnAiRoute: ApiLearnAiRoute,
+  ApiLearnTranslateRoute: ApiLearnTranslateRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
