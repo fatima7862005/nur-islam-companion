@@ -786,7 +786,7 @@ export const seedLearnIfEmpty = createServerFn({ method: "POST" }).handler(
       try {
         await supabaseAdmin
           .from("app_settings" as never)
-          .upsert({ key: "learn_content_version", value: CONTENT_VERSION } as never);
+          .upsert([{ key: "learn_content_version", value: CONTENT_VERSION }] as never);
       } catch {
         /* ignore */
       }
