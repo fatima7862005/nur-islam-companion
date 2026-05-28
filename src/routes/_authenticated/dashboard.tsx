@@ -310,6 +310,7 @@ function Dashboard() {
         <div className="mt-6 space-y-4">
           <WelcomeBackCard />
           <StreakProtection />
+          <ContinueListening />
         </div>
 
         {/* Re-engagement nudge */}
