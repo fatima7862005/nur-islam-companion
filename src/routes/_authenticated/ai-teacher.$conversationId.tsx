@@ -335,6 +335,7 @@ function ConversationPage() {
                         {m.content}
                       </div>
                     ) : (
+                      <>
                       <div className="group">
                         <div className="prose prose-sm prose-neutral max-w-none rounded-2xl rounded-tl-sm bg-card/70 px-4 py-3 text-foreground backdrop-blur-xl dark:prose-invert">
                           <ReactMarkdown>{m.content}</ReactMarkdown>
@@ -380,6 +381,7 @@ function ConversationPage() {
                           </div>
                         </div>
                       </div>
+                      </>
                     )}
                   </div>
                 </motion.div>
