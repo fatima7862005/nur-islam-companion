@@ -339,6 +339,7 @@ export const seedLearnIfEmpty = createServerFn({ method: "POST" }).handler(
           .insert({
             title: p.title,
             description: p.description,
+            category: p.category ?? inferCategory(p.title),
             difficulty_level: p.difficulty_level,
             estimated_duration: p.estimated_duration,
             order_index: i + 1,
