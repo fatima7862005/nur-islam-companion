@@ -1,10 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowLeft, BookOpen, Check, Clock, Lock, Play, Star, Trophy } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, Clock, Compass, Lock, Play, Star, Trophy } from "lucide-react";
+import { useEffect } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLearningPath, useLessons, useLessonProgress } from "@/lib/services/api";
+import { useContinueLearning } from "@/hooks/useContinueLearning";
+import { seedLearnIfEmpty } from "@/lib/learn.functions";
 
 export const Route = createFileRoute("/_authenticated/learn/$pathId")({
   head: () => ({ meta: [{ title: "Course — Nūr" }] }),
@@ -13,9 +18,27 @@ export const Route = createFileRoute("/_authenticated/learn/$pathId")({
 
 function CoursePage() {
   const { pathId } = Route.useParams();
-  const { data: path, isLoading } = useLearningPath(pathId);
+  const { data: path, isLoading, isFetched, refetch } = useLearningPath(pathId);
   const { data: lessons } = useLessons(pathId);
   const { data: progress } = useLessonProgress();
+  const { pointer, clear } = useContinueLearning();
+  const seed = useServerFn(seedLearnIfEmpty);
+  const qc = useQueryClient();
+
+  // If this path doesn't exist, attempt a one-time seed (in case DB is empty)
+  // and clear any stale continue-pointer that points at it.
+  useEffect(() => {
+    if (!isFetched || path) return;
+    if (pointer?.pathId === pathId) clear();
+    seed()
+      .then((r) => {
+        if (r?.seeded) {
+          qc.invalidateQueries({ queryKey: ["learning_paths"] });
+          refetch();
+        }
+      })
+      .catch(() => undefined);
+  }, [isFetched, path, pathId, pointer, clear, seed, qc, refetch]);
 
   const completed = new Set(progress?.filter((p) => p.completed).map((p) => p.lesson_id) ?? []);
   const lessonsList = lessons ?? [];
@@ -24,11 +47,34 @@ function CoursePage() {
   const totalXp = lessonsList.reduce((s, l) => s + (l.xp_reward ?? 0), 0);
   const nextLesson = lessonsList.find((l) => !completed.has(l.id)) ?? lessonsList[0];
 
-  if (isLoading || !path) {
+  if (isLoading) {
     return (
       <div className="mx-auto max-w-5xl px-6 py-12">
         <Skeleton className="h-64 rounded-3xl" />
         <Skeleton className="mt-6 h-96 rounded-3xl" />
+      </div>
+    );
+  }
+
+  if (!path) {
+    return (
+      <div className="relative min-h-screen">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-hero opacity-70" />
+        <div className="relative mx-auto grid min-h-[60vh] max-w-xl place-items-center px-6 text-center">
+          <div className="glass rounded-3xl p-10">
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-primary shadow-glow">
+              <Compass className="h-6 w-6 text-primary-foreground" />
+            </div>
+            <p className="mt-6 text-xs uppercase tracking-[0.22em] text-gold">Path not found</p>
+            <h1 className="mt-2 font-display text-3xl">This course isn't available</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              It may have been moved, removed, or hasn't been published yet. Explore the library to find your next path.
+            </p>
+            <Button asChild size="lg" className="mt-6 bg-gradient-primary shadow-glow">
+              <Link to="/learn"><ArrowLeft className="h-4 w-4" /> Back to library</Link>
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }

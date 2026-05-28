@@ -14,6 +14,7 @@ interface LessonSeed {
 interface PathSeed {
   title: string;
   description: string;
+  category?: string;
   difficulty_level: "beginner" | "intermediate" | "advanced";
   estimated_duration: number;
   lessons: LessonSeed[];
@@ -318,6 +319,16 @@ const SEED: PathSeed[] = [
   },
 ];
 
+function inferCategory(title: string): string {
+  const t = title.toLowerCase();
+  if (t.includes("salah") || t.includes("prayer")) return "Worship";
+  if (t.includes("qur")) return "Qurʾān";
+  if (t.includes("seerah") || t.includes("prophet")) return "Seerah";
+  if (t.includes("character") || t.includes("akhl")) return "Character";
+  if (t.includes("dua") || t.includes("duʿāʾ")) return "Duas";
+  return "Foundations";
+}
+
 let seedRunning = false;
 
 export const seedLearnIfEmpty = createServerFn({ method: "POST" }).handler(
@@ -338,6 +349,7 @@ export const seedLearnIfEmpty = createServerFn({ method: "POST" }).handler(
           .insert({
             title: p.title,
             description: p.description,
+            category: p.category ?? inferCategory(p.title),
             difficulty_level: p.difficulty_level,
             estimated_duration: p.estimated_duration,
             order_index: i + 1,

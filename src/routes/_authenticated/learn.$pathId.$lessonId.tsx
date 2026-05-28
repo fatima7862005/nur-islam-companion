@@ -33,7 +33,7 @@ type LessonContent = {
 function LessonPage() {
   const { pathId, lessonId } = Route.useParams();
   const navigate = useNavigate();
-  const { data: lesson, isLoading } = useLesson(lessonId);
+  const { data: lesson, isLoading, isFetched } = useLesson(lessonId);
   const { data: path } = useLearningPath(pathId);
   const { data: lessons } = useLessons(pathId);
   const complete = useCompleteLesson();
@@ -75,13 +75,40 @@ function LessonPage() {
     [bookmarks, lessonId],
   );
 
-  if (isLoading || !lesson) {
+  if (isLoading) {
     return (
       <div className="mx-auto max-w-3xl px-6 py-12">
         <Skeleton className="h-12 w-2/3" />
         <Skeleton className="mt-6 h-64 rounded-3xl" />
       </div>
     );
+  }
+
+  if (isFetched && !lesson) {
+    return (
+      <div className="relative min-h-screen">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-hero opacity-70" />
+        <div className="relative mx-auto grid min-h-[60vh] max-w-xl place-items-center px-6 text-center">
+          <div className="glass rounded-3xl p-10">
+            <p className="text-xs uppercase tracking-[0.22em] text-gold">Lesson not found</p>
+            <h1 className="mt-2 font-display text-3xl">This lesson isn't available</h1>
+            <p className="mt-2 text-sm text-muted-foreground">It may have been moved or removed. Return to the course or library to continue learning.</p>
+            <div className="mt-6 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
+              <Button variant="ghost" asChild>
+                <Link to="/learn/$pathId" params={{ pathId }}><ArrowLeft className="h-4 w-4" /> Back to course</Link>
+              </Button>
+              <Button asChild className="bg-gradient-primary shadow-glow">
+                <Link to="/learn">Browse library</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!lesson) {
+    return null;
   }
 
   function answer(i: number) {
