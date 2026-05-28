@@ -40,6 +40,7 @@ import { Route as AuthenticatedAiTeacherRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedCommunityIndexRouteImport } from './routes/_authenticated/community.index'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedUUserIdRouteImport } from './routes/_authenticated/u.$userId'
 import { Route as AuthenticatedPremiumManageRouteImport } from './routes/_authenticated/premium.manage'
 import { Route as AuthenticatedPremiumFamilyRouteImport } from './routes/_authenticated/premium.family'
@@ -50,6 +51,15 @@ import { Route as AuthenticatedCommunityGuidelinesRouteImport } from './routes/_
 import { Route as AuthenticatedCommunityActivityRouteImport } from './routes/_authenticated/community.activity'
 import { Route as AuthenticatedCirclesSlugRouteImport } from './routes/_authenticated/circles.$slug'
 import { Route as AuthenticatedAiTeacherConversationIdRouteImport } from './routes/_authenticated/ai-teacher.$conversationId'
+import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
+import { Route as AuthenticatedAdminRevenueRouteImport } from './routes/_authenticated/admin.revenue'
+import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin.notifications'
+import { Route as AuthenticatedAdminModerationRouteImport } from './routes/_authenticated/admin.moderation'
+import { Route as AuthenticatedAdminInfrastructureRouteImport } from './routes/_authenticated/admin.infrastructure'
+import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
+import { Route as AuthenticatedAdminChallengesRouteImport } from './routes/_authenticated/admin.challenges'
+import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin.analytics'
+import { Route as AuthenticatedAdminAiRouteImport } from './routes/_authenticated/admin.ai'
 import { Route as AuthenticatedLearnPathIdLessonIdRouteImport } from './routes/_authenticated/learn.$pathId.$lessonId'
 
 const SignupRoute = SignupRouteImport.update({
@@ -211,6 +221,11 @@ const AuthenticatedCommunityIndexRoute =
     path: '/community/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedUUserIdRoute = AuthenticatedUUserIdRouteImport.update({
   id: '/u/$userId',
   path: '/u/$userId',
@@ -270,6 +285,58 @@ const AuthenticatedAiTeacherConversationIdRoute =
     path: '/$conversationId',
     getParentRoute: () => AuthenticatedAiTeacherRoute,
   } as any)
+const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminRevenueRoute =
+  AuthenticatedAdminRevenueRouteImport.update({
+    id: '/revenue',
+    path: '/revenue',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminNotificationsRoute =
+  AuthenticatedAdminNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminModerationRoute =
+  AuthenticatedAdminModerationRouteImport.update({
+    id: '/moderation',
+    path: '/moderation',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminInfrastructureRoute =
+  AuthenticatedAdminInfrastructureRouteImport.update({
+    id: '/infrastructure',
+    path: '/infrastructure',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminContentRoute =
+  AuthenticatedAdminContentRouteImport.update({
+    id: '/content',
+    path: '/content',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminChallengesRoute =
+  AuthenticatedAdminChallengesRouteImport.update({
+    id: '/challenges',
+    path: '/challenges',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminAnalyticsRoute =
+  AuthenticatedAdminAnalyticsRouteImport.update({
+    id: '/analytics',
+    path: '/analytics',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminAiRoute = AuthenticatedAdminAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedLearnPathIdLessonIdRoute =
   AuthenticatedLearnPathIdLessonIdRouteImport.update({
     id: '/$lessonId',
@@ -285,7 +352,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/ai-teacher': typeof AuthenticatedAiTeacherRouteWithChildren
   '/bookmarks': typeof AuthenticatedBookmarksRoute
   '/calendar': typeof AuthenticatedCalendarRoute
@@ -307,6 +374,15 @@ export interface FileRoutesByFullPath {
   '/quran': typeof AuthenticatedQuranRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/admin/ai': typeof AuthenticatedAdminAiRoute
+  '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
+  '/admin/challenges': typeof AuthenticatedAdminChallengesRoute
+  '/admin/content': typeof AuthenticatedAdminContentRoute
+  '/admin/infrastructure': typeof AuthenticatedAdminInfrastructureRoute
+  '/admin/moderation': typeof AuthenticatedAdminModerationRoute
+  '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/admin/revenue': typeof AuthenticatedAdminRevenueRoute
+  '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/ai-teacher/$conversationId': typeof AuthenticatedAiTeacherConversationIdRoute
   '/circles/$slug': typeof AuthenticatedCirclesSlugRoute
   '/community/activity': typeof AuthenticatedCommunityActivityRoute
@@ -317,6 +393,7 @@ export interface FileRoutesByFullPath {
   '/premium/family': typeof AuthenticatedPremiumFamilyRoute
   '/premium/manage': typeof AuthenticatedPremiumManageRoute
   '/u/$userId': typeof AuthenticatedUUserIdRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/community/': typeof AuthenticatedCommunityIndexRoute
   '/learn/$pathId/$lessonId': typeof AuthenticatedLearnPathIdLessonIdRoute
 }
@@ -328,7 +405,6 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
-  '/admin': typeof AuthenticatedAdminRoute
   '/ai-teacher': typeof AuthenticatedAiTeacherRouteWithChildren
   '/bookmarks': typeof AuthenticatedBookmarksRoute
   '/calendar': typeof AuthenticatedCalendarRoute
@@ -350,6 +426,15 @@ export interface FileRoutesByTo {
   '/quran': typeof AuthenticatedQuranRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/admin/ai': typeof AuthenticatedAdminAiRoute
+  '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
+  '/admin/challenges': typeof AuthenticatedAdminChallengesRoute
+  '/admin/content': typeof AuthenticatedAdminContentRoute
+  '/admin/infrastructure': typeof AuthenticatedAdminInfrastructureRoute
+  '/admin/moderation': typeof AuthenticatedAdminModerationRoute
+  '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/admin/revenue': typeof AuthenticatedAdminRevenueRoute
+  '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/ai-teacher/$conversationId': typeof AuthenticatedAiTeacherConversationIdRoute
   '/circles/$slug': typeof AuthenticatedCirclesSlugRoute
   '/community/activity': typeof AuthenticatedCommunityActivityRoute
@@ -360,6 +445,7 @@ export interface FileRoutesByTo {
   '/premium/family': typeof AuthenticatedPremiumFamilyRoute
   '/premium/manage': typeof AuthenticatedPremiumManageRoute
   '/u/$userId': typeof AuthenticatedUUserIdRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/community': typeof AuthenticatedCommunityIndexRoute
   '/learn/$pathId/$lessonId': typeof AuthenticatedLearnPathIdLessonIdRoute
 }
@@ -373,7 +459,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/ai-teacher': typeof AuthenticatedAiTeacherRouteWithChildren
   '/_authenticated/bookmarks': typeof AuthenticatedBookmarksRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
@@ -395,6 +481,15 @@ export interface FileRoutesById {
   '/_authenticated/quran': typeof AuthenticatedQuranRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/_authenticated/admin/ai': typeof AuthenticatedAdminAiRoute
+  '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
+  '/_authenticated/admin/challenges': typeof AuthenticatedAdminChallengesRoute
+  '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
+  '/_authenticated/admin/infrastructure': typeof AuthenticatedAdminInfrastructureRoute
+  '/_authenticated/admin/moderation': typeof AuthenticatedAdminModerationRoute
+  '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/_authenticated/admin/revenue': typeof AuthenticatedAdminRevenueRoute
+  '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/ai-teacher/$conversationId': typeof AuthenticatedAiTeacherConversationIdRoute
   '/_authenticated/circles/$slug': typeof AuthenticatedCirclesSlugRoute
   '/_authenticated/community/activity': typeof AuthenticatedCommunityActivityRoute
@@ -405,6 +500,7 @@ export interface FileRoutesById {
   '/_authenticated/premium/family': typeof AuthenticatedPremiumFamilyRoute
   '/_authenticated/premium/manage': typeof AuthenticatedPremiumManageRoute
   '/_authenticated/u/$userId': typeof AuthenticatedUUserIdRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/community/': typeof AuthenticatedCommunityIndexRoute
   '/_authenticated/learn/$pathId/$lessonId': typeof AuthenticatedLearnPathIdLessonIdRoute
 }
@@ -440,6 +536,15 @@ export interface FileRouteTypes {
     | '/quran'
     | '/settings'
     | '/api/chat'
+    | '/admin/ai'
+    | '/admin/analytics'
+    | '/admin/challenges'
+    | '/admin/content'
+    | '/admin/infrastructure'
+    | '/admin/moderation'
+    | '/admin/notifications'
+    | '/admin/revenue'
+    | '/admin/users'
     | '/ai-teacher/$conversationId'
     | '/circles/$slug'
     | '/community/activity'
@@ -450,6 +555,7 @@ export interface FileRouteTypes {
     | '/premium/family'
     | '/premium/manage'
     | '/u/$userId'
+    | '/admin/'
     | '/community/'
     | '/learn/$pathId/$lessonId'
   fileRoutesByTo: FileRoutesByTo
@@ -461,7 +567,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/achievements'
-    | '/admin'
     | '/ai-teacher'
     | '/bookmarks'
     | '/calendar'
@@ -483,6 +588,15 @@ export interface FileRouteTypes {
     | '/quran'
     | '/settings'
     | '/api/chat'
+    | '/admin/ai'
+    | '/admin/analytics'
+    | '/admin/challenges'
+    | '/admin/content'
+    | '/admin/infrastructure'
+    | '/admin/moderation'
+    | '/admin/notifications'
+    | '/admin/revenue'
+    | '/admin/users'
     | '/ai-teacher/$conversationId'
     | '/circles/$slug'
     | '/community/activity'
@@ -493,6 +607,7 @@ export interface FileRouteTypes {
     | '/premium/family'
     | '/premium/manage'
     | '/u/$userId'
+    | '/admin'
     | '/community'
     | '/learn/$pathId/$lessonId'
   id:
@@ -527,6 +642,15 @@ export interface FileRouteTypes {
     | '/_authenticated/quran'
     | '/_authenticated/settings'
     | '/api/chat'
+    | '/_authenticated/admin/ai'
+    | '/_authenticated/admin/analytics'
+    | '/_authenticated/admin/challenges'
+    | '/_authenticated/admin/content'
+    | '/_authenticated/admin/infrastructure'
+    | '/_authenticated/admin/moderation'
+    | '/_authenticated/admin/notifications'
+    | '/_authenticated/admin/revenue'
+    | '/_authenticated/admin/users'
     | '/_authenticated/ai-teacher/$conversationId'
     | '/_authenticated/circles/$slug'
     | '/_authenticated/community/activity'
@@ -537,6 +661,7 @@ export interface FileRouteTypes {
     | '/_authenticated/premium/family'
     | '/_authenticated/premium/manage'
     | '/_authenticated/u/$userId'
+    | '/_authenticated/admin/'
     | '/_authenticated/community/'
     | '/_authenticated/learn/$pathId/$lessonId'
   fileRoutesById: FileRoutesById
@@ -771,6 +896,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCommunityIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/u/$userId': {
       id: '/_authenticated/u/$userId'
       path: '/u/$userId'
@@ -841,6 +973,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAiTeacherConversationIdRouteImport
       parentRoute: typeof AuthenticatedAiTeacherRoute
     }
+    '/_authenticated/admin/users': {
+      id: '/_authenticated/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/revenue': {
+      id: '/_authenticated/admin/revenue'
+      path: '/revenue'
+      fullPath: '/admin/revenue'
+      preLoaderRoute: typeof AuthenticatedAdminRevenueRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/notifications': {
+      id: '/_authenticated/admin/notifications'
+      path: '/notifications'
+      fullPath: '/admin/notifications'
+      preLoaderRoute: typeof AuthenticatedAdminNotificationsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/moderation': {
+      id: '/_authenticated/admin/moderation'
+      path: '/moderation'
+      fullPath: '/admin/moderation'
+      preLoaderRoute: typeof AuthenticatedAdminModerationRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/infrastructure': {
+      id: '/_authenticated/admin/infrastructure'
+      path: '/infrastructure'
+      fullPath: '/admin/infrastructure'
+      preLoaderRoute: typeof AuthenticatedAdminInfrastructureRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/content': {
+      id: '/_authenticated/admin/content'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AuthenticatedAdminContentRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/challenges': {
+      id: '/_authenticated/admin/challenges'
+      path: '/challenges'
+      fullPath: '/admin/challenges'
+      preLoaderRoute: typeof AuthenticatedAdminChallengesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/analytics': {
+      id: '/_authenticated/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AuthenticatedAdminAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/ai': {
+      id: '/_authenticated/admin/ai'
+      path: '/ai'
+      fullPath: '/admin/ai'
+      preLoaderRoute: typeof AuthenticatedAdminAiRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/learn/$pathId/$lessonId': {
       id: '/_authenticated/learn/$pathId/$lessonId'
       path: '/$lessonId'
@@ -850,6 +1045,35 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAiRoute: typeof AuthenticatedAdminAiRoute
+  AuthenticatedAdminAnalyticsRoute: typeof AuthenticatedAdminAnalyticsRoute
+  AuthenticatedAdminChallengesRoute: typeof AuthenticatedAdminChallengesRoute
+  AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
+  AuthenticatedAdminInfrastructureRoute: typeof AuthenticatedAdminInfrastructureRoute
+  AuthenticatedAdminModerationRoute: typeof AuthenticatedAdminModerationRoute
+  AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
+  AuthenticatedAdminRevenueRoute: typeof AuthenticatedAdminRevenueRoute
+  AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+}
+
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAiRoute: AuthenticatedAdminAiRoute,
+  AuthenticatedAdminAnalyticsRoute: AuthenticatedAdminAnalyticsRoute,
+  AuthenticatedAdminChallengesRoute: AuthenticatedAdminChallengesRoute,
+  AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
+  AuthenticatedAdminInfrastructureRoute: AuthenticatedAdminInfrastructureRoute,
+  AuthenticatedAdminModerationRoute: AuthenticatedAdminModerationRoute,
+  AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
+  AuthenticatedAdminRevenueRoute: AuthenticatedAdminRevenueRoute,
+  AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
 
 interface AuthenticatedAiTeacherRouteChildren {
   AuthenticatedAiTeacherConversationIdRoute: typeof AuthenticatedAiTeacherConversationIdRoute
@@ -918,7 +1142,7 @@ const AuthenticatedPremiumRouteWithChildren =
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAchievementsRoute: typeof AuthenticatedAchievementsRoute
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedAiTeacherRoute: typeof AuthenticatedAiTeacherRouteWithChildren
   AuthenticatedBookmarksRoute: typeof AuthenticatedBookmarksRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
@@ -949,7 +1173,7 @@ interface AuthenticatedRouteChildren {
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAchievementsRoute: AuthenticatedAchievementsRoute,
-  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedAiTeacherRoute: AuthenticatedAiTeacherRouteWithChildren,
   AuthenticatedBookmarksRoute: AuthenticatedBookmarksRoute,
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
@@ -995,13 +1219,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
