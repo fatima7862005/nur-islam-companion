@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -29,6 +29,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 function LearnPage() {
+  const matchRoute = useMatchRoute();
   const { data: paths, isLoading, refetch } = useLearningPaths();
   const { data: progress } = useLessonProgress();
   const { data: bookmarks } = useBookmarks();
@@ -118,6 +119,10 @@ function LearnPage() {
   const continueLearning = pointer
     ? paths?.find((p) => p.id === pointer.pathId)
     : paths?.[0];
+
+  if (matchRoute({ to: "/learn/$pathId", fuzzy: true })) {
+    return <Outlet />;
+  }
 
   return (
     <div className="relative min-h-screen">
