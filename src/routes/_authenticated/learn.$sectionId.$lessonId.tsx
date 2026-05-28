@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,8 +16,9 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getLesson, getNextLesson } from "@/lib/data/learn-journey";
+import { getLesson, getNextLesson, getPrevLesson } from "@/lib/data/learn-journey";
 import { useLearnProgress } from "@/hooks/useLearnProgress";
+import { LessonAIMentor } from "@/components/learn/LessonAIMentor";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/learn/$sectionId/$lessonId")({
@@ -28,7 +30,8 @@ export const Route = createFileRoute("/_authenticated/learn/$sectionId/$lessonId
     const data = getLesson(params.sectionId, params.lessonId);
     if (!data) throw notFound();
     const next = getNextLesson(params.sectionId, params.lessonId);
-    return { ...data, next };
+    const prev = getPrevLesson(params.sectionId, params.lessonId);
+    return { ...data, next, prev };
   },
   head: ({ loaderData }) => ({
     meta: [
@@ -38,14 +41,31 @@ export const Route = createFileRoute("/_authenticated/learn/$sectionId/$lessonId
   }),
 });
 
+function useReadingProgress() {
+  const [pct, setPct] = useState(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      setPct(max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return pct;
+}
+
 function LessonPage() {
-  const { section, lesson, next } = Route.useLoaderData();
+  const { section, lesson, next, prev } = Route.useLoaderData();
   const { isCompleted, isBookmarked, completeLesson, toggleBookmark, setResume } = useLearnProgress();
   const done = isCompleted(section.id, lesson.id);
   const bookmarked = isBookmarked(section.id, lesson.id);
+  const readPct = useReadingProgress();
 
   useEffect(() => {
     setResume(section.id, lesson.id);
+    window.scrollTo({ top: 0 });
   }, [section.id, lesson.id, setResume]);
 
   const handleComplete = () => {
@@ -55,17 +75,26 @@ function LessonPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-card/40">
+      {/* Reading progress bar */}
+      <div className="fixed top-0 left-0 right-0 h-0.5 bg-border/40 z-50">
+        <div className="h-full bg-gradient-to-r from-primary/80 to-primary transition-[width] duration-150" style={{ width: `${readPct}%` }} />
+      </div>
+
       {/* HERO */}
       <header className="relative border-b border-border/60 overflow-hidden">
         <div
           aria-hidden
           className="absolute inset-0 opacity-50"
           style={{
-            background:
-              "radial-gradient(60% 60% at 10% 0%, hsl(var(--primary)/0.18), transparent 60%)",
+            background: "radial-gradient(60% 60% at 10% 0%, hsl(var(--primary)/0.18), transparent 60%)",
           }}
         />
-        <div className="relative max-w-3xl mx-auto px-5 sm:px-8 py-8 sm:py-10">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="relative max-w-3xl mx-auto px-5 sm:px-8 py-8 sm:py-10"
+        >
           <Link
             to="/learn/$sectionId"
             params={{ sectionId: section.id }}
@@ -105,27 +134,37 @@ function LessonPage() {
               {bookmarked ? "Bookmarked" : "Bookmark"}
             </Button>
             <Button variant="ghost" size="lg" disabled>
-              <Headphones className="h-4 w-4" /> Audio coming soon
+              <Headphones className="h-4 w-4" /> Listen (soon)
             </Button>
           </div>
-        </div>
+        </motion.div>
       </header>
 
       {/* BODY */}
-      <article className="max-w-3xl mx-auto px-5 sm:px-8 py-10 space-y-8">
+      <motion.article
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.15 }}
+        className="max-w-3xl mx-auto px-5 sm:px-8 py-10 space-y-8"
+      >
         {/* Arabic block */}
         {lesson.arabic && (
           <Card className="border-primary/20 bg-card/60 backdrop-blur">
-            <CardContent className="p-6 text-center">
-              <div className="text-2xl sm:text-3xl leading-loose text-foreground" dir="rtl" lang="ar" style={{ fontFamily: "'Amiri', 'Scheherazade New', serif" }}>
+            <CardContent className="p-6 sm:p-8 text-center">
+              <div
+                className="text-2xl sm:text-3xl leading-[2.4] text-foreground tracking-wide"
+                dir="rtl"
+                lang="ar"
+                style={{ fontFamily: "'Amiri', 'Scheherazade New', serif" }}
+              >
                 {lesson.arabic.text}
               </div>
-              <div className="mt-3 text-sm text-muted-foreground italic">{lesson.arabic.translation}</div>
+              <div className="mt-4 text-sm text-muted-foreground italic">{lesson.arabic.translation}</div>
             </CardContent>
           </Card>
         )}
 
-        {/* Body paragraphs */}
+        {/* Body */}
         <div className="prose prose-invert max-w-none">
           {lesson.body.map((p: string, i: number) => (
             <p key={i} className="text-foreground/90 leading-[1.85] text-[15.5px] sm:text-base mb-5">
@@ -134,11 +173,11 @@ function LessonPage() {
           ))}
         </div>
 
-        {/* Key lessons */}
+        {/* Key takeaways */}
         <Card className="border-border/60 bg-card/60">
           <CardContent className="p-6">
             <div className="flex items-center gap-2 text-sm uppercase tracking-wider text-primary/80 mb-3">
-              <Sparkles className="h-4 w-4" /> Key lessons
+              <Sparkles className="h-4 w-4" /> Key takeaways
             </div>
             <ul className="space-y-2.5">
               {lesson.keyLessons.map((k: string, i: number) => (
@@ -188,6 +227,23 @@ function LessonPage() {
           </Card>
         )}
 
+        {/* Reflection card */}
+        <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+          <CardContent className="p-6">
+            <div className="text-xs uppercase tracking-wider text-primary/80 mb-2">A quiet moment</div>
+            <p className="text-foreground/90 italic leading-relaxed">
+              What did this lesson awaken in you? Take a breath. Carry one sentence with you today.
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* AI mentor */}
+        <LessonAIMentor
+          lessonTitle={lesson.title}
+          lessonDescription={lesson.intro}
+          lessonBody={lesson.body.join("\n\n")}
+        />
+
         {/* Quiz placeholder */}
         <Card className="border-dashed border-border/60 bg-card/40">
           <CardContent className="p-6 flex items-center gap-4">
@@ -202,25 +258,32 @@ function LessonPage() {
           </CardContent>
         </Card>
 
-        {/* Next */}
-        <div className="pt-2">
+        {/* Nav */}
+        <div className="pt-2 flex flex-col sm:flex-row gap-3">
+          {prev ? (
+            <Button asChild variant="outline" size="lg" className="sm:w-1/2">
+              <Link to="/learn/$sectionId/$lessonId" params={{ sectionId: prev.sectionId, lessonId: prev.lessonId }}>
+                <ArrowLeft className="h-4 w-4" /> Previous: {prev.title}
+              </Link>
+            </Button>
+          ) : <div className="sm:w-1/2" />}
           {next ? (
-            <Button asChild variant="hero" size="lg" className="w-full sm:w-auto">
+            <Button asChild variant="hero" size="lg" className="sm:w-1/2">
               <Link to="/learn/$sectionId/$lessonId" params={{ sectionId: next.sectionId, lessonId: next.lessonId }}>
-                Continue journey: {next.title} <ArrowRight className="h-4 w-4" />
+                Next: {next.title} <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
           ) : (
-            <Card className="border-primary/30 bg-primary/5">
-              <CardContent className="p-6 text-center">
-                <div className="text-2xl mb-1">✦</div>
-                <div className="font-semibold text-foreground">You've reached the end of the journey.</div>
-                <div className="text-sm text-muted-foreground">May Allah accept all that you have learned.</div>
+            <Card className="sm:w-1/2 border-primary/30 bg-primary/5">
+              <CardContent className="p-4 text-center">
+                <div className="text-2xl">✦</div>
+                <div className="font-semibold text-foreground text-sm">End of the journey.</div>
+                <div className="text-xs text-muted-foreground">May Allah accept what you have learned.</div>
               </CardContent>
             </Card>
           )}
         </div>
-      </article>
+      </motion.article>
     </div>
   );
 }
