@@ -190,71 +190,71 @@ function AuthenticatedLayout() {
 
   return (
     <LanguageProvider>
-    <AudioPlayerProvider>
-    <div className="min-h-screen bg-background">
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-card/40 backdrop-blur-xl lg:flex">
-        {sidebarBody}
-      </aside>
-
-      {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-card/70 px-4 py-3 backdrop-blur-xl lg:hidden">
-        <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="Open navigation">
-              <Menu className="h-5 w-5" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="flex w-72 flex-col p-0">
-            <SheetTitle className="sr-only">Navigation</SheetTitle>
+      <AudioPlayerProvider>
+        <div className="min-h-screen bg-background">
+          {/* Desktop sidebar */}
+          <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-card/40 backdrop-blur-xl lg:flex">
             {sidebarBody}
-          </SheetContent>
-        </Sheet>
-        <Logo />
-        <NotificationBell />
-      </header>
+          </aside>
 
-      <main className="pb-24 lg:pb-0 lg:pl-64">
-        <Outlet />
-      </main>
+          {/* Mobile top bar */}
+          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-card/70 px-4 py-3 backdrop-blur-xl lg:hidden">
+            <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Open navigation">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="flex w-72 flex-col p-0">
+                <SheetTitle className="sr-only">Navigation</SheetTitle>
+                {sidebarBody}
+              </SheetContent>
+            </Sheet>
+            <Logo />
+            <NotificationBell />
+          </header>
 
-      {/* Mobile bottom nav */}
-      <nav
-        aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/85 backdrop-blur-xl lg:hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-      >
-        <ul className="grid grid-cols-5">
-          {BOTTOM_NAV.map((item) => {
-            const active = isPathActive(pathname, item.to);
-            return (
-              <li key={item.to}>
-                <Link
-                  to={item.to}
-                  className={`flex flex-col items-center gap-1 px-2 py-2.5 text-[10px] font-medium transition-colors ${
-                    active ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                  }`}
+          <main className="pb-24 lg:pb-0 lg:pl-64">
+            <Outlet />
+          </main>
+
+          {/* Mobile bottom nav */}
+          <nav
+            aria-label="Primary"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/85 backdrop-blur-xl lg:hidden"
+            style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+          >
+            <ul className="grid grid-cols-5">
+              {BOTTOM_NAV.map((item) => {
+                const active = isPathActive(pathname, item.to);
+                return (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      className={`flex flex-col items-center gap-1 px-2 py-2.5 text-[10px] font-medium transition-colors ${
+                        active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <item.icon className="h-5 w-5" />
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+              <li>
+                <button
+                  onClick={() => setMobileNavOpen(true)}
+                  className="flex w-full flex-col items-center gap-1 px-2 py-2.5 text-[10px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  <item.icon className="h-5 w-5" />
-                  {item.label}
-                </Link>
+                  <MoreHorizontal className="h-5 w-5" />
+                  More
+                </button>
               </li>
-            );
-          })}
-          <li>
-            <button
-              onClick={() => setMobileNavOpen(true)}
-              className="flex w-full flex-col items-center gap-1 px-2 py-2.5 text-[10px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <MoreHorizontal className="h-5 w-5" />
-              More
-            </button>
-          </li>
-        </ul>
-      </nav>
-      <MiniPlayer />
-    </div>
-    </AudioPlayerProvider>
+            </ul>
+          </nav>
+          <MiniPlayer />
+        </div>
+      </AudioPlayerProvider>
     </LanguageProvider>
   );
 }
