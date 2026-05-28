@@ -316,7 +316,20 @@ function ConversationPage() {
                         <div className="prose prose-sm prose-neutral max-w-none rounded-2xl rounded-tl-sm bg-card/70 px-4 py-3 text-foreground backdrop-blur-xl dark:prose-invert">
                           <ReactMarkdown>{m.content}</ReactMarkdown>
                         </div>
-                        <div className="mt-1.5 flex items-center gap-1 px-1 opacity-0 transition group-hover:opacity-100">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1 px-1">
+                          <SpeakControls
+                            id={m.id}
+                            text={m.content}
+                            speakingId={speech.speakingId}
+                            paused={speech.paused}
+                            rate={speech.rate}
+                            setRate={speech.setRate}
+                            onSpeak={speech.speak}
+                            onStop={speech.stop}
+                            onReplay={speech.replay}
+                            detectedLangLabel={detectLang(m.content).split("-")[0].toUpperCase()}
+                          />
+                          <div className="ml-1 flex items-center gap-1 opacity-0 transition group-hover:opacity-100">
                           <button
                             onClick={() => copyMessage(m)}
                             className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground transition hover:bg-accent hover:text-foreground"
