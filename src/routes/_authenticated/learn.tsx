@@ -13,6 +13,7 @@ import { useRecommendedPaths } from "@/hooks/useRecommendedPaths";
 import { seedLearnIfEmpty } from "@/lib/learn.functions";
 import { LearningStatsCard } from "@/components/learn/LearningStats";
 import { BadgeRail } from "@/components/learn/BadgeRail";
+import { ContinueListeningCard } from "@/components/audio/ContinueListeningCard";
 import type { LearningPath, Lesson } from "@/lib/types/database";
 
 export const Route = createFileRoute("/_authenticated/learn")({
