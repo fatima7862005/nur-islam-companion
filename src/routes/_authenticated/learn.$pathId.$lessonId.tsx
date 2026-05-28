@@ -236,6 +236,7 @@ function LessonPage() {
               {content.ayah && <AyahCard ayah={content.ayah} />}
 
               <LessonAIPanel
+                lessonId={lessonId}
                 lessonTitle={lesson.title}
                 lessonDescription={lesson.description ?? undefined}
                 lessonBody={content.body}
