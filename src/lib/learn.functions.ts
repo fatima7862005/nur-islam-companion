@@ -351,7 +351,7 @@ export const seedLearnIfEmpty = createServerFn({ method: "POST" }).handler(
           learning_path_id: path.id,
           title: l.title,
           description: l.description,
-          content: l.content as unknown as Record<string, unknown>,
+          content: l.content as never,
           xp_reward: l.xp_reward,
           order_index: idx + 1,
         }));
