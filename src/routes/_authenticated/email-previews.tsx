@@ -4,7 +4,7 @@ import { Mail, ArrowLeft } from "lucide-react";
 import { EMAIL_LIST, type EmailTemplate } from "@/lib/data/email-templates";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/_authenticated/settings/emails")({
+export const Route = createFileRoute("/_authenticated/email-previews")({
   head: () => ({ meta: [{ title: "Email previews — Nūr" }] }),
   component: EmailsPage,
 });

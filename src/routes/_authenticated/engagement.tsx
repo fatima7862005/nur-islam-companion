@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useNotifications } from "@/lib/services/community";
 import { useMyActivity } from "@/lib/services/community";
 
-export const Route = createFileRoute("/_authenticated/settings/engagement")({
+export const Route = createFileRoute("/_authenticated/engagement")({
   head: () => ({ meta: [{ title: "Engagement insights — Nūr" }] }),
   component: EngagementPage,
 });

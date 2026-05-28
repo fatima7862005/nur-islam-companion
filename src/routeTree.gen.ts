@@ -27,6 +27,8 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedLearnRouteImport } from './routes/_authenticated/learn'
 import { Route as AuthenticatedLeaderboardRouteImport } from './routes/_authenticated/leaderboard'
+import { Route as AuthenticatedEngagementRouteImport } from './routes/_authenticated/engagement'
+import { Route as AuthenticatedEmailPreviewsRouteImport } from './routes/_authenticated/email-previews'
 import { Route as AuthenticatedDuasRouteImport } from './routes/_authenticated/duas'
 import { Route as AuthenticatedDhikrRouteImport } from './routes/_authenticated/dhikr'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -139,6 +141,17 @@ const AuthenticatedLeaderboardRoute =
   AuthenticatedLeaderboardRouteImport.update({
     id: '/leaderboard',
     path: '/leaderboard',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedEngagementRoute = AuthenticatedEngagementRouteImport.update({
+  id: '/engagement',
+  path: '/engagement',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedEmailPreviewsRoute =
+  AuthenticatedEmailPreviewsRouteImport.update({
+    id: '/email-previews',
+    path: '/email-previews',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedDuasRoute = AuthenticatedDuasRouteImport.update({
@@ -281,6 +294,8 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/dhikr': typeof AuthenticatedDhikrRoute
   '/duas': typeof AuthenticatedDuasRoute
+  '/email-previews': typeof AuthenticatedEmailPreviewsRoute
+  '/engagement': typeof AuthenticatedEngagementRoute
   '/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/learn': typeof AuthenticatedLearnRouteWithChildren
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -322,6 +337,8 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/dhikr': typeof AuthenticatedDhikrRoute
   '/duas': typeof AuthenticatedDuasRoute
+  '/email-previews': typeof AuthenticatedEmailPreviewsRoute
+  '/engagement': typeof AuthenticatedEngagementRoute
   '/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/learn': typeof AuthenticatedLearnRouteWithChildren
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -365,6 +382,8 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/dhikr': typeof AuthenticatedDhikrRoute
   '/_authenticated/duas': typeof AuthenticatedDuasRoute
+  '/_authenticated/email-previews': typeof AuthenticatedEmailPreviewsRoute
+  '/_authenticated/engagement': typeof AuthenticatedEngagementRoute
   '/_authenticated/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/_authenticated/learn': typeof AuthenticatedLearnRouteWithChildren
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
@@ -408,6 +427,8 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dhikr'
     | '/duas'
+    | '/email-previews'
+    | '/engagement'
     | '/leaderboard'
     | '/learn'
     | '/notifications'
@@ -449,6 +470,8 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dhikr'
     | '/duas'
+    | '/email-previews'
+    | '/engagement'
     | '/leaderboard'
     | '/learn'
     | '/notifications'
@@ -491,6 +514,8 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/dhikr'
     | '/_authenticated/duas'
+    | '/_authenticated/email-previews'
+    | '/_authenticated/engagement'
     | '/_authenticated/leaderboard'
     | '/_authenticated/learn'
     | '/_authenticated/notifications'
@@ -653,6 +678,20 @@ declare module '@tanstack/react-router' {
       path: '/leaderboard'
       fullPath: '/leaderboard'
       preLoaderRoute: typeof AuthenticatedLeaderboardRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/engagement': {
+      id: '/_authenticated/engagement'
+      path: '/engagement'
+      fullPath: '/engagement'
+      preLoaderRoute: typeof AuthenticatedEngagementRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/email-previews': {
+      id: '/_authenticated/email-previews'
+      path: '/email-previews'
+      fullPath: '/email-previews'
+      preLoaderRoute: typeof AuthenticatedEmailPreviewsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/duas': {
@@ -888,6 +927,8 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDhikrRoute: typeof AuthenticatedDhikrRoute
   AuthenticatedDuasRoute: typeof AuthenticatedDuasRoute
+  AuthenticatedEmailPreviewsRoute: typeof AuthenticatedEmailPreviewsRoute
+  AuthenticatedEngagementRoute: typeof AuthenticatedEngagementRoute
   AuthenticatedLeaderboardRoute: typeof AuthenticatedLeaderboardRoute
   AuthenticatedLearnRoute: typeof AuthenticatedLearnRouteWithChildren
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
@@ -917,6 +958,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDhikrRoute: AuthenticatedDhikrRoute,
   AuthenticatedDuasRoute: AuthenticatedDuasRoute,
+  AuthenticatedEmailPreviewsRoute: AuthenticatedEmailPreviewsRoute,
+  AuthenticatedEngagementRoute: AuthenticatedEngagementRoute,
   AuthenticatedLeaderboardRoute: AuthenticatedLeaderboardRoute,
   AuthenticatedLearnRoute: AuthenticatedLearnRouteWithChildren,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
@@ -952,3 +995,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
