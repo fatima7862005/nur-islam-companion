@@ -252,6 +252,9 @@ function AuthenticatedLayout() {
           </li>
         </ul>
       </nav>
+      <MiniPlayer />
     </div>
+    </AudioPlayerProvider>
+    </LanguageProvider>
   );
 }
