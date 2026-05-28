@@ -19,7 +19,9 @@ const SELECTED_KEY = "nur:dhikr-selected";
 function DhikrPage() {
   const { data: habit } = useTodayHabit();
   const upsert = useUpsertHabit();
+  const { lang } = useLanguage();
 
+  const [activeCat, setActiveCat] = useState<DhikrCategory | "all">("all");
   const [selectedId, setSelectedId] = useState<string>(DHIKR_PRESETS[0].id);
   const [count, setCount] = useState(0);
   const [pulse, setPulse] = useState(0);
@@ -32,6 +34,11 @@ function DhikrPage() {
     localStorage.setItem(SELECTED_KEY, selectedId);
     setCount(0);
   }, [selectedId]);
+
+  const visiblePresets = useMemo(
+    () => activeCat === "all" ? DHIKR_PRESETS : DHIKR_PRESETS.filter((d) => d.category === activeCat),
+    [activeCat],
+  );
 
   const selected = useMemo(
     () => DHIKR_PRESETS.find((d) => d.id === selectedId) ?? DHIKR_PRESETS[0],
