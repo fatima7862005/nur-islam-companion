@@ -127,6 +127,8 @@ export function useRecentTracks() {
 
 export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [lastSession, setLastSession] = useState<ResumeSnapshot | null>(null);
+  const [mode, setModeState] = useState<ListeningMode>("focus");
   const [state, setState] = useState<AudioState>({
     track: null,
     queue: [],
@@ -140,6 +142,21 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     loop: false,
     error: null,
   });
+
+  // Hydrate persisted prefs.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setLastSession(readResume());
+    try {
+      const m = localStorage.getItem(MODE_KEY) as ListeningMode | null;
+      if (m === "focus" || m === "commute" || m === "reflection" || m === "memorization") setModeState(m);
+    } catch { /* ignore */ }
+  }, []);
+
+  const setMode = useCallback((m: ListeningMode) => {
+    setModeState(m);
+    try { localStorage.setItem(MODE_KEY, m); } catch { /* ignore */ }
+  }, []);
 
   // Lazily create the audio element on client.
   useEffect(() => {
