@@ -174,6 +174,10 @@ function PrayerPage() {
             </div>
           </div>
         </section>
+
+        <section className="mt-6">
+          <PrayerWeekLog />
+        </section>
       </div>
     </div>
   );
