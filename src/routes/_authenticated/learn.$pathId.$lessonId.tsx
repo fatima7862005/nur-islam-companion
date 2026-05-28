@@ -311,21 +311,51 @@ function LessonPage() {
 
           {stage === "done" && (
             <motion.section key="done" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, ease: "easeOut" }} className="mt-12 text-center">
+              transition={{ duration: 0.5, ease: "easeOut" }} className="relative mt-12 text-center">
+              {/* Sparkles burst */}
+              <div className="pointer-events-none absolute inset-x-0 -top-4 mx-auto flex h-28 max-w-xs items-center justify-center">
+                {Array.from({ length: 14 }).map((_, i) => {
+                  const angle = (i / 14) * Math.PI * 2;
+                  const r = 110 + (i % 3) * 14;
+                  return (
+                    <motion.span
+                      key={i}
+                      initial={{ x: 0, y: 0, opacity: 0, scale: 0.4 }}
+                      animate={{
+                        x: Math.cos(angle) * r,
+                        y: Math.sin(angle) * r,
+                        opacity: [0, 1, 0],
+                        scale: [0.4, 1, 0.6],
+                      }}
+                      transition={{ duration: 1.4, delay: 0.1 + (i % 5) * 0.06, ease: "easeOut" }}
+                      className="absolute h-1.5 w-1.5 rounded-full bg-gradient-primary shadow-glow"
+                    />
+                  );
+                })}
+              </div>
+
               <motion.div initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }}
                 transition={{ delay: 0.1, type: "spring", stiffness: 150 }}
-                className="mx-auto grid h-28 w-28 place-items-center rounded-full bg-gradient-primary shadow-glow">
+                className="relative mx-auto grid h-28 w-28 place-items-center rounded-full bg-gradient-primary shadow-glow">
                 <Trophy className="h-12 w-12 text-primary-foreground" />
               </motion.div>
               <p className="mt-6 text-xs uppercase tracking-[0.22em] text-gold">Mā shāʾ Allāh</p>
               <h2 className="mt-2 font-display text-4xl">Lesson complete</h2>
               <p className="mt-2 text-muted-foreground">Knowledge grows through consistency. You showed up today — that's everything.</p>
 
+              {reward?.levelUp && (
+                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+                  className="mx-auto mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-gold px-4 py-1.5 text-sm font-medium text-gold-foreground shadow-gold">
+                  <Star className="h-4 w-4" /> Level up — you're now Level {reward.level}
+                </motion.div>
+              )}
+
               <div className="mx-auto mt-8 grid max-w-md gap-3 sm:grid-cols-3">
                 <Stat label="XP earned" value={`+${lesson.xp_reward}`} />
                 <Stat label="Score" value={quiz.length ? `${score}/${quiz.length}` : "—"} />
-                <Stat label="Streak" value="🔥" />
+                <Stat label="Streak" value={reward?.streak ? `🔥 ${reward.streak}` : "🔥"} />
               </div>
+
 
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Button variant="ghost" asChild>
