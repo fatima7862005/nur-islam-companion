@@ -49,6 +49,41 @@ const AudioContext = createContext<AudioApi | null>(null);
 const RATES = [0.75, 1, 1.25, 1.5];
 export const PLAYBACK_RATES = RATES;
 
+const RECENT_KEY = "nur:recent-audio";
+const RECENT_MAX = 12;
+
+export function getRecentTracks(): AudioTrack[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(RECENT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as AudioTrack[]) : [];
+  } catch { return []; }
+}
+
+function pushRecent(t: AudioTrack) {
+  if (typeof window === "undefined") return;
+  try {
+    const list = getRecentTracks().filter((x) => x.id !== t.id);
+    list.unshift({ ...t, translation: t.translation, subtitle: t.subtitle });
+    const next = list.slice(0, RECENT_MAX);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent("nur:recent-audio"));
+  } catch { /* ignore */ }
+}
+
+export function useRecentTracks() {
+  const [list, setList] = useState<AudioTrack[]>([]);
+  useEffect(() => {
+    setList(getRecentTracks());
+    const handler = () => setList(getRecentTracks());
+    window.addEventListener("nur:recent-audio", handler);
+    return () => window.removeEventListener("nur:recent-audio", handler);
+  }, []);
+  return list;
+}
+
 export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [state, setState] = useState<AudioState>({
@@ -149,6 +184,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     void el.play().catch(() => {
       setState((s) => ({ ...s, loading: false, playing: false, error: "Tap play to start audio." }));
     });
+    pushRecent(t);
   }, [state.rate]);
 
   const pause = useCallback(() => audioRef.current?.pause(), []);

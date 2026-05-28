@@ -24,6 +24,7 @@ import { ReEngagementCard } from "@/components/dashboard/ReEngagementCard";
 import { Recommendations } from "@/components/dashboard/Recommendations";
 import { StreakProtection } from "@/components/engagement/StreakProtection";
 import { WelcomeBackCard } from "@/components/engagement/WelcomeBackCard";
+import { ContinueListening } from "@/components/dashboard/ContinueListening";
 import { DailyMissions, type Mission } from "@/components/gamification/DailyMissions";
 import { LevelUpModal } from "@/components/gamification/LevelUpModal";
 import { levelForXp } from "@/lib/gamification/levels";
@@ -309,6 +310,7 @@ function Dashboard() {
         <div className="mt-6 space-y-4">
           <WelcomeBackCard />
           <StreakProtection />
+          <ContinueListening />
         </div>
 
         {/* Re-engagement nudge */}

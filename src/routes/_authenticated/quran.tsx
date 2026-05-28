@@ -15,8 +15,9 @@ import {
 import {
   useCreateConversation, insertMessage,
 } from "@/lib/services/ai-chat";
-import { useAudio } from "@/lib/audio/player";
-import { useLanguage, LANG_LABEL, type AppLanguage } from "@/lib/i18n/language";
+import { useAudio, type AudioTrack } from "@/lib/audio/player";
+import { useLanguage } from "@/lib/i18n/language";
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 
 export const Route = createFileRoute("/_authenticated/quran")({
   head: () => ({
@@ -43,7 +44,57 @@ function QuranPage() {
   const { data: bookmarks } = useBookmarks();
   const toggleBookmark = useToggleBookmark();
   const audio = useAudio();
-  const { lang, setLang } = useLanguage();
+  const { lang } = useLanguage();
+
+  const surahTrackId = (n: number) => `quran:surah:${n}`;
+  const verseTrackId = (slug: string, ayah: number) => `quran:verse:${slug}:${ayah}`;
+
+  function playSurah(s: QuranSurah) {
+    const id = surahTrackId(s.number);
+    if (audio.track?.id === id) { audio.toggle(); return; }
+    audio.play({
+      id,
+      title: s.name,
+      subtitle: `Surah ${s.number} · ${pickSurahMeaning(s, lang)}`,
+      arabic: s.arabic,
+      src: surahAudioUrl(s.number),
+      type: "quran",
+      href: "/quran",
+    });
+  }
+
+  function playAllVerses(s: QuranSurah) {
+    const queue: AudioTrack[] = s.verses
+      .filter((v) => typeof v.globalNumber === "number")
+      .map((v) => ({
+        id: verseTrackId(s.slug, v.ayah),
+        title: `${s.name} ${s.number}:${v.ayah}`,
+        subtitle: pickTranslation(v, lang),
+        arabic: v.arabic,
+        src: verseAudioUrl(v.globalNumber!),
+        type: "quran" as const,
+        href: "/quran",
+        translation: pickTranslation(v, lang),
+      }));
+    if (queue.length === 0) { playSurah(s); return; }
+    audio.play(queue, 0);
+  }
+
+  function playVerse(s: QuranSurah, v: QuranVerse) {
+    if (!v.globalNumber) { playSurah(s); return; }
+    const id = verseTrackId(s.slug, v.ayah);
+    if (audio.track?.id === id) { audio.toggle(); return; }
+    audio.play({
+      id,
+      title: `${s.name} ${s.number}:${v.ayah}`,
+      subtitle: pickTranslation(v, lang),
+      arabic: v.arabic,
+      src: verseAudioUrl(v.globalNumber),
+      type: "quran",
+      href: "/quran",
+      translation: pickTranslation(v, lang),
+    });
+  }
 
   const [query, setQuery] = useState("");
   const [activeSlug, setActiveSlug] = useState<string>(SURAHS[0].slug);
@@ -127,9 +178,9 @@ function QuranPage() {
           </p>
         </motion.div>
 
-        {/* Search */}
-        <div className="mx-auto mt-8 max-w-md">
-          <div className="glass flex items-center gap-2 rounded-full px-4 py-2.5">
+        {/* Search + language */}
+        <div className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <div className="glass flex w-full max-w-md items-center gap-2 rounded-full px-4 py-2.5">
             <Search className="h-4 w-4 text-muted-foreground" />
             <input
               value={query}
@@ -138,6 +189,7 @@ function QuranPage() {
               className="w-full bg-transparent text-sm placeholder:text-muted-foreground/70 focus:outline-none"
             />
           </div>
+          <LanguageToggle size="sm" />
         </div>
 
         {/* Surah chips */}
@@ -158,7 +210,7 @@ function QuranPage() {
                 <Icon className="h-3.5 w-3.5 opacity-80" />
                 <span className="font-medium">{s.number}. {s.name}</span>
                 <span className={`text-xs ${active ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
-                  {s.meaning}
+                  {pickSurahMeaning(s, lang)}
                 </span>
               </button>
             );
@@ -180,37 +232,85 @@ function QuranPage() {
           >
             <div className="glass relative overflow-hidden rounded-3xl p-6 sm:p-8">
               <div className="absolute inset-0 bg-gradient-primary opacity-[0.06]" />
-              <div className="relative flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="text-xs uppercase tracking-wider text-primary">Surah {activeSurah.number}</p>
                   <h2 className="mt-1 font-display text-3xl sm:text-4xl">
                     {activeSurah.name}{" "}
-                    <span className="font-serif text-muted-foreground">· {activeSurah.meaning}</span>
+                    <span className="font-serif text-muted-foreground">· {pickSurahMeaning(activeSurah, lang)}</span>
                   </h2>
                   <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                     {activeSurah.description}
                   </p>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() => playSurah(activeSurah)}
+                      className="rounded-full bg-gradient-primary shadow-glow"
+                    >
+                      {audio.track?.id === surahTrackId(activeSurah.number) && audio.playing ? (
+                        <>Pause Surah</>
+                      ) : (
+                        <><Play className="h-3.5 w-3.5" /> Play full Surah</>
+                      )}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => playAllVerses(activeSurah)}
+                      className="rounded-full"
+                    >
+                      <Headphones className="h-3.5 w-3.5" /> Verse-by-verse
+                    </Button>
+                  </div>
                 </div>
                 <p className="font-serif text-4xl text-foreground/80 sm:text-5xl">{activeSurah.arabic}</p>
               </div>
             </div>
 
+
             {/* Verses */}
             <div className="mt-6 grid gap-4">
               {activeSurah.verses.map((v) => {
                 const baseKey = `${activeSurah.slug}-${v.ayah}`;
+                const vId = verseTrackId(activeSurah.slug, v.ayah);
+                const isActive = audio.track?.id === vId;
+                const isPlaying = isActive && audio.playing;
                 return (
                   <motion.div
                     key={v.ayah}
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, ease: "easeOut" }}
-                    className="glass group relative overflow-hidden rounded-3xl p-6 transition-shadow hover:shadow-elegant"
+                    className={`glass group relative overflow-hidden rounded-3xl p-6 transition-all hover:shadow-elegant ${
+                      isActive ? "ring-2 ring-primary/50 shadow-glow" : ""
+                    }`}
                   >
-                    <div className="flex items-start justify-between gap-4">
-                      <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-gradient-gold px-2 text-xs font-semibold text-gold-foreground shadow-gold">
-                        {v.ayah}
-                      </span>
+                    {isActive && (
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-primary opacity-[0.05]" />
+                    )}
+                    <div className="relative flex items-start justify-between gap-4">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-gradient-gold px-2 text-xs font-semibold text-gold-foreground shadow-gold">
+                          {v.ayah}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={isPlaying ? "Pause verse" : "Play verse"}
+                          onClick={() => playVerse(activeSurah, v)}
+                          className={`grid h-8 w-8 place-items-center rounded-full border transition-colors ${
+                            isActive
+                              ? "border-primary/50 bg-primary/15 text-primary"
+                              : "border-border bg-background/60 text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          {isPlaying ? (
+                            <span className="block h-2.5 w-2.5 rounded-[2px] bg-current" />
+                          ) : (
+                            <Play className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </div>
                       <div className="flex items-center gap-2">
                         {v.theme && (
                           <span className="rounded-full bg-accent/60 px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-foreground/70">
@@ -252,17 +352,17 @@ function QuranPage() {
                       </div>
                     </div>
 
-
                     <p
                       dir="rtl"
                       lang="ar"
-                      className="mt-4 font-serif text-3xl leading-loose text-foreground sm:text-4xl"
+                      className="relative mt-4 font-serif text-3xl leading-loose text-foreground sm:text-4xl"
                     >
                       {v.arabic}
                     </p>
-                    <p className="mt-3 text-base italic text-muted-foreground">
-                      "{v.translation}"
+                    <p className="relative mt-3 text-base italic text-muted-foreground">
+                      "{pickTranslation(v, lang)}"
                     </p>
+
 
                     <div className="mt-5 flex flex-wrap gap-2">
                       <Button

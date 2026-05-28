@@ -4,8 +4,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { RotateCcw, Sparkles, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { DHIKR_PRESETS } from "@/lib/data/duas";
+import { DHIKR_PRESETS, DHIKR_CATEGORIES, pickDhikrTranslation, type DhikrCategory } from "@/lib/data/duas";
 import { useTodayHabit, useUpsertHabit } from "@/lib/services/api";
+import { useLanguage } from "@/lib/i18n/language";
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 
 export const Route = createFileRoute("/_authenticated/dhikr")({
   head: () => ({ meta: [{ title: "Dhikr — Nūr" }] }),
@@ -17,7 +19,9 @@ const SELECTED_KEY = "nur:dhikr-selected";
 function DhikrPage() {
   const { data: habit } = useTodayHabit();
   const upsert = useUpsertHabit();
+  const { lang } = useLanguage();
 
+  const [activeCat, setActiveCat] = useState<DhikrCategory | "all">("all");
   const [selectedId, setSelectedId] = useState<string>(DHIKR_PRESETS[0].id);
   const [count, setCount] = useState(0);
   const [pulse, setPulse] = useState(0);
@@ -30,6 +34,11 @@ function DhikrPage() {
     localStorage.setItem(SELECTED_KEY, selectedId);
     setCount(0);
   }, [selectedId]);
+
+  const visiblePresets = useMemo(
+    () => activeCat === "all" ? DHIKR_PRESETS : DHIKR_PRESETS.filter((d) => d.category === activeCat),
+    [activeCat],
+  );
 
   const selected = useMemo(
     () => DHIKR_PRESETS.find((d) => d.id === selectedId) ?? DHIKR_PRESETS[0],
@@ -62,11 +71,41 @@ function DhikrPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             "Verily, in the remembrance of Allah do hearts find rest." — 13:28
           </p>
+          <div className="mt-4 flex justify-center">
+            <LanguageToggle size="sm" />
+          </div>
         </header>
 
+        {/* Category tabs */}
+        <div className="mt-7 flex flex-wrap justify-center gap-2">
+          <button
+            onClick={() => setActiveCat("all")}
+            className={`rounded-full border px-3.5 py-1 text-xs font-medium transition ${
+              activeCat === "all"
+                ? "border-primary/50 bg-primary/15 text-primary"
+                : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
+            }`}
+          >
+            All
+          </button>
+          {DHIKR_CATEGORIES.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => setActiveCat(c.id)}
+              className={`rounded-full border px-3.5 py-1 text-xs font-medium transition ${
+                activeCat === c.id
+                  ? "border-primary/50 bg-primary/15 text-primary"
+                  : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
+              }`}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+
         {/* Preset selector */}
-        <div className="mt-8 flex flex-wrap justify-center gap-2">
-          {DHIKR_PRESETS.map((d) => (
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          {visiblePresets.map((d) => (
             <button
               key={d.id}
               onClick={() => setSelectedId(d.id)}
@@ -79,6 +118,9 @@ function DhikrPage() {
               {d.translit}
             </button>
           ))}
+          {visiblePresets.length === 0 && (
+            <p className="text-xs text-muted-foreground">No dhikr in this category yet.</p>
+          )}
         </div>
 
         {/* Counter ring */}
@@ -116,9 +158,13 @@ function DhikrPage() {
           </button>
         </div>
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          {selected.translit} — {selected.translation}
+        <p
+          className="mt-6 text-center text-sm text-muted-foreground"
+          lang={lang === "hi" && selected.translation_hi ? "hi" : "en"}
+        >
+          {selected.translit} — {pickDhikrTranslation(selected, lang)}
         </p>
+
 
         {pct >= 100 && (
           <motion.p
