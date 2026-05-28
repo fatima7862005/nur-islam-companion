@@ -110,6 +110,10 @@ function ConversationPage() {
     }
   }, [autosend, user, messages, conversationId]);
 
+  const { data: memory } = useUserMemory();
+  const summarize = useSummarizeConversation();
+  const logEvt = useLogEvent();
+
   async function runAiTurn(allMessages: AiMessage[]) {
     if (!user) return;
     abortRef.current?.abort();
@@ -126,6 +130,16 @@ function ConversationPage() {
           setStreaming(acc);
         },
         controller.signal,
+        memory
+          ? {
+              preferred_language: memory.preferred_language,
+              learning_level: memory.learning_level,
+              tone: memory.tone,
+              favorite_topics: memory.favorite_topics,
+              struggles: memory.struggles,
+              summary: memory.summary,
+            }
+          : undefined,
       );
       if (!acc.trim()) throw new Error("The AI returned an empty response.");
       await insertMessage({
@@ -136,6 +150,14 @@ function ConversationPage() {
       });
       await queryClient.invalidateQueries({ queryKey: ["ai_messages", conversationId] });
       await queryClient.invalidateQueries({ queryKey: ["ai_conversations"] });
+
+      // Fire-and-forget: update memory + activity log
+      const turn = [
+        ...history.filter((m) => m.role === "user" || m.role === "assistant"),
+        { role: "assistant" as const, content: acc },
+      ].slice(-8) as { role: "user" | "assistant"; content: string }[];
+      void summarize(turn);
+      void logEvt("ai_chat", { conversationId, chars: acc.length });
     } catch (err) {
       if ((err as Error)?.name === "AbortError") return;
       console.error(err);
