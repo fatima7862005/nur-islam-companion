@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { BookOpen, Bookmark, Flame, Search, Sparkles, Star, Trophy, X } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,10 +21,15 @@ export const Route = createFileRoute("/_authenticated/learn")({
       },
     ],
   }),
-  component: LearnHome,
+  component: LearnRouteShell,
 });
 
 type ViewFilter = "all" | "bookmarked" | "in-progress" | "completed";
+
+function LearnRouteShell() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  return pathname === "/learn" ? <LearnHome /> : <Outlet />;
+}
 
 function LearnHome() {
   const { state, sectionProgress, overallProgress, isCompleted, isBookmarked } = useLearnProgress();

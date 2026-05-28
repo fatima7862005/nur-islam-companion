@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, notFound, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, Bookmark, Check, Clock, Headphones, Lock } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import { getSection } from "@/lib/data/learn-journey";
 import { useLearnProgress } from "@/hooks/useLearnProgress";
 
 export const Route = createFileRoute("/_authenticated/learn/$sectionId")({
-  component: SectionPage,
+  component: SectionRouteShell,
   notFoundComponent: () => (
     <div className="min-h-[60vh] grid place-items-center text-muted-foreground">Chapter not found.</div>
   ),
@@ -24,6 +24,12 @@ export const Route = createFileRoute("/_authenticated/learn/$sectionId")({
     ],
   }),
 });
+
+function SectionRouteShell() {
+  const { section } = Route.useLoaderData();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  return pathname === `/learn/${section.id}` ? <SectionPage /> : <Outlet />;
+}
 
 function SectionPage() {
   const { section } = Route.useLoaderData();
