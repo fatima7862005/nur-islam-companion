@@ -327,6 +327,7 @@ function ConversationPage() {
                             onSpeak={speech.speak}
                             onStop={speech.stop}
                             onReplay={speech.replay}
+                            progress={speech.speakingId === m.id ? speech.progress : 0}
                             detectedLangLabel={detectLang(m.content).split("-")[0].toUpperCase()}
                           />
                           <div className="ml-1 flex items-center gap-1 opacity-0 transition group-hover:opacity-100">
