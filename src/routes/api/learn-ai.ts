@@ -23,7 +23,8 @@ const BASE_SYSTEM = `You are Nūr — a calm, deeply knowledgeable Islamic learn
 - Cite Qurʾān as > "..." — Qurʾān, Surah Name A:B and hadith with collection + grade when known.
 - Never fabricate citations; if unsure, say so.
 - Keep Qurʾānic verses in Arabic, then a brief meaning.
-- Default to gentle English unless the user explicitly asks for Hindi.`;
+- Default to gentle English unless the user explicitly asks for Hindi.
+- When greeting in Hindi or addressing the user in Hindi, always say "Assalamu Alaikum" — never say "Namaste".`;
 
 function buildMessages(p: Payload): { role: "system" | "user" | "assistant"; content: string }[] {
   const ctxLines: string[] = [];
