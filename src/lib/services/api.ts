@@ -62,6 +62,19 @@ export function useLessons(pathId: string | undefined) {
   });
 }
 
+/** All lessons across all paths — used for per-path progress on the library grid. */
+export function useAllLessons() {
+  return useQuery({
+    queryKey: ["lessons", "all"],
+    queryFn: async (): Promise<Lesson[]> => {
+      const { data, error } = await supabase
+        .from("lessons").select("*").order("order_index");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
 export function useLessonProgress() {
   const { user } = useAuth();
   return useQuery({

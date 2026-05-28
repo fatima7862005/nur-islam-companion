@@ -3,17 +3,17 @@ import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
-import { Search, BookOpen, Clock, Star, TrendingUp, Sparkles, Filter, ArrowRight, Bookmark } from "lucide-react";
+import { Search, BookOpen, Clock, TrendingUp, Sparkles, Filter, ArrowRight, Bookmark } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
-import { useLearningPaths, useLessonProgress, useBookmarks, useProfile } from "@/lib/services/api";
+import { useLearningPaths, useLessonProgress, useBookmarks, useProfile, useAllLessons } from "@/lib/services/api";
 import { useContinueLearning } from "@/hooks/useContinueLearning";
 import { useRecommendedPaths } from "@/hooks/useRecommendedPaths";
 import { seedLearnIfEmpty } from "@/lib/learn.functions";
 import { LearningStatsCard } from "@/components/learn/LearningStats";
 import { BadgeRail } from "@/components/learn/BadgeRail";
-import type { LearningPath } from "@/lib/types/database";
+import type { LearningPath, Lesson } from "@/lib/types/database";
 
 export const Route = createFileRoute("/_authenticated/learn")({
   head: () => ({ meta: [{ title: "Learn — Nūr" }] }),
@@ -35,6 +35,7 @@ function LearnPage() {
   const matchRoute = useMatchRoute();
   const { data: paths, isLoading, refetch } = useLearningPaths();
   const { data: progress } = useLessonProgress();
+  const { data: allLessons } = useAllLessons();
   const { data: bookmarks } = useBookmarks();
   const { data: profile } = useProfile();
   const { pointer } = useContinueLearning();
@@ -78,14 +79,25 @@ function LearnPage() {
     [bookmarks],
   );
 
-  const startedPathIds = useMemo(() => {
-    // a path is "started" if any of its progress rows exists; we approximate via touched lessons
-    const ids = new Set<string>();
-    progress?.forEach((p) => {
-      if (p.lesson_id) ids.add(p.lesson_id); // lesson IDs, not path IDs; used as a proxy
+  // Aggregate per-path stats: lesson count, % complete, in-progress flag
+  const pathStats = useMemo(() => {
+    const map = new Map<string, { total: number; done: number; pct: number; started: boolean }>();
+    (allLessons ?? []).forEach((l) => {
+      const key = l.learning_path_id;
+      if (!key) return;
+      const cur = map.get(key) ?? { total: 0, done: 0, pct: 0, started: false };
+      cur.total += 1;
+      if (completedLessonIds.has(l.id)) {
+        cur.done += 1;
+        cur.started = true;
+      }
+      map.set(key, cur);
     });
-    return ids;
-  }, [progress]);
+    map.forEach((v) => {
+      v.pct = v.total ? Math.round((v.done / v.total) * 100) : 0;
+    });
+    return map;
+  }, [allLessons, completedLessonIds]);
 
   const filtered = useMemo(() => {
     let list = paths ?? [];
@@ -106,8 +118,10 @@ function LearnPage() {
         list = list.filter((p) => savedPathIds.has(p.id));
         break;
       case "continue":
-        // any path the user has touched but not fully completed
-        list = list.filter((p) => startedPathIds.size > 0);
+        list = list.filter((p) => {
+          const s = pathStats.get(p.id);
+          return s && s.started && s.pct < 100;
+        });
         break;
       case "recommended":
         list = recommended.length
@@ -124,7 +138,7 @@ function LearnPage() {
         break;
     }
     return list;
-  }, [paths, query, tab, category, savedPathIds, startedPathIds, recommended]);
+  }, [paths, query, tab, category, savedPathIds, pathStats, recommended]);
 
 
   const continueLearning = pointer
@@ -236,7 +250,10 @@ function LearnPage() {
                     <p className="mt-1 font-display text-2xl">{continueLearning.title}</p>
                     <p className="mt-1 text-sm text-muted-foreground">{continueLearning.description}</p>
                     <div className="mt-3">
-                      <Progress value={Math.min(100, completedLessonIds.size * 10)} className="h-1.5" />
+                      <Progress value={pathStats.get(continueLearning.id)?.pct ?? 0} className="h-1.5" />
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {(pathStats.get(continueLearning.id)?.done ?? 0)} of {(pathStats.get(continueLearning.id)?.total ?? 0)} lessons · {pathStats.get(continueLearning.id)?.pct ?? 0}%
+                      </p>
                     </div>
                   </div>
                   <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
@@ -281,7 +298,7 @@ function LearnPage() {
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((p, i) => (
-                <PathCard key={p.id} path={p} index={i} saved={savedPathIds.has(p.id)} />
+                <PathCard key={p.id} path={p} index={i} saved={savedPathIds.has(p.id)} stats={pathStats.get(p.id)} />
               ))}
             </div>
           )}
@@ -291,7 +308,17 @@ function LearnPage() {
   );
 }
 
-function PathCard({ path, index, saved }: { path: LearningPath; index: number; saved?: boolean }) {
+function PathCard({
+  path, index, saved, stats,
+}: {
+  path: LearningPath;
+  index: number;
+  saved?: boolean;
+  stats?: { total: number; done: number; pct: number; started: boolean };
+}) {
+  const total = stats?.total ?? 0;
+  const pct = stats?.pct ?? 0;
+  const done = stats?.done ?? 0;
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -320,10 +347,16 @@ function PathCard({ path, index, saved }: { path: LearningPath; index: number; s
           <p className="mt-1 font-display text-xl">{path.title}</p>
           <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{path.description}</p>
           <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1"><BookOpen className="h-3.5 w-3.5" />{total} lessons</span>
             <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{path.estimated_duration ?? 30}m</span>
-            <span className="flex items-center gap-1"><Star className="h-3.5 w-3.5 text-gold" />XP</span>
-            <span className="flex items-center gap-1"><TrendingUp className="h-3.5 w-3.5" />0%</span>
+            <span className="flex items-center gap-1"><TrendingUp className="h-3.5 w-3.5" />{pct}%</span>
           </div>
+          {stats?.started && (
+            <div className="mt-3">
+              <Progress value={pct} className="h-1" />
+              <p className="mt-1 text-[11px] text-muted-foreground">{done} of {total} complete</p>
+            </div>
+          )}
         </div>
       </Link>
     </motion.div>
