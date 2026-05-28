@@ -855,3 +855,18 @@ export function getNextLesson(sectionId: string, lessonId: string) {
   const next = nextSection.lessons[0];
   return { sectionId: nextSection.id, lessonId: next.id, title: next.title };
 }
+
+export function getPrevLesson(sectionId: string, lessonId: string) {
+  const sIdx = JOURNEY.findIndex((s) => s.id === sectionId);
+  if (sIdx < 0) return undefined;
+  const section = JOURNEY[sIdx];
+  const lIdx = section.lessons.findIndex((l) => l.id === lessonId);
+  if (lIdx > 0) {
+    const prev = section.lessons[lIdx - 1];
+    return { sectionId: section.id, lessonId: prev.id, title: prev.title };
+  }
+  const prevSection = JOURNEY[sIdx - 1];
+  if (!prevSection) return undefined;
+  const prev = prevSection.lessons[prevSection.lessons.length - 1];
+  return { sectionId: prevSection.id, lessonId: prev.id, title: prev.title };
+}
