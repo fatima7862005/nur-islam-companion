@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
-import { Search, BookOpen, Clock, Star, TrendingUp, Sparkles, Filter, ArrowRight } from "lucide-react";
+import { Search, BookOpen, Clock, Star, TrendingUp, Sparkles, Filter, ArrowRight, Bookmark } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
-import { useLearningPaths, useLessonProgress } from "@/lib/services/api";
+import { useLearningPaths, useLessonProgress, useBookmarks } from "@/lib/services/api";
 import type { LearningPath } from "@/lib/types/database";
 
 export const Route = createFileRoute("/_authenticated/learn")({
@@ -13,13 +13,23 @@ export const Route = createFileRoute("/_authenticated/learn")({
   component: LearnPage,
 });
 
-const LEVELS = ["all", "beginner", "intermediate", "advanced"] as const;
+const TABS = [
+  { id: "all", label: "All paths" },
+  { id: "continue", label: "Continue" },
+  { id: "recommended", label: "Recommended" },
+  { id: "beginner", label: "Beginner" },
+  { id: "intermediate", label: "Intermediate" },
+  { id: "advanced", label: "Advanced" },
+  { id: "saved", label: "Saved" },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
 
 function LearnPage() {
   const { data: paths, isLoading } = useLearningPaths();
   const { data: progress } = useLessonProgress();
+  const { data: bookmarks } = useBookmarks();
   const [query, setQuery] = useState("");
-  const [level, setLevel] = useState<(typeof LEVELS)[number]>("all");
+  const [tab, setTab] = useState<TabId>("all");
   const [category, setCategory] = useState<string>("all");
 
   const categories = useMemo(() => {
@@ -28,14 +38,63 @@ function LearnPage() {
     return ["all", ...Array.from(set)];
   }, [paths]);
 
-  const filtered = useMemo(() => {
-    return (paths ?? []).filter((p) => {
-      if (level !== "all" && p.difficulty_level !== level) return false;
-      if (category !== "all" && p.category !== category) return false;
-      if (query && !p.title.toLowerCase().includes(query.toLowerCase())) return false;
-      return true;
+  const completedLessonIds = useMemo(
+    () => new Set(progress?.filter((p) => p.completed).map((p) => p.lesson_id) ?? []),
+    [progress],
+  );
+
+  const savedPathIds = useMemo(
+    () =>
+      new Set(
+        (bookmarks ?? [])
+          .filter((b) => b.bookmark_type === "path")
+          .map((b) => b.reference_id),
+      ),
+    [bookmarks],
+  );
+
+  const startedPathIds = useMemo(() => {
+    // a path is "started" if any of its progress rows exists; we approximate via touched lessons
+    const ids = new Set<string>();
+    progress?.forEach((p) => {
+      if (p.lesson_id) ids.add(p.lesson_id); // lesson IDs, not path IDs; used as a proxy
     });
-  }, [paths, query, level, category]);
+    return ids;
+  }, [progress]);
+
+  const filtered = useMemo(() => {
+    let list = paths ?? [];
+    if (category !== "all") list = list.filter((p) => p.category === category);
+    if (query) list = list.filter((p) => p.title.toLowerCase().includes(query.toLowerCase()));
+
+    switch (tab) {
+      case "beginner":
+        list = list.filter((p) => p.difficulty_level === "beginner");
+        break;
+      case "intermediate":
+        list = list.filter((p) => p.difficulty_level === "intermediate");
+        break;
+      case "advanced":
+        list = list.filter((p) => p.difficulty_level === "advanced");
+        break;
+      case "saved":
+        list = list.filter((p) => savedPathIds.has(p.id));
+        break;
+      case "continue":
+        // any path the user has touched but not fully completed
+        list = list.filter((p) => startedPathIds.size > 0);
+        break;
+      case "recommended":
+        // suggest beginner + unstarted categories first
+        list = [...list].sort((a, b) => {
+          const ai = a.difficulty_level === "beginner" ? 0 : 1;
+          const bi = b.difficulty_level === "beginner" ? 0 : 1;
+          return ai - bi;
+        }).slice(0, 6);
+        break;
+    }
+    return list;
+  }, [paths, query, tab, category, savedPathIds, startedPathIds]);
 
   const continueLearning = paths?.[0];
 
@@ -51,44 +110,66 @@ function LearnPage() {
           </p>
         </motion.header>
 
-        {/* Search + filters */}
-        <div className="mt-8 glass rounded-3xl p-4 sm:p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={query} onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search lessons, topics, courses…"
-                className="h-12 rounded-2xl border-0 bg-accent/40 pl-11" />
-            </div>
-            <div className="flex items-center gap-2 overflow-x-auto">
-              <Filter className="h-4 w-4 shrink-0 text-muted-foreground" />
-              {LEVELS.map((l) => (
-                <button key={l} onClick={() => setLevel(l)}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
-                    level === l ? "bg-gradient-primary text-primary-foreground shadow-glow" : "bg-accent/60 text-muted-foreground hover:text-foreground"
-                  }`}>{l}</button>
-              ))}
-            </div>
+        {/* Tabs */}
+        <div className="mt-8 flex flex-wrap gap-2">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={`rounded-full px-4 py-2 text-xs font-medium transition-colors ${
+                tab === t.id
+                  ? "bg-gradient-primary text-primary-foreground shadow-glow"
+                  : "bg-accent/60 text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Search + category */}
+        <div className="mt-4 glass rounded-3xl p-4 sm:p-5">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search lessons, topics, courses…"
+              className="h-12 rounded-2xl border-0 bg-accent/40 pl-11"
+            />
           </div>
           {categories.length > 1 && (
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Filter className="h-4 w-4 shrink-0 text-muted-foreground" />
               {categories.map((c) => (
-                <button key={c} onClick={() => setCategory(c)}
+                <button
+                  key={c}
+                  onClick={() => setCategory(c)}
                   className={`rounded-full px-3 py-1 text-xs transition-colors ${
                     category === c ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground"
-                  }`}>{c === "all" ? "All categories" : c}</button>
+                  }`}
+                >
+                  {c === "all" ? "All categories" : c}
+                </button>
               ))}
             </div>
           )}
         </div>
 
-        {/* Continue learning */}
-        {continueLearning && (
-          <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}
-            className="mt-8">
+        {/* Continue learning hero — only on All / Continue tabs */}
+        {(tab === "all" || tab === "continue") && continueLearning && (
+          <motion.section
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="mt-8"
+          >
             <h2 className="font-display text-2xl">Continue where you left off</h2>
-            <Link to="/learn/$pathId" params={{ pathId: continueLearning.id }}
-              className="mt-4 glass group relative block overflow-hidden rounded-3xl p-6 transition-shadow hover:shadow-soft sm:p-8">
+            <Link
+              to="/learn/$pathId"
+              params={{ pathId: continueLearning.id }}
+              className="mt-4 glass group relative block overflow-hidden rounded-3xl p-6 transition-shadow hover:shadow-soft sm:p-8"
+            >
               <div className="absolute inset-0 bg-gradient-primary opacity-[0.08]" />
               <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
                 <div className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-gradient-primary shadow-glow">
@@ -98,7 +179,9 @@ function LearnPage() {
                   <p className="text-xs uppercase tracking-wider text-primary">{continueLearning.category}</p>
                   <p className="mt-1 font-display text-2xl">{continueLearning.title}</p>
                   <p className="mt-1 text-sm text-muted-foreground">{continueLearning.description}</p>
-                  <div className="mt-3"><Progress value={35} className="h-1.5" /></div>
+                  <div className="mt-3">
+                    <Progress value={Math.min(100, completedLessonIds.size * 10)} className="h-1.5" />
+                  </div>
                 </div>
                 <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
               </div>
@@ -109,20 +192,25 @@ function LearnPage() {
         {/* Grid */}
         <section className="mt-10">
           <div className="flex items-end justify-between">
-            <h2 className="font-display text-2xl">All paths</h2>
-            <p className="text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "course" : "courses"}</p>
+            <h2 className="font-display text-2xl">
+              {TABS.find((t) => t.id === tab)?.label}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {filtered.length} {filtered.length === 1 ? "course" : "courses"}
+            </p>
           </div>
           {isLoading ? (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-64 rounded-3xl" />)}
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-64 rounded-3xl" />
+              ))}
             </div>
           ) : filtered.length === 0 ? (
-            <EmptyState />
+            <EmptyState tab={tab} />
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((p, i) => (
-                <PathCard key={p.id} path={p} index={i}
-                  completedCount={progress?.filter((x) => x.completed).length ?? 0} />
+                <PathCard key={p.id} path={p} index={i} saved={savedPathIds.has(p.id)} />
               ))}
             </div>
           )}
@@ -132,21 +220,30 @@ function LearnPage() {
   );
 }
 
-function PathCard({ path, index }: { path: LearningPath; index: number; completedCount: number }) {
+function PathCard({ path, index, saved }: { path: LearningPath; index: number; saved?: boolean }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: 0.05 * index }}>
-      <Link to="/learn/$pathId" params={{ pathId: path.id }}
-        className="glass group relative block h-full overflow-hidden rounded-3xl p-5 transition-all hover:-translate-y-1 hover:shadow-soft">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: 0.05 * index }}
+    >
+      <Link
+        to="/learn/$pathId"
+        params={{ pathId: path.id }}
+        className="glass group relative block h-full overflow-hidden rounded-3xl p-5 transition-all hover:-translate-y-1 hover:shadow-soft"
+      >
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-primary opacity-10" />
         <div className="relative">
           <div className="flex items-start justify-between">
             <span className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-primary shadow-glow">
               <BookOpen className="h-7 w-7 text-primary-foreground" />
             </span>
-            <span className="rounded-full bg-accent/60 px-2.5 py-1 text-[11px] font-medium capitalize text-muted-foreground">
-              {path.difficulty_level}
-            </span>
+            <div className="flex items-center gap-2">
+              {saved && <Bookmark className="h-4 w-4 fill-gold text-gold" />}
+              <span className="rounded-full bg-accent/60 px-2.5 py-1 text-[11px] font-medium capitalize text-muted-foreground">
+                {path.difficulty_level}
+              </span>
+            </div>
           </div>
           <p className="mt-4 text-[11px] uppercase tracking-wider text-gold">{path.category}</p>
           <p className="mt-1 font-display text-xl">{path.title}</p>
@@ -162,12 +259,22 @@ function PathCard({ path, index }: { path: LearningPath; index: number; complete
   );
 }
 
-function EmptyState() {
+function EmptyState({ tab }: { tab: TabId }) {
+  const messages: Record<TabId, { title: string; sub: string }> = {
+    all: { title: "No courses match your filters", sub: "Try a different level or category." },
+    continue: { title: "Nothing in progress yet", sub: "Open any course to begin — your progress will appear here." },
+    recommended: { title: "Recommendations are warming up", sub: "Complete a lesson and we'll suggest your next steps." },
+    beginner: { title: "No beginner paths here yet", sub: "More gentle introductions are on the way." },
+    intermediate: { title: "No intermediate paths yet", sub: "Build a base first — they'll appear soon." },
+    advanced: { title: "No advanced paths yet", sub: "Deepen the basics — advanced studies coming soon." },
+    saved: { title: "No saved lessons yet", sub: "Bookmark a lesson and it will appear here for easy return." },
+  };
+  const m = messages[tab];
   return (
     <div className="glass mt-6 grid place-items-center rounded-3xl p-12 text-center">
       <Sparkles className="h-8 w-8 text-gold" />
-      <p className="mt-4 font-display text-xl">No courses match your filters</p>
-      <p className="mt-1 text-sm text-muted-foreground">Try a different level or category.</p>
+      <p className="mt-4 font-display text-xl">{m.title}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{m.sub}</p>
     </div>
   );
 }

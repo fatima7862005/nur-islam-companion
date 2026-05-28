@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageCircle, Bookmark, Share2, Pin, Sparkles, MoreHorizontal, Smile } from "lucide-react";
+import { MessageCircle, Bookmark, Share2, Pin, Sparkles, MoreHorizontal, Smile, Trash2, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import {
@@ -11,11 +12,13 @@ import {
   useProfileById,
   useReactionSummary,
   useMyReactions,
+  useDeletePost,
   REACTION_TYPES,
   type ReactionId,
 } from "@/lib/services/community";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ReportMenu } from "./ReportMenu";
+import { useAuth } from "@/hooks/useAuth";
 
 interface Props {
   post: any;
@@ -37,18 +40,34 @@ function renderRich(text: string) {
 }
 
 export function PostCard({ post, saved }: Props) {
+  const { user, hasRole } = useAuth();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [reactOpen, setReactOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const reactM = useToggleReaction();
   const saveM = useToggleSave();
   const addC = useAddComment();
+  const delM = useDeletePost();
   const { data: comments } = useComments(open ? post.id : undefined);
   const { data: author } = useProfileById(post.user_id);
   const { data: summary } = useReactionSummary([post.id]);
   const { data: mine } = useMyReactions([post.id]);
+
+  const canDelete = user?.id === post.user_id || hasRole?.("admin");
+
+  const onDelete = async () => {
+    try {
+      await delM.mutateAsync(post.id);
+      toast.success("Post removed");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Could not delete post");
+    } finally {
+      setConfirmDelete(false);
+    }
+  };
 
   const initial = (author?.full_name ?? author?.username ?? "F")[0]?.toUpperCase();
   const counts = summary?.[post.id] ?? {};
@@ -113,6 +132,14 @@ export function PostCard({ post, saved }: Props) {
                 >
                   Copy text
                 </button>
+                {canDelete && (
+                  <button
+                    onClick={() => { setMenuOpen(false); setConfirmDelete(true); }}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Delete post
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -245,6 +272,26 @@ export function PostCard({ post, saved }: Props) {
           authorId={post.user_id}
           onClose={() => setReportOpen(false)}
         />
+      )}
+
+      {confirmDelete && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-background/70 p-4 backdrop-blur-sm"
+          onClick={() => setConfirmDelete(false)}
+        >
+          <div className="glass w-full max-w-sm rounded-3xl p-6" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-display text-xl">Delete this post?</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              This reflection will be permanently removed. This cannot be undone.
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setConfirmDelete(false)} disabled={delM.isPending}>Cancel</Button>
+              <Button variant="destructive" onClick={onDelete} disabled={delM.isPending}>
+                {delM.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Delete"}
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );
