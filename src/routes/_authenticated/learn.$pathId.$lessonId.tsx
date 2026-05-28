@@ -209,6 +209,15 @@ function LessonPage() {
                 {content.body ?? "This lesson is being prepared with care."}
               </article>
 
+              {content.ayah && <AyahCard ayah={content.ayah} />}
+
+              <LessonAIPanel
+                lessonTitle={lesson.title}
+                lessonDescription={lesson.description ?? undefined}
+                lessonBody={content.body}
+                ayah={content.ayah}
+              />
+
               {/* Key takeaways */}
               <div className="glass mt-8 rounded-3xl p-6">
                 <p className="text-xs uppercase tracking-wider text-gold">Key takeaway</p>
