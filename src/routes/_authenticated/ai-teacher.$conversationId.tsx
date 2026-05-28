@@ -433,6 +433,7 @@ function ConversationPage() {
             <div className="flex items-center justify-between gap-2 px-2 pb-0.5">
               <VoiceButton
                 disabled={sending || streaming !== null}
+                lang={voiceLang === "auto" ? "en-US" : voiceLang}
                 onText={(t) =>
                   setInput((prev) => (prev ? `${prev.trim()} ${t}` : t))
                 }
