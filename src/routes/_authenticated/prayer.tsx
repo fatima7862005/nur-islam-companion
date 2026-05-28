@@ -15,6 +15,7 @@ import { hijriDateLabel } from "@/lib/utils/hijri";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { QiblaCompass } from "@/components/companion/QiblaCompass";
+import { PrayerWeekLog } from "@/components/companion/PrayerWeekLog";
 import type { SalahStatus } from "@/lib/types/database";
 
 export const Route = createFileRoute("/_authenticated/prayer")({
