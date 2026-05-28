@@ -79,6 +79,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "A peaceful, modern Islamic learning companion." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Nūr — Learn Islam beautifully" },
+      { name: "twitter:description", content: "A peaceful, modern Islamic learning companion." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/3cbde369-c782-4584-b133-b6662f36187e" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/3cbde369-c782-4584-b133-b6662f36187e" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
