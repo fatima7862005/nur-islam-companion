@@ -28,7 +28,6 @@ import { Route as AuthenticatedPrayerRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedListenRouteImport } from './routes/_authenticated/listen'
-import { Route as AuthenticatedLearnRouteImport } from './routes/_authenticated/learn'
 import { Route as AuthenticatedLeaderboardRouteImport } from './routes/_authenticated/leaderboard'
 import { Route as AuthenticatedGrowthRouteImport } from './routes/_authenticated/growth'
 import { Route as AuthenticatedEngagementRouteImport } from './routes/_authenticated/engagement'
@@ -48,7 +47,6 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedUUserIdRouteImport } from './routes/_authenticated/u.$userId'
 import { Route as AuthenticatedPremiumManageRouteImport } from './routes/_authenticated/premium.manage'
 import { Route as AuthenticatedPremiumFamilyRouteImport } from './routes/_authenticated/premium.family'
-import { Route as AuthenticatedLearnPathIdRouteImport } from './routes/_authenticated/learn.$pathId'
 import { Route as AuthenticatedCommunityTrendingRouteImport } from './routes/_authenticated/community.trending'
 import { Route as AuthenticatedCommunitySavedRouteImport } from './routes/_authenticated/community.saved'
 import { Route as AuthenticatedCommunityGuidelinesRouteImport } from './routes/_authenticated/community.guidelines'
@@ -64,7 +62,6 @@ import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminChallengesRouteImport } from './routes/_authenticated/admin.challenges'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin.analytics'
 import { Route as AuthenticatedAdminAiRouteImport } from './routes/_authenticated/admin.ai'
-import { Route as AuthenticatedLearnPathIdLessonIdRouteImport } from './routes/_authenticated/learn.$pathId.$lessonId'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -159,11 +156,6 @@ const AuthenticatedNotificationsRoute =
 const AuthenticatedListenRoute = AuthenticatedListenRouteImport.update({
   id: '/listen',
   path: '/listen',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedLearnRoute = AuthenticatedLearnRouteImport.update({
-  id: '/learn',
-  path: '/learn',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedLeaderboardRoute =
@@ -267,12 +259,6 @@ const AuthenticatedPremiumFamilyRoute =
     path: '/family',
     getParentRoute: () => AuthenticatedPremiumRoute,
   } as any)
-const AuthenticatedLearnPathIdRoute =
-  AuthenticatedLearnPathIdRouteImport.update({
-    id: '/$pathId',
-    path: '/$pathId',
-    getParentRoute: () => AuthenticatedLearnRoute,
-  } as any)
 const AuthenticatedCommunityTrendingRoute =
   AuthenticatedCommunityTrendingRouteImport.update({
     id: '/community/trending',
@@ -361,12 +347,6 @@ const AuthenticatedAdminAiRoute = AuthenticatedAdminAiRouteImport.update({
   path: '/ai',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
-const AuthenticatedLearnPathIdLessonIdRoute =
-  AuthenticatedLearnPathIdLessonIdRouteImport.update({
-    id: '/$lessonId',
-    path: '/$lessonId',
-    getParentRoute: () => AuthenticatedLearnPathIdRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -389,7 +369,6 @@ export interface FileRoutesByFullPath {
   '/engagement': typeof AuthenticatedEngagementRoute
   '/growth': typeof AuthenticatedGrowthRoute
   '/leaderboard': typeof AuthenticatedLeaderboardRoute
-  '/learn': typeof AuthenticatedLearnRouteWithChildren
   '/listen': typeof AuthenticatedListenRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -417,13 +396,11 @@ export interface FileRoutesByFullPath {
   '/community/guidelines': typeof AuthenticatedCommunityGuidelinesRoute
   '/community/saved': typeof AuthenticatedCommunitySavedRoute
   '/community/trending': typeof AuthenticatedCommunityTrendingRoute
-  '/learn/$pathId': typeof AuthenticatedLearnPathIdRouteWithChildren
   '/premium/family': typeof AuthenticatedPremiumFamilyRoute
   '/premium/manage': typeof AuthenticatedPremiumManageRoute
   '/u/$userId': typeof AuthenticatedUUserIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/community/': typeof AuthenticatedCommunityIndexRoute
-  '/learn/$pathId/$lessonId': typeof AuthenticatedLearnPathIdLessonIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -445,7 +422,6 @@ export interface FileRoutesByTo {
   '/engagement': typeof AuthenticatedEngagementRoute
   '/growth': typeof AuthenticatedGrowthRoute
   '/leaderboard': typeof AuthenticatedLeaderboardRoute
-  '/learn': typeof AuthenticatedLearnRouteWithChildren
   '/listen': typeof AuthenticatedListenRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -473,13 +449,11 @@ export interface FileRoutesByTo {
   '/community/guidelines': typeof AuthenticatedCommunityGuidelinesRoute
   '/community/saved': typeof AuthenticatedCommunitySavedRoute
   '/community/trending': typeof AuthenticatedCommunityTrendingRoute
-  '/learn/$pathId': typeof AuthenticatedLearnPathIdRouteWithChildren
   '/premium/family': typeof AuthenticatedPremiumFamilyRoute
   '/premium/manage': typeof AuthenticatedPremiumManageRoute
   '/u/$userId': typeof AuthenticatedUUserIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/community': typeof AuthenticatedCommunityIndexRoute
-  '/learn/$pathId/$lessonId': typeof AuthenticatedLearnPathIdLessonIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -504,7 +478,6 @@ export interface FileRoutesById {
   '/_authenticated/engagement': typeof AuthenticatedEngagementRoute
   '/_authenticated/growth': typeof AuthenticatedGrowthRoute
   '/_authenticated/leaderboard': typeof AuthenticatedLeaderboardRoute
-  '/_authenticated/learn': typeof AuthenticatedLearnRouteWithChildren
   '/_authenticated/listen': typeof AuthenticatedListenRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
@@ -532,13 +505,11 @@ export interface FileRoutesById {
   '/_authenticated/community/guidelines': typeof AuthenticatedCommunityGuidelinesRoute
   '/_authenticated/community/saved': typeof AuthenticatedCommunitySavedRoute
   '/_authenticated/community/trending': typeof AuthenticatedCommunityTrendingRoute
-  '/_authenticated/learn/$pathId': typeof AuthenticatedLearnPathIdRouteWithChildren
   '/_authenticated/premium/family': typeof AuthenticatedPremiumFamilyRoute
   '/_authenticated/premium/manage': typeof AuthenticatedPremiumManageRoute
   '/_authenticated/u/$userId': typeof AuthenticatedUUserIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/community/': typeof AuthenticatedCommunityIndexRoute
-  '/_authenticated/learn/$pathId/$lessonId': typeof AuthenticatedLearnPathIdLessonIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -563,7 +534,6 @@ export interface FileRouteTypes {
     | '/engagement'
     | '/growth'
     | '/leaderboard'
-    | '/learn'
     | '/listen'
     | '/notifications'
     | '/onboarding'
@@ -591,13 +561,11 @@ export interface FileRouteTypes {
     | '/community/guidelines'
     | '/community/saved'
     | '/community/trending'
-    | '/learn/$pathId'
     | '/premium/family'
     | '/premium/manage'
     | '/u/$userId'
     | '/admin/'
     | '/community/'
-    | '/learn/$pathId/$lessonId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -619,7 +587,6 @@ export interface FileRouteTypes {
     | '/engagement'
     | '/growth'
     | '/leaderboard'
-    | '/learn'
     | '/listen'
     | '/notifications'
     | '/onboarding'
@@ -647,13 +614,11 @@ export interface FileRouteTypes {
     | '/community/guidelines'
     | '/community/saved'
     | '/community/trending'
-    | '/learn/$pathId'
     | '/premium/family'
     | '/premium/manage'
     | '/u/$userId'
     | '/admin'
     | '/community'
-    | '/learn/$pathId/$lessonId'
   id:
     | '__root__'
     | '/'
@@ -677,7 +642,6 @@ export interface FileRouteTypes {
     | '/_authenticated/engagement'
     | '/_authenticated/growth'
     | '/_authenticated/leaderboard'
-    | '/_authenticated/learn'
     | '/_authenticated/listen'
     | '/_authenticated/notifications'
     | '/_authenticated/onboarding'
@@ -705,13 +669,11 @@ export interface FileRouteTypes {
     | '/_authenticated/community/guidelines'
     | '/_authenticated/community/saved'
     | '/_authenticated/community/trending'
-    | '/_authenticated/learn/$pathId'
     | '/_authenticated/premium/family'
     | '/_authenticated/premium/manage'
     | '/_authenticated/u/$userId'
     | '/_authenticated/admin/'
     | '/_authenticated/community/'
-    | '/_authenticated/learn/$pathId/$lessonId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -861,13 +823,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedListenRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/learn': {
-      id: '/_authenticated/learn'
-      path: '/learn'
-      fullPath: '/learn'
-      preLoaderRoute: typeof AuthenticatedLearnRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/leaderboard': {
       id: '/_authenticated/leaderboard'
       path: '/leaderboard'
@@ -1001,13 +956,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPremiumFamilyRouteImport
       parentRoute: typeof AuthenticatedPremiumRoute
     }
-    '/_authenticated/learn/$pathId': {
-      id: '/_authenticated/learn/$pathId'
-      path: '/$pathId'
-      fullPath: '/learn/$pathId'
-      preLoaderRoute: typeof AuthenticatedLearnPathIdRouteImport
-      parentRoute: typeof AuthenticatedLearnRoute
-    }
     '/_authenticated/community/trending': {
       id: '/_authenticated/community/trending'
       path: '/community/trending'
@@ -1113,13 +1061,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAiRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/learn/$pathId/$lessonId': {
-      id: '/_authenticated/learn/$pathId/$lessonId'
-      path: '/$lessonId'
-      fullPath: '/learn/$pathId/$lessonId'
-      preLoaderRoute: typeof AuthenticatedLearnPathIdLessonIdRouteImport
-      parentRoute: typeof AuthenticatedLearnPathIdRoute
-    }
   }
 }
 
@@ -1178,32 +1119,6 @@ const AuthenticatedCirclesRouteChildren: AuthenticatedCirclesRouteChildren = {
 const AuthenticatedCirclesRouteWithChildren =
   AuthenticatedCirclesRoute._addFileChildren(AuthenticatedCirclesRouteChildren)
 
-interface AuthenticatedLearnPathIdRouteChildren {
-  AuthenticatedLearnPathIdLessonIdRoute: typeof AuthenticatedLearnPathIdLessonIdRoute
-}
-
-const AuthenticatedLearnPathIdRouteChildren: AuthenticatedLearnPathIdRouteChildren =
-  {
-    AuthenticatedLearnPathIdLessonIdRoute:
-      AuthenticatedLearnPathIdLessonIdRoute,
-  }
-
-const AuthenticatedLearnPathIdRouteWithChildren =
-  AuthenticatedLearnPathIdRoute._addFileChildren(
-    AuthenticatedLearnPathIdRouteChildren,
-  )
-
-interface AuthenticatedLearnRouteChildren {
-  AuthenticatedLearnPathIdRoute: typeof AuthenticatedLearnPathIdRouteWithChildren
-}
-
-const AuthenticatedLearnRouteChildren: AuthenticatedLearnRouteChildren = {
-  AuthenticatedLearnPathIdRoute: AuthenticatedLearnPathIdRouteWithChildren,
-}
-
-const AuthenticatedLearnRouteWithChildren =
-  AuthenticatedLearnRoute._addFileChildren(AuthenticatedLearnRouteChildren)
-
 interface AuthenticatedPremiumRouteChildren {
   AuthenticatedPremiumFamilyRoute: typeof AuthenticatedPremiumFamilyRoute
   AuthenticatedPremiumManageRoute: typeof AuthenticatedPremiumManageRoute
@@ -1232,7 +1147,6 @@ interface AuthenticatedRouteChildren {
   AuthenticatedEngagementRoute: typeof AuthenticatedEngagementRoute
   AuthenticatedGrowthRoute: typeof AuthenticatedGrowthRoute
   AuthenticatedLeaderboardRoute: typeof AuthenticatedLeaderboardRoute
-  AuthenticatedLearnRoute: typeof AuthenticatedLearnRouteWithChildren
   AuthenticatedListenRoute: typeof AuthenticatedListenRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
@@ -1266,7 +1180,6 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedEngagementRoute: AuthenticatedEngagementRoute,
   AuthenticatedGrowthRoute: AuthenticatedGrowthRoute,
   AuthenticatedLeaderboardRoute: AuthenticatedLeaderboardRoute,
-  AuthenticatedLearnRoute: AuthenticatedLearnRouteWithChildren,
   AuthenticatedListenRoute: AuthenticatedListenRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
@@ -1303,3 +1216,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
