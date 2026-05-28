@@ -25,6 +25,7 @@ import { Route as AuthenticatedPremiumRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedPrayerRouteImport } from './routes/_authenticated/prayer'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
+import { Route as AuthenticatedListenRouteImport } from './routes/_authenticated/listen'
 import { Route as AuthenticatedLearnRouteImport } from './routes/_authenticated/learn'
 import { Route as AuthenticatedLeaderboardRouteImport } from './routes/_authenticated/leaderboard'
 import { Route as AuthenticatedEngagementRouteImport } from './routes/_authenticated/engagement'
@@ -142,6 +143,11 @@ const AuthenticatedNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedListenRoute = AuthenticatedListenRouteImport.update({
+  id: '/listen',
+  path: '/listen',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedLearnRoute = AuthenticatedLearnRouteImport.update({
   id: '/learn',
   path: '/learn',
@@ -365,6 +371,7 @@ export interface FileRoutesByFullPath {
   '/engagement': typeof AuthenticatedEngagementRoute
   '/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/learn': typeof AuthenticatedLearnRouteWithChildren
+  '/listen': typeof AuthenticatedListenRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/prayer': typeof AuthenticatedPrayerRoute
@@ -417,6 +424,7 @@ export interface FileRoutesByTo {
   '/engagement': typeof AuthenticatedEngagementRoute
   '/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/learn': typeof AuthenticatedLearnRouteWithChildren
+  '/listen': typeof AuthenticatedListenRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/prayer': typeof AuthenticatedPrayerRoute
@@ -472,6 +480,7 @@ export interface FileRoutesById {
   '/_authenticated/engagement': typeof AuthenticatedEngagementRoute
   '/_authenticated/leaderboard': typeof AuthenticatedLeaderboardRoute
   '/_authenticated/learn': typeof AuthenticatedLearnRouteWithChildren
+  '/_authenticated/listen': typeof AuthenticatedListenRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/prayer': typeof AuthenticatedPrayerRoute
@@ -527,6 +536,7 @@ export interface FileRouteTypes {
     | '/engagement'
     | '/leaderboard'
     | '/learn'
+    | '/listen'
     | '/notifications'
     | '/onboarding'
     | '/prayer'
@@ -579,6 +589,7 @@ export interface FileRouteTypes {
     | '/engagement'
     | '/leaderboard'
     | '/learn'
+    | '/listen'
     | '/notifications'
     | '/onboarding'
     | '/prayer'
@@ -633,6 +644,7 @@ export interface FileRouteTypes {
     | '/_authenticated/engagement'
     | '/_authenticated/leaderboard'
     | '/_authenticated/learn'
+    | '/_authenticated/listen'
     | '/_authenticated/notifications'
     | '/_authenticated/onboarding'
     | '/_authenticated/prayer'
@@ -789,6 +801,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/listen': {
+      id: '/_authenticated/listen'
+      path: '/listen'
+      fullPath: '/listen'
+      preLoaderRoute: typeof AuthenticatedListenRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/learn': {
@@ -1155,6 +1174,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedEngagementRoute: typeof AuthenticatedEngagementRoute
   AuthenticatedLeaderboardRoute: typeof AuthenticatedLeaderboardRoute
   AuthenticatedLearnRoute: typeof AuthenticatedLearnRouteWithChildren
+  AuthenticatedListenRoute: typeof AuthenticatedListenRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPrayerRoute: typeof AuthenticatedPrayerRoute
@@ -1186,6 +1206,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedEngagementRoute: AuthenticatedEngagementRoute,
   AuthenticatedLeaderboardRoute: AuthenticatedLeaderboardRoute,
   AuthenticatedLearnRoute: AuthenticatedLearnRouteWithChildren,
+  AuthenticatedListenRoute: AuthenticatedListenRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPrayerRoute: AuthenticatedPrayerRoute,

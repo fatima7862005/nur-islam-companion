@@ -2,18 +2,21 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  BookOpen, Sparkles, Heart, Compass, ArrowRight, Search, Quote, Bookmark,
+  BookOpen, Sparkles, Heart, Compass, ArrowRight, Search, Quote, Bookmark, Play, Headphones,
 } from "lucide-react";
 import { useBookmarks, useToggleBookmark } from "@/lib/services/api";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import {
-  SURAHS, buildExplanationPrompt, type QuranSurah, type QuranVerse,
+  SURAHS, buildExplanationPrompt, surahAudioUrl, verseAudioUrl, pickTranslation, pickSurahMeaning,
+  type QuranSurah, type QuranVerse,
 } from "@/lib/data/quran";
 import {
   useCreateConversation, insertMessage,
 } from "@/lib/services/ai-chat";
+import { useAudio } from "@/lib/audio/player";
+import { useLanguage, LANG_LABEL, type AppLanguage } from "@/lib/i18n/language";
 
 export const Route = createFileRoute("/_authenticated/quran")({
   head: () => ({
