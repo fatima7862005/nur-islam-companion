@@ -231,7 +231,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const play = useCallback((arg: AudioTrack | AudioTrack[], startIndex = 0) => {
+  const play = useCallback((arg: AudioTrack | AudioTrack[], startIndex = 0, startAt = 0) => {
     const el = audioRef.current;
     if (!el) return;
     const queue = Array.isArray(arg) ? arg : [arg];
@@ -246,15 +246,28 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
       loading: true,
       error: null,
       progress: 0,
-      current: 0,
+      current: startAt,
     }));
     el.src = t.src;
     el.playbackRate = state.rate;
+    const seekOnReady = () => {
+      try { if (startAt > 0) el.currentTime = startAt; } catch { /* ignore */ }
+      el.removeEventListener("loadedmetadata", seekOnReady);
+    };
+    if (startAt > 0) el.addEventListener("loadedmetadata", seekOnReady);
     void el.play().catch(() => {
       setState((s) => ({ ...s, loading: false, playing: false, error: "Tap play to start audio." }));
     });
     pushRecent(t);
   }, [state.rate]);
+
+  const resumeLast = useCallback(() => {
+    const snap = readResume();
+    if (!snap) return false;
+    setState((s) => ({ ...s, rate: snap.rate || s.rate }));
+    play(snap.queue.length ? snap.queue : [snap.track], snap.index, snap.position);
+    return true;
+  }, [play]);
 
   const pause = useCallback(() => audioRef.current?.pause(), []);
   const toggle = useCallback(() => {
