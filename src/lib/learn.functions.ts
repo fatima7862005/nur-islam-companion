@@ -14,6 +14,7 @@ interface LessonSeed {
 interface PathSeed {
   title: string;
   description: string;
+  category: string;
   difficulty_level: "beginner" | "intermediate" | "advanced";
   estimated_duration: number;
   lessons: LessonSeed[];
