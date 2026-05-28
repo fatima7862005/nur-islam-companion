@@ -463,7 +463,20 @@ function Dashboard() {
             ))}
           </div>
         </motion.section>
+
+        {/* Premium — AI usage + personalized widgets */}
+        <motion.section {...fade} className="mt-10 space-y-6">
+          <div className="grid gap-4 lg:grid-cols-3">
+            <div className="lg:col-span-1">
+              <AiUsageMeter />
+            </div>
+            <div className="lg:col-span-2">
+              <PremiumDashboardWidgets />
+            </div>
+          </div>
+        </motion.section>
       </div>
+
 
       <LevelUpModal
         open={levelUpOpen}
