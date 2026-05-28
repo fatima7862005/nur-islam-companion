@@ -248,7 +248,7 @@ function QuranPage() {
                       onClick={() => playSurah(activeSurah)}
                       className="rounded-full bg-gradient-primary shadow-glow"
                     >
-                      {isPlayingSurah ? (
+                      {audio.track?.id === surahTrackId(activeSurah.number) && audio.playing ? (
                         <>Pause Surah</>
                       ) : (
                         <><Play className="h-3.5 w-3.5" /> Play full Surah</>
