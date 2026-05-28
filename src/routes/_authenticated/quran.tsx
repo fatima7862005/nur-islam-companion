@@ -49,8 +49,12 @@ function QuranPage() {
   const audio = useAudio();
   const { lang } = useLanguage();
 
+  const [view, setView] = useState<"browse" | "read" | "reflect">("browse");
+  const [readingSurah, setReadingSurah] = useState<number | null>(null);
+
   const surahTrackId = (n: number) => `quran:surah:${n}`;
   const verseTrackId = (slug: string, ayah: number) => `quran:verse:${slug}:${ayah}`;
+
 
   function playSurah(s: QuranSurah) {
     const id = surahTrackId(s.number);
