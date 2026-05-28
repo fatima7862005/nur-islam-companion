@@ -246,8 +246,22 @@ function LearnPage() {
           </motion.section>
         )}
 
+        {/* Stats + Milestones — only on All tab */}
+        {tab === "all" && (profile?.xp_points ?? 0) >= 0 && (
+          <section className="mt-8 grid gap-4 lg:grid-cols-2">
+            <LearningStatsCard />
+            <BadgeRail
+              lessonsCompleted={completedLessonIds.size}
+              pathsCompleted={0}
+              streak={profile?.streak_count ?? 0}
+              xp={profile?.xp_points ?? 0}
+            />
+          </section>
+        )}
+
         {/* Grid */}
         <section className="mt-10">
+
           <div className="flex items-end justify-between">
             <h2 className="font-display text-2xl">
               {TABS.find((t) => t.id === tab)?.label}
