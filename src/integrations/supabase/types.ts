@@ -302,7 +302,7 @@ export type Database = {
           dhuhr?: boolean | null
           fajr?: boolean | null
           fasting?: boolean | null
-          habit_date: string
+          habit_date?: string
           id?: string
           isha?: boolean | null
           maghrib?: boolean | null
