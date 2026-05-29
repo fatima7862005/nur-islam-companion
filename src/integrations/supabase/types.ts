@@ -281,6 +281,7 @@ export type Database = {
           asr: boolean | null
           created_at: string
           dhikr: boolean | null
+          dhikr_count: number | null
           dhuhr: boolean | null
           fajr: boolean | null
           fasting: boolean | null
@@ -289,6 +290,7 @@ export type Database = {
           isha: boolean | null
           maghrib: boolean | null
           quran_minutes: number | null
+          quran_reading: number | null
           salah_completed: number | null
           user_id: string
         }
@@ -296,6 +298,7 @@ export type Database = {
           asr?: boolean | null
           created_at?: string
           dhikr?: boolean | null
+          dhikr_count?: number | null
           dhuhr?: boolean | null
           fajr?: boolean | null
           fasting?: boolean | null
@@ -304,6 +307,7 @@ export type Database = {
           isha?: boolean | null
           maghrib?: boolean | null
           quran_minutes?: number | null
+          quran_reading?: number | null
           salah_completed?: number | null
           user_id: string
         }
@@ -311,6 +315,7 @@ export type Database = {
           asr?: boolean | null
           created_at?: string
           dhikr?: boolean | null
+          dhikr_count?: number | null
           dhuhr?: boolean | null
           fajr?: boolean | null
           fasting?: boolean | null
@@ -319,6 +324,7 @@ export type Database = {
           isha?: boolean | null
           maghrib?: boolean | null
           quran_minutes?: number | null
+          quran_reading?: number | null
           salah_completed?: number | null
           user_id?: string
         }
@@ -347,42 +353,54 @@ export type Database = {
       }
       learning_paths: {
         Row: {
+          category: string | null
           color: string | null
           cover_url: string | null
           created_at: string
           description: string | null
           difficulty: string | null
+          difficulty_level: string | null
+          estimated_duration: number | null
           icon: string | null
           id: string
           is_premium: boolean | null
+          is_published: boolean | null
           order_index: number
           slug: string | null
           title: string
           total_lessons: number | null
         }
         Insert: {
+          category?: string | null
           color?: string | null
           cover_url?: string | null
           created_at?: string
           description?: string | null
           difficulty?: string | null
+          difficulty_level?: string | null
+          estimated_duration?: number | null
           icon?: string | null
           id?: string
           is_premium?: boolean | null
+          is_published?: boolean | null
           order_index?: number
           slug?: string | null
           title: string
           total_lessons?: number | null
         }
         Update: {
+          category?: string | null
           color?: string | null
           cover_url?: string | null
           created_at?: string
           description?: string | null
           difficulty?: string | null
+          difficulty_level?: string | null
+          estimated_duration?: number | null
           icon?: string | null
           id?: string
           is_premium?: boolean | null
+          is_published?: boolean | null
           order_index?: number
           slug?: string | null
           title?: string
@@ -685,6 +703,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
+          community_visibility: string | null
           created_at: string
           current_level: number
           daily_commitment_minutes: number | null
@@ -708,6 +727,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           bio?: string | null
+          community_visibility?: string | null
           created_at?: string
           current_level?: number
           daily_commitment_minutes?: number | null
@@ -731,6 +751,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           bio?: string | null
+          community_visibility?: string | null
           created_at?: string
           current_level?: number
           daily_commitment_minutes?: number | null
